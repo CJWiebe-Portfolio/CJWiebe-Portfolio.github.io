@@ -22,7 +22,7 @@ What's in here, in order:
   Page hand-off ........ the run setup and result passed between pages (sessionStorage)
   Seed generator ....... repeatable random numbers when a seed is set
   Game attributes ...... skills, traits, survivor names and portraits
-  Background music ..... one looping track that carries on from page to page
+  Background music ..... a looping playlist of ambient tracks that carries on from page to page
   Ambience ............. the looping sound for each phase, with occasional extras
   Text speed ........... types story text out one letter at a time
   Game logistics ....... the AT object every other script uses
@@ -84,19 +84,20 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     minigames: "play", // play | auto
     seed: "",
     textSize: "medium", // small | medium | large
-    textSpeed: 50, // 0–100
+    textSpeed: 20, // 0–100
     highContrast: false,
     reduceMotion: false,
+    tutorial: true, // tutorial tips in the game (js/tutorial.js)
     sound: true,
     volume: 70, // 0–100, the main volume
     // Each kind of sound has its own level on top of the main volume (0–100).
     // SOUND_GROUPS (in the Volume Mix section) says which sounds are which.
-    musicVolume: 100,
-    ambienceVolume: 100,
-    zombieVolume: 100,
-    effectsVolume: 100,
-    voicesVolume: 100,
-    interfaceVolume: 100,
+    musicVolume: 10,
+    ambienceVolume: 30,
+    zombieVolume: 60,
+    effectsVolume: 30,
+    voicesVolume: 40,
+    interfaceVolume: 70,
   };
 
   // This function loads the game settings from localStorage or returns the default settings
@@ -212,7 +213,68 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     });
   }
 
-  // Shows a picture from assets/images/png/ in an <img>. `names` is one picture
+  // Pictures are sorted into folders under assets/images/. ART_FOLDERS says
+  // which folder each picture is in, so the scripts can keep naming pictures
+  // by name only (e.g. "event_dog"). A new picture needs its name added to the
+  // right list here. A name that isn't listed is looked for in events/ (or
+  // people/ for survivor-N and trader_*), so a picture the story names before
+  // it's drawn still falls back cleanly.
+  var ART_FOLDERS = {
+    events: [
+      "event_alarm", "event_birds", "event_bloated", "event_body",
+      "event_broadcast", "event_cans", "event_cart", "event_crate",
+      "event_deserter", "event_dog", "event_farmhouse_smoke", "event_fever",
+      "event_fire", "event_flare", "event_fog", "event_followed", "event_frost",
+      "event_gate", "event_generator", "event_good_dog", "event_guitar",
+      "event_house", "event_last_page", "event_letters", "event_mushrooms",
+      "event_notebook", "event_pharmacy", "event_quiet", "event_radio",
+      "event_raid", "event_raiders", "event_roof", "event_storm", "event_stranger",
+      "event_thief", "event_tracks", "event_trader_night", "event_wall",
+      "event_water", "event_wound", "event_yard",
+    ],
+    game: [
+      "bedroom", "end_another_tally", "end_convoy", "end_full_count",
+      "end_last_mark", "end_lose", "end_so_close", "end_tally_stops",
+      "event_last_morning", "infirmary", "kitchen", "title_screen", "watchtower",
+      "watercollector", "workshop",
+    ],
+    howto: [
+      "howto-base", "howto-night-defence", "howto-survivor_menu", "howto-trade",
+      "howto_needs",
+    ],
+    locations: [
+      "church", "end_win", "event_generic", "farm", "gas_station", "hardware",
+      "hospital", "map", "military_checkpoint", "pharmacy", "police_station",
+      "school", "sporting_goods", "suburb", "supermarket", "warehouse",
+      "waterworks",
+    ],
+    minigames: [
+      "defense", "lockpick", "search",
+    ],
+    people: [
+      "survivor-1", "survivor-10", "survivor-11", "survivor-12", "survivor-13",
+      "survivor-14", "survivor-15", "survivor-16", "survivor-17", "survivor-2",
+      "survivor-3", "survivor-4", "survivor-5", "survivor-6", "survivor-7",
+      "survivor-8", "survivor-9", "trader", "trader_abe", "trader_ines",
+      "trader_marguerite", "trader_rook", "zombie",
+    ],
+  };
+  var ART_DIR = {};
+  Object.keys(ART_FOLDERS).forEach(function (folder) {
+    ART_FOLDERS[folder].forEach(function (name) {
+      ART_DIR[name] = folder;
+    });
+  });
+  // The path of a picture from its name: artSrc("kitchen") is
+  // "assets/images/game/kitchen.png".
+  function artSrc(name) {
+    var folder =
+      ART_DIR[name] ||
+      (/^(survivor-|trader)/.test(name) ? "people" : "events");
+    return "assets/images/" + folder + "/" + name + ".png";
+  }
+
+  // Shows a picture from assets/images/ in an <img>. `names` is one picture
   // name or a list of them (see `art` in js/story.js): the first one that
   // exists is shown, then `fallback` if none of them do. This lets the story
   // name pictures before they've been drawn.
@@ -222,10 +284,10 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     var i = 0;
     img.onerror = function () {
       i += 1;
-      if (i < list.length) img.src = "assets/images/png/" + list[i] + ".png";
+      if (i < list.length) img.src = artSrc(list[i]);
       else img.onerror = null;
     };
-    img.src = "assets/images/png/" + list[0] + ".png";
+    img.src = artSrc(list[0]);
   }
   // #endregion [S3] Game Seed Generator
 
@@ -260,7 +322,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     Negotiator:
       "Has a silver tongue and a talent for getting deals. Even the apocalypse has room for a little haggling.", //The trader accepts offers worth 25% less.
     Sharpshooter:
-      "Rarely misses a shot. Has excellent aim and a concerning amount of confidence with firearms.", //On Guard, ammo counts double toward night defense.
+      "Rarely misses a shot. Has excellent aim and a concerning amount of confidence with firearms.", //On Guard, each round they fire adds more defense (balance.js skills.Sharpshooter.perRound).
     Survivalist:
       "Knows how to make a little water last. Has apparently mastered the art of being slightly less thirsty.", //Only 1 drinks water every other day.
     // 10 - Filler Skills, these will not have an effect on gameplay.
@@ -328,8 +390,9 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     Lazy: "Has mastered the art of doing absolutely nothing. Somehow manages to get exhausted just thinking about work.", //All tasks take more fatigue to complete
     Splurger:
       "Has absolutely no self-control when it comes to spending. Apparently, the apocalypse is no excuse to stop shopping.", //They will slightly make all trades a worse deal for the all survivors.
-    // 10 - Filler Traits, these will not have an effect on gameplay.
-    Kind: "Has a heart of gold. Unfortunately, zombies don't accept kindness as payment.", // Doesn't bring any traits relevant to the zombie apocalypse
+    // Mixed: Kind works through morale (balance.js [B3b]).
+    Kind: "Has a heart of gold. Unfortunately, zombies don't accept kindness as payment.", // On Talk, lifts their partner's morale more. Glad about kind event choices, upset by harsh ones.
+    // 9 - Filler Traits, these will not have an effect on gameplay.
     Brave:
       "Is always first to volunteer for a task. Usually before finding out what the task is.", // Doesn't bring any traits relevant to the zombie apocalypse
     Fearless:
@@ -457,7 +520,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     "Leah",
   ];
 
-  // Portrait numbers: assets/images/png/survivor-1.png to survivor-17.png.
+  // Portrait numbers: assets/images/people/survivor-1.png to survivor-17.png.
   var AVATARS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
   // #endregion [S4] Game Attributes
 
@@ -542,39 +605,121 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
 ===============================================================
 */
 
-  // One looping track that carries across every page. Each page is a new
-  // document, so the current position is saved in sessionStorage when the
-  // page is left and picked up again on the next page.
-  var MUSIC_SRC = "assets/audio/another_tally_background_music.mp3";
-  var MUSIC_TIME_KEY = "anotherTally.musicTime";
+  // Several ambient tracks play one after another, and the list loops: when
+  // the last one ends, the first starts again. Each track crossfades into
+  // the next. The music carries across every page: each page is a new
+  // document, so the track and position are saved in sessionStorage when
+  // the page is left and picked up again on the next page.
+  // Add, remove or reorder tracks here. With just one, it simply loops.
+  var MUSIC_TRACKS = [
+    "assets/audio/music/another_tally_theme.mp3", // the theme (Freesound #636147, see Credits)
+    "assets/audio/music/empty_streets.mp3", // low drone and far-off bells
+    "assets/audio/music/ash_and_static.mp3", // slow minor chords under radio hiss
+    "assets/audio/music/last_light.mp3", // a quiet music-box line over strings
+    "assets/audio/music/night_watch.mp3", // a slow heartbeat pulse and cold shimmer
+  ];
+  var MUSIC_KEY = "anotherTally.music"; // { track, time }
+  var MUSIC_CROSSFADE_MS = 5000; // how long one track fades into the next
   // Pages opened from the pause menu (new tab) stay silent so the music doesn't double up.
   var musicAllowed =
     new URLSearchParams(location.search).get("from") !== "game";
-  var music = null;
+  var music = null; // the track playing now (an Audio element)
+  var musicTrack = 0; // its place in MUSIC_TRACKS
+  var musicFailed = 0; // tracks in a row that wouldn't load
+
+  // Makes the Audio element for a track. Near its end it hands over to the next.
+  function makeTrack(i) {
+    var a = new Audio(MUSIC_TRACKS[i]);
+    a.preload = "auto";
+    a.loop = MUSIC_TRACKS.length === 1;
+    if (!a.loop) {
+      a.addEventListener("timeupdate", function () {
+        if (a !== music || !a.duration) return;
+        if (a.duration - a.currentTime <= MUSIC_CROSSFADE_MS / 1000)
+          nextTrack();
+      });
+      // In case timeupdate didn't come in time (a very short file, a slow tab).
+      a.addEventListener("ended", function () {
+        if (a === music) nextTrack();
+      });
+    }
+    // A missing file skips to the next track instead of stopping the music
+    // (and gives up only if every track in the list fails).
+    a.addEventListener("error", function () {
+      if (a !== music || MUSIC_TRACKS.length < 2) return;
+      musicFailed += 1;
+      music = null;
+      if (musicFailed < MUSIC_TRACKS.length)
+        startTrack((i + 1) % MUSIC_TRACKS.length, 0, 0);
+    });
+    a.addEventListener("playing", function () {
+      musicFailed = 0;
+    });
+    return a;
+  }
+
+  // Starts track i at `time` seconds, fading in over fadeMs.
+  function startTrack(i, time, fadeMs) {
+    musicTrack = i;
+    music = makeTrack(i);
+    music.volume = 0;
+    if (time > 0) {
+      music.addEventListener(
+        "loadedmetadata",
+        function () {
+          if (time < music.duration - MUSIC_CROSSFADE_MS / 1000)
+            music.currentTime = time;
+        },
+        { once: true },
+      );
+    }
+    syncMusic(load(), fadeMs);
+  }
+
+  // Crossfades from the track playing now into the next one in the list.
+  function nextTrack() {
+    var old = music;
+    startTrack((musicTrack + 1) % MUSIC_TRACKS.length, 0, MUSIC_CROSSFADE_MS);
+    if (old) {
+      fadeTo(old, 0, MUSIC_CROSSFADE_MS, function () {
+        old.pause();
+        old.removeAttribute("src"); // let the browser drop the old file
+      });
+    }
+  }
 
   if (musicAllowed) {
-    music = new Audio(MUSIC_SRC);
-    music.loop = true;
-    music.preload = "auto";
+    // Pick up where the last page left off (or start at the first track).
+    var saved = null;
+    try {
+      saved = JSON.parse(sessionStorage.getItem(MUSIC_KEY) || "null");
+    } catch (e) {
+      // storage blocked
+    }
+    var first =
+      saved && saved.track >= 0 && saved.track < MUSIC_TRACKS.length
+        ? saved.track
+        : 0;
+    musicTrack = first;
+    music = makeTrack(first);
+    if (saved && saved.time > 0) {
+      music.addEventListener(
+        "loadedmetadata",
+        function () {
+          if (saved.time < music.duration) music.currentTime = saved.time;
+        },
+        { once: true },
+      );
+    }
 
-    // Resume from where the last page left off.
-    music.addEventListener(
-      "loadedmetadata",
-      function () {
-        try {
-          var t = Number(sessionStorage.getItem(MUSIC_TIME_KEY));
-          if (t > 0 && t < music.duration) music.currentTime = t;
-        } catch (e) {
-          // storage blocked
-        }
-      },
-      { once: true },
-    );
-
-    // Save the position when leaving the page.
+    // Save the track and position when leaving the page.
     window.addEventListener("pagehide", function () {
+      if (!music) return;
       try {
-        sessionStorage.setItem(MUSIC_TIME_KEY, String(music.currentTime));
+        sessionStorage.setItem(
+          MUSIC_KEY,
+          JSON.stringify({ track: musicTrack, time: music.currentTime }),
+        );
       } catch (e) {
         // storage blocked
       }
@@ -605,14 +750,17 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
   }
 
   // Applies the Sound and Volume settings, and starts the music if it's allowed.
-  function syncMusic(s) {
+  // fadeMs (optional) slides the volume there instead of setting it at once.
+  function syncMusic(s, fadeMs) {
     if (!music) return;
     clearInterval(music.fadeTimer);
-    music.volume = clamp((Number(s.volume) / 100) * groupLevel("music", s));
+    var target = clamp((Number(s.volume) / 100) * groupLevel("music", s));
     if (!s.sound || musicYield > 0) {
       music.pause();
       return;
     }
+    if (fadeMs) fadeTo(music, target, fadeMs);
+    else music.volume = target;
     if (music.paused) music.play().catch(waitForInteraction);
   }
 
@@ -745,7 +893,7 @@ The Text speed option (0 to 100) types story text out one letter at a time.
 whole text straight away from a hidden copy, so nobody has to wait for it.
 */
 
-  // Milliseconds between letters: 0 at speed 100, 30 at speed 0 (15 at the default 50).
+  // Milliseconds between letters: 0 at speed 100, 30 at speed 0 (24 at the default 20).
   function charDelay(s) {
     s = s || load();
     if (s.reduceMotion) return 0;
@@ -841,6 +989,7 @@ whole text straight away from a hidden copy, so nobody has to wait for it.
     makeRng: makeRng,
     escapeHtml: escapeHtml,
     showArt: showArt,
+    artSrc: artSrc,
     handoff: {
       setSetup: function (v) {
         put(SETUP_KEY, v);
@@ -917,165 +1066,164 @@ whole text straight away from a hidden copy, so nobody has to wait for it.
   var SOUNDS = {
     // #region [S11] Menus and buttons
     // ---- Menus and buttons ----
-    click: A + "click.mp3",
-    menu: A + "menu_select.mp3",
-    turnPage: A + "paper(next-page).mp3",
+    click: A + "interface/click.mp3",
+    menu: A + "interface/menu_select.mp3",
+    turnPage: A + "interface/page_turn.mp3",
     // #endregion [S11] Menus and buttons
 
     // #region [S12] Weapons
     // ---- Weapons ----
-    gunshot: A + "pistol_shot.mp3",
-    cock: A + "gun_cocking.mp3",
+    gunshot: A + "effects/weapons/pistol_shot.mp3",
+    cock: A + "effects/weapons/gun_cocking.mp3",
     guardReady: [
-      A + "gun_cocking.mp3",
-      A + "weapon_cocking.mp3",
-      A + "weapon_cocking2.mp3",
-      A + "weapon_adjustment.mp3",
+      A + "effects/weapons/gun_cocking.mp3",
+      A + "effects/weapons/weapon_cocking_1.mp3",
+      A + "effects/weapons/weapon_cocking_2.mp3",
+      A + "effects/weapons/weapon_adjustment.mp3",
     ],
-    gunJam: A + "weapon_bolt.mp3",
-    reload: A + "weapon_reloading.mp3",
+    gunJam: A + "effects/weapons/weapon_bolt.mp3",
+    reload: A + "effects/weapons/reloading.mp3",
     swing: [
-      A + "wooshing_weapon.mp3",
-      A + "wooshing_weapon2.mp3",
-      A + "wooshing_weapon3.mp3",
+      A + "effects/weapons/swing_1.mp3",
+      A + "effects/weapons/swing_2.mp3",
+      A + "effects/weapons/swing_3.mp3",
     ],
     // #endregion [S12] Weapons
 
     // #region [S13] Zombies
     // ---- Zombies ----
-    zombie: A + "zombie_individual.mp3",
-    horde: A + "zombie_horde.mp3",
-    hordeClose: A + "zombie_horde(closeup).mp3",
-    zombieGroan: [A + "zombie_male(call).mp3", A + "zombie_individual.mp3"],
+    zombie: A + "zombies/zombie_individual.mp3",
+    horde: A + "zombies/horde.mp3",
+    hordeClose: A + "zombies/horde_closeup.mp3",
+    zombieGroan: [A + "zombies/male_call.mp3", A + "zombies/zombie_individual.mp3"],
     zombieShout: [
-      A + "zombie_male(shout).mp3",
-      A + "zombie_male(call).mp3",
-      A + "zombie_male(screams).mp3",
-      A + "zombie_female(screams).mp3",
-      A + "zombie_individual.mp3",
+      A + "zombies/male_shout.mp3",
+      A + "zombies/male_call.mp3",
+      A + "zombies/male_screams.mp3",
+      A + "zombies/female_screams.mp3",
+      A + "zombies/zombie_individual.mp3",
     ],
     zombieScream: [
-      A + "zombie_male(screams).mp3",
-      A + "zombie_female(screams).mp3",
-      A + "zombie_male_scream_1.mp3",
-      A + "zombie_male_scream_2.mp3",
-      A + "zombie_male_scream_3.mp3",
-      A + "zombie_male_scream_4.mp3",
+      A + "zombies/male_screams.mp3",
+      A + "zombies/female_screams.mp3",
+      A + "zombies/male_scream_1.mp3",
+      A + "zombies/male_scream_2.mp3",
+      A + "zombies/male_scream_3.mp3",
+      A + "zombies/male_scream_4.mp3",
     ],
-    zombieAttack: A + "zombie_individual.mp3",
-    zombieDying: A + "zombie_dying.mp3",
-    zombieSpotted: A + "zombie_male_spotting_enemy.mp3", // a failed mini-game gets you seen
+    zombieAttack: A + "zombies/zombie_individual.mp3",
+    zombieDying: A + "zombies/dying.mp3",
+    zombieSpotted: A + "zombies/male_spotting.mp3", // a failed mini-game gets you seen
     // #endregion [S13] Zombies
 
     // #region [S14] Doors
     // ---- Doors ----
-    doorOpen: A + "door_opening.mp3",
-    doorClose: A + "door_closing.mp3",
-    knock: A + "door_knock.mp3",
-    knockSoft: A + "door_knocking(soft).mp3",
-    knockHard: A + "door_knocking(intense).mp3",
-    rustyDoor: A + "rusty_door.mp3",
-    rustyHinges: A + "rusty_hindges.mp3",
-    lockClick: A + "lock-click.mp3", // a lock pin setting
+    doorOpen: A + "effects/doors/door_opening.mp3",
+    doorClose: A + "effects/doors/door_closing.mp3",
+    knock: A + "effects/doors/knock.mp3",
+    knockSoft: A + "effects/doors/knock_soft.mp3",
+    knockHard: A + "effects/doors/knock_hard.mp3",
+    rustyDoor: A + "effects/doors/rusty_door.mp3",
+    rustyHinges: A + "effects/doors/rusty_hinges.mp3",
+    lockClick: A + "effects/doors/lock_click.mp3", // a lock pin setting
     // #endregion [S14] Doors
 
     // #region [S15] Searching
     // ---- Searching ----
-    searchBooks: A + "searching_books.mp3",
-    searchDesk: A + "searching_desk.mp3",
-    searchToolbox: A + "searching_toolbox.mp3",
-    drawer: A + "opening_kitchen_drawer.mp3",
-    cabinet: A + "rusty_cabinet.mp3",
+    searchBooks: A + "effects/searching/books.mp3",
+    searchDesk: A + "effects/searching/desk.mp3",
+    searchToolbox: A + "effects/searching/toolbox.mp3",
+    drawer: A + "effects/searching/kitchen_drawer.mp3",
+    cabinet: A + "effects/searching/rusty_cabinet.mp3",
     rummage: [
-      A + "searching_books.mp3",
-      A + "searching_desk.mp3",
-      A + "searching_toolbox.mp3",
-      A + "opening_kitchen_drawer.mp3",
-      A + "rusty_cabinet.mp3",
+      A + "effects/searching/books.mp3",
+      A + "effects/searching/desk.mp3",
+      A + "effects/searching/toolbox.mp3",
+      A + "effects/searching/kitchen_drawer.mp3",
+      A + "effects/searching/rusty_cabinet.mp3",
     ],
     // #endregion [S15] Searching
 
     // #region [S16] Building and materials
     // ---- Building and materials ----
-    buildingHammering: A + "building(hammering).mp3",
-    woodCutting: A + "wood_cutting.mp3",
-    tally: A + "tally.mp3", // carving a tally mark
-    woodSplitting: A + "wood_splitting.mp3",
-    rustyMetal: A + "rusty_metal.mp3",
-    shovel: A + "shovel_digging.mp3",
-    cardboardBox: A + "cardboard_box.mp3",
-    rubbish: A + "rubbish_pile.mp3",
+    buildingHammering: A + "effects/building/hammering.mp3",
+    woodCutting: A + "effects/building/wood_cutting.mp3",
+    tally: A + "effects/building/tally.mp3", // carving a tally mark
+    woodSplitting: A + "effects/building/wood_splitting.mp3",
+    rustyMetal: A + "effects/building/rusty_metal.mp3",
+    shovel: A + "effects/building/shovel.mp3",
+    cardboardBox: A + "effects/building/cardboard_box.mp3",
+    rubbish: A + "effects/building/rubbish_pile.mp3",
     // #endregion [S16] Building and materials
 
     // #region [S17] Around the shelter
     // ---- Around the shelter ----
-    lightSwitch: A + "light_switch.mp3",
-    match: A + "lighting_a_match.mp3",
-    stove: A + "turning_on_stove.mp3",
-    fridge: A + "old_fridge(ambiance).mp3",
-    pourWater: A + "water_into_glass.mp3",
-    openJar: A + "opening_jar.mp3",
-    closeJar: A + "closing_jar.mp3",
-    pillCap: A + "plastic_cap_opening.mp3",
-    canOpen: A + "soda_can_opening.mp3",
-    canJiggle: A + "soda_can_jiggle.mp3",
-    canDrop: A + "soda_can_falling.mp3",
-    glassBreak: A + "small_glass_shattering.mp3",
+    lightSwitch: A + "effects/shelter/light_switch.mp3",
+    match: A + "effects/shelter/match.mp3",
+    stove: A + "effects/shelter/stove.mp3",
+    pourWater: A + "effects/shelter/water_into_glass.mp3",
+    openJar: A + "effects/shelter/jar_open.mp3",
+    closeJar: A + "effects/shelter/jar_close.mp3",
+    pillCap: A + "effects/shelter/pill_cap.mp3",
+    canOpen: A + "effects/shelter/can_open.mp3",
+    canJiggle: A + "effects/shelter/can_jiggle.mp3",
+    canDrop: A + "effects/shelter/can_drop.mp3",
+    glassBreak: A + "effects/shelter/glass_break.mp3",
     // #endregion [S17] Around the shelter
 
     // #region [S18] Footsteps
     // ---- Footsteps ----
-    footsteps: A + "footprints_across_a_room.mp3",
-    carefulWalking: A + "careful_walking.mp3",
-    glassSteps: A + "footsteps_on_glass.mp3",
+    footsteps: A + "effects/footsteps/across_a_room.mp3",
+    carefulWalking: A + "effects/footsteps/careful_walking.mp3",
+    glassSteps: A + "effects/footsteps/on_glass.mp3",
     // #endregion [S18] Footsteps
 
     // #region [S19] Traders
     // ---- Traders ----
-    shopBell: A + "shop_door_bell(trader).mp3",
-    helloWoman: A + "hello(women).mp3",
+    shopBell: A + "effects/events/shop_bell.mp3",
+    helloWoman: A + "voices/hello_woman.mp3",
     // #endregion [S19] Traders
 
     // #region [S20] Ambience sounds
     // ---- Ambience (looped with AT.setAmbience, see the Ambience section) ----
-    ambMorning: A + "morning(ambiance).mp3",
-    rooster: A + "morning(rooster).mp3",
-    ambDay: A + "day(ambiance).mp3",
-    ambDayExtra: A + "day(occational-ambiance).mp3",
-    ambEvening: [A + "evening(ambiance).mp3", A + "evening(ambiance2).mp3"],
-    ambNight: A + "night(ambiance).mp3",
+    ambMorning: A + "ambience/morning.mp3",
+    rooster: A + "ambience/morning_rooster.mp3",
+    ambDay: A + "ambience/day.mp3",
+    ambDayExtra: A + "ambience/day_extra.mp3",
+    ambEvening: [A + "ambience/evening_1.mp3", A + "ambience/evening_2.mp3"],
+    ambNight: A + "ambience/night.mp3",
     // #endregion [S20] Ambience sounds
 
     // #region [S20a] Events, weather and survivors
     // ---- Events and weather (used by events in story.js) ----
-    radioStatic: A + "radio_static.mp3", // radio events and checkpoints
-    dogWhine: A + "dog_whinning.mp3", // A dog at the fence
-    dogBark: A + "dog_barking.mp3", // Good dog
-    fireCrackle: A + "fire_cracking.mp3", // fires, kindling, burning the bloated one
-    generator: A + "generator(pull-cord).mp3", // A generator in the basement
-    generatorOff: A + "generator(shuttingdown).mp3", // not used yet
-    wind: A + "windy_ambiance.mp3", // fog, frost, the roof checkpoint
-    rain: A + "rain.mp3", // A storm rolls in
-    birds: A + "frogs_and_goose(ambiance).mp3", // geese, quiet morning
-    arguing: A + "arguing.mp3", // Missing rations
-    guitar: A + "guitar.mp3", // An old guitar
-    rats: A + "rats.mp3", // Rats in the stores
-    freezing: A + "freezing.mp3", // Frost
-    snowSteps: A + "walking_on_snow.mp3", // Frost
-    // squelch: A + "squelch.mp3", // A bloated one (no squelch file in assets/audio yet)
-    // catMeow: A + "cat_meow.mp3", // the cat events (no file in assets/audio yet)
-    // catHiss: A + "cat_hiss.mp3", // "The cat won't stop hissing" (no file yet)
+    radioStatic: A + "effects/events/radio_static.mp3", // radio events and checkpoints
+    dogWhine: A + "effects/events/dog_whine.mp3", // A dog at the fence
+    dogBark: A + "effects/events/dog_bark.mp3", // Good dog
+    fireCrackle: A + "effects/shelter/fire_crackle.mp3", // fires, kindling, burning the bloated one
+    generator: A + "effects/shelter/generator_pull.mp3", // A generator in the basement
+    generatorOff: A + "effects/shelter/generator_off.mp3", // not used yet
+    wind: A + "ambience/wind.mp3", // fog, frost, the roof checkpoint
+    rain: A + "ambience/rain.mp3", // A storm rolls in
+    birds: A + "ambience/frogs_and_geese.mp3", // geese, quiet morning
+    arguing: A + "voices/arguing.mp3", // Missing rations
+    guitar: A + "effects/events/guitar.mp3", // An old guitar
+    rats: A + "effects/events/rats.mp3", // Rats in the stores
+    freezing: A + "effects/events/freezing.mp3", // Frost
+    snowSteps: A + "effects/footsteps/on_snow.mp3", // Frost
+    // squelch: A + "effects/events/squelch.mp3", // A bloated one (no squelch file in assets/audio yet)
+    // catMeow: A + "effects/events/cat_meow.mp3", // the cat events (no file in assets/audio yet)
+    // catHiss: A + "effects/events/cat_hiss.mp3", // "The cat won't stop hissing" (no file yet)
 
     // ---- Survivors (game.js picks Male or Female from the survivor's name) ----
-    cough: [A + "male(cough).mp3", A + "female(cough).mp3"], // fever and infected wounds
-    hurtMale: A + "male-grunt.mp3",
-    hurtFemale: A + "female-grunt.mp3",
-    dyingMale: A + "male-dying.mp3",
-    dyingFemale: A + "female-dying.mp3",
-    healing: A + "healing.mp3", // a Heal task treats someone
+    cough: [A + "voices/cough_male.mp3", A + "voices/cough_female.mp3"], // fever and infected wounds
+    hurtMale: A + "voices/grunt_male.mp3",
+    hurtFemale: A + "voices/grunt_female.mp3",
+    dyingMale: A + "voices/dying_male.mp3",
+    dyingFemale: A + "voices/dying_female.mp3",
+    healing: A + "effects/shelter/healing.mp3", // a Heal task treats someone
 
     // ---- Story text ----
-    typewriter: A + "type-writer.mp3", // loops while story text types out
+    typewriter: A + "interface/typewriter.mp3", // loops while story text types out
     // #endregion [S20a] Events, weather and survivors
   };
   // #endregion [S10] Sound List
@@ -1325,6 +1473,24 @@ whole text straight away from a hidden copy, so nobody has to wait for it.
     }
   });
 
+  // What the music is doing, for testing and the ?debug panel.
+  window.AT.musicInfo = function () {
+    return music
+      ? {
+          track: musicTrack,
+          of: MUSIC_TRACKS.length,
+          src: MUSIC_TRACKS[musicTrack],
+          time: music.currentTime,
+          duration: music.duration,
+          paused: music.paused,
+          el: music,
+        }
+      : null;
+  };
+  // Skips to the next track (crossfading), for testing the playlist.
+  window.AT.nextMusicTrack = function () {
+    if (music) nextTrack();
+  };
   window.AT.playClick = playClick;
   window.AT.playSound = playSound;
   window.AT.playSounds = playSounds;

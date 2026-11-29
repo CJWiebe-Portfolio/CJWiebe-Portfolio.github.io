@@ -22,6 +22,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
   [S6] Game Length ............... 15 / 30 / 45 days
   [S7] Mini-games ................ play or auto-resolve
   [S8] Seed ...................... optional world seed
+  [S8a] Tutorial Tips ............ on/off, show all tips again
 [S9] Display & Accessibility ..... display settings card
   [S10] Text Size ................ Small / Medium / Large
   [S11] Text Speed ............... slider
@@ -49,7 +50,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     <link
       rel="icon"
       type="image/png"
-      href="assets/icons/anothertally_icon.png"
+      href="assets/icons/game/anothertally_icon.png"
     />
     <script src="js/common.js"></script>
     <script src="js/mobile.js"></script>
@@ -184,8 +185,8 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                   play Mini-games (Recommended)</label
                 >
                 <label class="choice"
-                  ><input type="radio" name="minigames" value="tally" />
-                  Play mini-games, but skip the dawn tally</label
+                  ><input type="radio" name="minigames" value="tally" /> Play
+                  mini-games, but skip the dawn tally</label
                 >
                 <label class="choice"
                   ><input type="radio" name="minigames" value="auto" />
@@ -212,6 +213,26 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
               autocomplete="off"
             />
             <!-- #endregion [S8] Seed -->
+
+            <!-- #region [S8a] Tutorial Tips -->
+            <!-- Turns the tips in the game on or off (js/tutorial.js). The ?
+                 button in the game's top bar does the same thing. -->
+            <div style="margin-top: 1.25rem">
+              <label class="check"
+                ><input type="checkbox" name="tutorial" /> Tutorial tips
+                (Recommended for a first run)</label
+              >
+              <p class="small muted" style="margin-top: 0.4rem">
+                Day 1 of your first run is a guided walkthrough, and short tips
+                explain each part of the game the first time you see it. Each
+                tip shows once; the button below brings them all back (including
+                the walkthrough, on your next run).
+              </p>
+              <button class="btn btn-sm" type="button" id="tutorial-replay">
+                Show all tips again
+              </button>
+            </div>
+            <!-- #endregion [S8a] Tutorial Tips -->
           </section>
           <!-- #endregion [S4] Gameplay -->
         </div>
@@ -379,7 +400,9 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
             data-sample="hurtMale"
           />
           <div class="volume-row">
-            <label class="field-label" for="interfaceVolume">Menus and typing</label>
+            <label class="field-label" for="interfaceVolume"
+              >Menus and typing</label
+            >
             <output for="interfaceVolume" data-for="interfaceVolume"></output>
           </div>
           <input

@@ -293,6 +293,12 @@ second row evenly.
   .resources strong {
     font-size: 0.95rem;
   }
+  /* The "since yesterday" caption takes its own row under the five tiles. */
+  .resources li.res-legend {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    padding: 0;
+  }
 }
 /* #endregion M3. Compact top bar */
 
@@ -670,10 +676,25 @@ M9. MINI-GAMES
   }
 }
 
-/* The 1-4 lane keys in Defense are keyboard hints; a touch screen has no keys. */
+/* The 1-4 lane keys in Defense are keyboard hints; a touch screen has no
+   keys. The same goes for the key hints in Run and Watch. */
 @media (hover: none) and (pointer: coarse) {
-  .mg-lane-key {
+  .mg-lane-key,
+  .mg-key {
     display: none;
+  }
+}
+/* Radio: the code card's patterns get a little smaller on a narrow phone. */
+@media (max-width: 520px) {
+  .mg-codecard span {
+    font-size: 0.8rem;
+  }
+  .mg-morse {
+    font-size: 1rem;
+  }
+  .mg-run-moves .btn {
+    min-width: 0;
+    flex: 1 1 0;
   }
 }
 /* #endregion M9. Mini-games */
@@ -819,6 +840,60 @@ line of the game. Mini-games didn't fit, so Start was off the bottom.
   .mg-tally-wall {
     padding: 0.3rem 0.9rem;
     font-size: 1.6rem;
+  }
+  /* The newer games: less padding and smaller controls so the play area
+     keeps most of the height. */
+  .mg-sneak,
+  .mg-hotwire,
+  .mg-run,
+  .mg-watch,
+  .mg-pond {
+    padding: 0.3rem;
+    gap: 0.25rem;
+  }
+  .mg-sneak .mg-msg,
+  .mg-hotwire .mg-msg,
+  .mg-radio .mg-msg,
+  .mg-run .mg-msg,
+  .mg-watch .mg-msg,
+  .mg-fish .mg-msg {
+    font-size: 0.8rem;
+  }
+  .mg-radio {
+    padding: 0.3rem 0.6rem;
+    gap: 0.3rem;
+  }
+  /* Radio is the tallest: its helper line and the letter boxes go (the
+     Morse row already shows which letters are done). */
+  .mg-radio .mg-msg,
+  .mg-decoded {
+    display: none;
+  }
+  .mg-morse {
+    font-size: 0.95rem;
+  }
+  .mg-wave {
+    height: 26px;
+  }
+  .mg-dial {
+    max-height: 40px;
+  }
+  .mg-radio-decode {
+    gap: 0.25rem;
+  }
+  .mg-decoded span {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 1rem;
+  }
+  .mg-codecard button {
+    min-height: 34px;
+  }
+  .mg-run-moves .btn {
+    min-height: 36px;
+  }
+  .mg-tension {
+    height: 16px;
   }
 
   /* ---------- New Game ----------

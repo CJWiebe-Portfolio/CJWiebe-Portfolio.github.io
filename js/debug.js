@@ -218,7 +218,7 @@ Ctrl+F a tag such as "[D3]" to jump to that section.
   // #region [D2] Changes (what differs from the files)
   // Story values (costs, gains, city event days...) live in story.js, so a
   // copy of them is kept before any saved change is put back.
-  var STORY_KEYS = ["events", "cityEvents", "checkpoints"];
+  var STORY_KEYS = ["events", "cityEvents", "checkpoints", "grave", "infected", "help", "rescues"];
   var storyFile = AT.STORY ? JSON.parse(JSON.stringify(pickStory(AT.STORY))) : null;
   function pickStory(story) {
     var out = {};
@@ -441,8 +441,9 @@ Ctrl+F a tag such as "[D3]" to jump to that section.
       });
     },
     // Called by game.js when the run ends, with the result end.html gets.
-    end: function (result) {
+    end: function (result, st) {
       updateRun(function (run) {
+        run.deserted = st ? st.deserted || 0 : "";
         run.result = result.won ? "won" : "lost";
         run.daysSurvived = result.daysSurvived;
         run.alive = result.alive;
@@ -546,7 +547,7 @@ Ctrl+F a tag such as "[D3]" to jump to that section.
       ["Horde", "Horde settings, the horde each night for every difficulty and run length, and breach damage."],
       ["Economy", "Food and water the group needs, and how long the starting stock lasts."],
       ["Scavenging", "Every map location: expected haul, haul per day and injury risk on each difficulty."],
-      ["Survivors", "Upkeep, needs and task numbers."],
+      ["Survivors", "Needs, morale (bands, wear, Talk, reputation, grief), medicine (bleeding, infection, sickness) and task numbers."],
       ["Skills & traits", "What every skill and trait does, with its numbers."],
       ["Facilities", "Base values, room in the shelter and every upgrade's cost, days and effect."],
       ["Traders", "Trade values and every trader's stock."],
@@ -596,15 +597,17 @@ Ctrl+F a tag such as "[D3]" to jump to that section.
 
     // ---------- Horde ----------
     var hor = sheet("Horde", [32, 11, 11, 11, 11, 11, 11, 11, 11, 11, 3, 14, 12, 14]);
-    title(hor, "The horde", "Settings from balance.js [B10]. The table shows the horde estimate each night (the real horde is this ± horde.roll).");
+    title(hor, "The horde", "Settings from balance.js [B10] and [B10b]. The table shows the horde estimate each night (the real horde is this ± horde.roll).");
     head(hor, ["Setting", "Value", "Note"]);
     var H = {};
     LENGTHS.forEach(function (len) {
       H["scale" + len] = add(hor, ["Length scale, " + len + "-day run", input(["horde", "lengthScale", String(len)]), note(["horde", "lengthScale"])]);
     });
-    ["crowdFrom", "perSurvivor", "roll", "ammoPerGuard"].forEach(function (key) {
-      H[key] = add(hor, [key, input(["horde", key]), note(["horde", key])]);
+    ["rampFrom", "rampPower", "crowdFrom", "perSurvivor", "roll"].forEach(function (key) {
+      H[key] = add(hor, [key, input(["horde", key], key === "rampFrom"), note(["horde", key])]);
     });
+    // Ammo and gunfire (balance.js [B10b]).
+    flatRows(hor, ["ammo"]);
     ["base", "perPoint", "max", "twoHurtAt", "wallDamageAt"].forEach(function (key) {
       H[key] = add(hor, ["breach › " + key, input(["horde", "breach", key]), note(["horde", "breach", key])]);
     });
@@ -622,8 +625,14 @@ Ctrl+F a tag such as "[D3]" to jump to that section.
       var cells = [night];
       LENGTHS.forEach(function (len) {
         DIFFS.forEach(function (df, n) {
+          // Same as hordeCurve() in game.js: a straight line from threatBase,
+          // plus the late-game ramp up to lastNight after rampFrom.
+          var t = "($A" + r + "/" + len + ")";
+          var straightEnd = difRef("threatBase", n) + "+" + difRef("threatPeak", n) + "*$B$" + H["scale" + len];
+          var gap = "MAX(0," + difRef("lastNight", n) + "-(" + straightEnd + "))";
+          var ramp = "IF(" + t + ">$B$" + H.rampFrom + ",((" + t + "-$B$" + H.rampFrom + ")/(1-$B$" + H.rampFrom + "))^$B$" + H.rampPower + "*" + gap + ",0)";
           cells.push({
-            f: "IF($A" + r + ">" + len + ',"",ROUND(' + difRef("threatBase", n) + "+" + difRef("threatPeak", n) + "*$B$" + H["scale" + len] + "*($A" + r + "/" + len + ")+MAX(0,$B$" + H.group + "-$B$" + H.crowdFrom + ")*$B$" + H.perSurvivor + ",0))",
+            f: "IF($A" + r + ">" + len + ',"",ROUND(' + difRef("threatBase", n) + "+" + difRef("threatPeak", n) + "*$B$" + H["scale" + len] + "*" + t + "+" + ramp + "+MAX(0,$B$" + H.group + "-$B$" + H.crowdFrom + ")*$B$" + H.perSurvivor + ",0))",
             s: "calc",
           });
         });
@@ -717,12 +726,14 @@ Ctrl+F a tag such as "[D3]" to jump to that section.
 
     // ---------- Survivors ----------
     var sur = sheet("Survivors", [36, 10, 90], 0);
-    title(sur, "Survivors and tasks", "From balance.js [B1], [B3] and [B4].");
+    title(sur, "Survivors and tasks", "From balance.js [B1], [B3], [B3b], [B4] and [B4b].");
     head(sur, ["Setting", "Value", "Note"]);
     flatRows(sur, ["start"], function (p) {
       return p[1] === "resources";
     });
     flatRows(sur, ["survivors"]);
+    flatRows(sur, ["morale"]);
+    flatRows(sur, ["medical"]);
     flatRows(sur, ["tasks"]);
 
     // ---------- Skills & traits ----------
@@ -852,7 +863,7 @@ Ctrl+F a tag such as "[D3]" to jump to that section.
       var choiceRow = function (ev, c, when) {
         return [ev.title, c.label, c.kind === "skill" ? "Skill: " + c.skill : c.kind === "minigame" ? "Mini-game: " + c.game : c.kind || "", when, amounts(c.cost), amounts(c.lose), [amounts(c.gain), c.reward ? "reward: " + c.reward : ""].filter(Boolean).join("; "), c.fatigue || "", c.injure || "", c.hurtOne || "", c.healOne || "", c.fatigueAll || "", c.morale || "", c.win ? Object.keys(c.win).map(function (k) {
           return k === "gain" ? amounts(c.win.gain) : k;
-        }).join(", ") : "", [c.recruit ? "recruits" : "", c.unlock ? "unlocks " + c.unlock : "", c.flag ? "flag: " + c.flag : "", c.needsFlag ? "needs flag: " + c.needsFlag : ""].filter(Boolean).join(", ")];
+        }).join(", ") : "", [c.tone ? c.tone : "", c.burial ? "burial" : "", c.sickOne ? "someone falls sick" : "", c.dose ? "a dose for the infection" : "", c.quarantine ? "quarantine" : "", c.mercy ? "mercy" : "", c.castOut ? "cast out" : "", c.needsUpgrade ? "needs " + c.needsUpgrade : "", c.recruit ? "recruits" : "", c.bedroll ? "brings a bedroll" : "", c.unlock ? "unlocks " + c.unlock : "", c.flag ? "flag: " + c.flag : "", c.needsFlag ? "needs flag: " + c.needsFlag : ""].filter(Boolean).join(", ")];
       };
       (d.story.events || []).forEach(function (ev) {
         var when = [ev.time, ev.minDay ? "from day " + ev.minDay : "", ev.once ? "once" : "", ev.weight ? "weight " + ev.weight : ""].filter(Boolean).join(", ");
@@ -860,12 +871,34 @@ Ctrl+F a tag such as "[D3]" to jump to that section.
           add(evs, choiceRow(ev, c, when));
         });
       });
+      if (d.story.grave)
+        (d.story.grave.choices || []).forEach(function (c) {
+          add(evs, choiceRow(d.story.grave, c, "morning after a death"));
+        });
+      if (d.story.infected)
+        (d.story.infected.choices || []).forEach(function (c) {
+          add(evs, choiceRow(d.story.infected, c, "morning after an infection shows"));
+        });
       (d.story.checkpoints || []).forEach(function (cp) {
         var when = "checkpoint, day " + Object.keys(cp.days || {}).map(function (len) {
           return cp.days[len] + " of " + len;
         }).join(" / ");
         (cp.choices || []).forEach(function (c) {
           add(evs, choiceRow(cp, c, when));
+        });
+      });
+      // Guaranteed help on set days, and the rescues for runs going badly.
+      (d.story.help || []).forEach(function (h) {
+        var when = "help, day " + Object.keys(h.days || {}).map(function (len) {
+          return h.days[len] + " of " + len;
+        }).join(" / ");
+        (h.choices || []).forEach(function (c) {
+          add(evs, choiceRow(h, c, when));
+        });
+      });
+      (d.story.rescues || []).forEach(function (h) {
+        (h.choices || []).forEach(function (c) {
+          add(evs, choiceRow(h, c, "rescue: " + h.trouble));
         });
       });
       add(evs, []);
@@ -896,7 +929,7 @@ Ctrl+F a tag such as "[D3]" to jump to that section.
 
     // ---------- Playtests ----------
     var runs = d.runs || [];
-    var pla = sheet("Playtests", [17, 10, 8, 10, 9, 7, 7, 9, 9, 8, 10, 10, 10, 9, 22, 40, 60, 40], 0);
+    var pla = sheet("Playtests", [17, 10, 8, 10, 9, 7, 7, 9, 9, 8, 10, 10, 10, 9, 22, 40, 60, 40, 9], 0);
     title(pla, "Playtests", runs.length ? "Every run played with ?debug on (newest last)." : "No runs logged yet. Play with ?debug on and every run is logged here automatically.");
     head(pla, ["Difficulty", "Length", "Runs", "Won", "Win rate", "Avg days"]);
     var sumStart = pla.rows.length + 1;
@@ -916,7 +949,7 @@ Ctrl+F a tag such as "[D3]" to jump to that section.
       });
     });
     add(pla, []);
-    head(pla, ["Date", "Difficulty", "Length", "Result", "Days", "Alive", "Lost", "Recruited", "Supplies", "Events", "Breached nights", "Worst breach", "Lowest food", "Cheats", "Seed", "Group", "Debug changes", "Notes"]);
+    head(pla, ["Date", "Difficulty", "Length", "Result", "Days", "Alive", "Lost", "Recruited", "Supplies", "Events", "Breached nights", "Worst breach", "Lowest food", "Cheats", "Seed", "Group", "Debug changes", "Notes", "Deserted"]);
     runs.forEach(function (run) {
       var nights = run.nights || [];
       var breaches = nights.filter(function (x) {
@@ -926,16 +959,16 @@ Ctrl+F a tag such as "[D3]" to jump to that section.
         return Math.max(m, x.breach || 0);
       }, 0), nights.length ? Math.min.apply(null, nights.map(function (x) {
         return x.food;
-      })) : "", run.cheats || 0, run.seed || "", { v: (run.group || []).join("; "), s: "wrap" }, { v: (run.changes || []).join("; ") + (run.tunedMidRun ? " (changed during the run)" : ""), s: "wrap" }, { v: run.notes || "", s: "wrap" }]);
+      })) : "", run.cheats || 0, run.seed || "", { v: (run.group || []).join("; "), s: "wrap" }, { v: (run.changes || []).join("; ") + (run.tunedMidRun ? " (changed during the run)" : ""), s: "wrap" }, { v: run.notes || "", s: "wrap" }, blank(run.deserted)]);
     });
 
     // ---------- Nights ----------
-    var nig = sheet("Nights", [17, 10, 7, 6, 7, 8, 7, 7, 7, 6, 7, 7, 7, 9, 9, 7, 6, 7, 7, 7, 7, 7], 1);
-    var nightCols = ["Run date", "Difficulty", "Length", "Night", "Horde", "Defense", "Walls", "Guards", "Ammo def.", "Held", "Breach", "Food", "Water", "Materials", "Medicine", "Ammo", "Alive", "Health", "Morale", "Hunger", "Fatigue", "Upgrades"];
+    var nig = sheet("Nights", [17, 10, 7, 6, 7, 8, 7, 7, 7, 6, 7, 7, 7, 9, 9, 7, 6, 7, 7, 7, 7, 7, 8, 7, 8, 10, 8, 7, 8, 7, 7], 1);
+    var nightCols = ["Run date", "Difficulty", "Length", "Night", "Horde", "Defense", "Walls", "Guards", "Ammo def.", "Held", "Breach", "Food", "Water", "Materials", "Medicine", "Ammo", "Alive", "Health", "Morale", "Hunger", "Fatigue", "Upgrades", "Inspired", "Shaken", "Breaking", "Reputation", "Infected", "Sick", "Bleeding", "Rounds", "Noise"];
     head(nig, nightCols);
     runs.forEach(function (run) {
       (run.nights || []).forEach(function (x) {
-        add(nig, [String(run.date || "").slice(0, 16).replace("T", " "), run.difficulty, run.length, x.day, x.horde, x.defense, x.walls, x.guards, x.ammoDefense, x.held ? "yes" : "no", x.breach, x.food, x.water, x.materials, x.medicine, x.ammo, x.alive, x.health, x.morale, x.hunger, x.fatigue, x.built]);
+        add(nig, [String(run.date || "").slice(0, 16).replace("T", " "), run.difficulty, run.length, x.day, x.horde, x.defense, x.walls, x.guards, x.ammoDefense, x.held ? "yes" : "no", x.breach, x.food, x.water, x.materials, x.medicine, x.ammo, x.alive, x.health, x.morale, x.hunger, x.fatigue, x.built, blank(x.inspired), blank(x.shaken), blank(x.breaking), blank(x.reputation), blank(x.infected), blank(x.sick), blank(x.bleeding), blank(x.rounds), blank(x.noise)]);
       });
     });
 
@@ -1384,12 +1417,16 @@ Ctrl+F a tag such as "[D3]" to jump to that section.
     });
   }
   function storyRows(parent) {
-    ["events", "checkpoints", "cityEvents"].forEach(function (list) {
-      (AT.STORY[list] || []).forEach(function (ev, n) {
-        var nums = numbersIn(ev, ["story", list, n]);
+    var KIND = { cityEvents: " (city)", checkpoints: " (checkpoint)", help: " (help, set day)", rescues: " (rescue)" };
+    ["events", "checkpoints", "help", "rescues", "cityEvents", "grave", "infected"].forEach(function (list) {
+      // The grave event is one event, not a list.
+      var items = AT.STORY[list] || [];
+      var many = Array.isArray(items);
+      (many ? items : [items]).forEach(function (ev, n) {
+        var nums = numbersIn(ev, many ? ["story", list, n] : ["story", list]);
         if (!nums.length) return;
         var box = el("div", { className: "atdbg-group", "data-search": ("story " + list + " " + (ev.title || ev.id)).toLowerCase() });
-        box.appendChild(el("div", { className: "atdbg-gname", text: (ev.title || ev.id) + (ev.time ? " (" + ev.time + ")" : list === "cityEvents" ? " (city)" : list === "checkpoints" ? " (checkpoint)" : "") }));
+        box.appendChild(el("div", { className: "atdbg-gname", text: (ev.title || ev.id) + (ev.time ? " (" + ev.time + ")" : KIND[list] || "") }));
         nums.forEach(function (pair) {
           var p = pair[0];
           var rel = [];
@@ -1526,6 +1563,9 @@ Ctrl+F a tag such as "[D3]" to jump to that section.
       ["Tonight's horde (real)", Math.max(1, threat + st.hordeRoll) + " (roll " + (st.hordeRoll >= 0 ? "+" : "") + st.hordeRoll + ")"],
       ["Night defense (if walls finish today)", hooks.nightDefense(true)],
     ];
+    // The late-game ramp (balance.js horde.rampFrom): the last night's horde with this group.
+    if (hooks.hordeCurve)
+      stats.push(["Last night's horde (estimate)", hooks.hordeCurve(st.length, st.length, hooks.homeCount())]);
     body.appendChild(el("div", { className: "atdbg-stat" }, [].concat.apply([], stats.map(function (s) {
       return [el("span", { text: s[0] }), el("strong", { text: String(s[1]) })];
     }))));
@@ -1574,10 +1614,48 @@ Ctrl+F a tag such as "[D3]" to jump to that section.
           });
         });
       }),
-      button("Morale to 20", function () {
+      button("Morale to 20 (shaken)", function () {
         cheat(function (s) {
           s.survivors.forEach(function (p) {
             if (p.alive) p.morale = 20;
+          });
+        });
+      }),
+      button("Morale to 10 (breaking)", function () {
+        cheat(function (s) {
+          s.survivors.forEach(function (p) {
+            if (p.alive) {
+              p.morale = 10;
+              p.breakingWarned = true;
+            }
+          });
+        });
+      }, "They may walk out at the next dusk."),
+      button("Morale to 85 (inspired)", function () {
+        cheat(function (s) {
+          s.survivors.forEach(function (p) {
+            if (p.alive) p.morale = 85;
+          });
+        });
+      }),
+      button("Infect someone", function () {
+        cheat(function (s) {
+          var p = s.survivors.filter(function (x) {
+            return x.alive && !x.away && !(x.cond && x.cond.infected);
+          })[0];
+          if (!p) return;
+          p.cond = p.cond || {};
+          p.cond.infected = { days: 1, doses: 0, lastDose: null, seen: true };
+          s.infectedNews.push(p.id);
+        });
+      }, "Their infection shows at once; the Infected card comes next morning."),
+      button("Make everyone sick", function () {
+        cheat(function (s) {
+          s.survivors.forEach(function (p) {
+            if (p.alive) {
+              p.cond = p.cond || {};
+              p.cond.sick = { rest: 0 };
+            }
           });
         });
       }),

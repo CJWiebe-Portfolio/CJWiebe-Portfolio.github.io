@@ -1,0 +1,11 @@
+# Notes, spreadsheets and assignment files that aren't part of the site
+private/
+
+# Office lock and backup files
+~$*
+*.wbk
+
+# OS clutter
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -44,13 +44,16 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
 [B1] Start of a run
 [B2] Difficulty
 [B3] Survivors: needs and upkeep
+[B3b] Morale
 [B4] Tasks
+[B4b] Medicine and conditions
 [B5] Skills
 [B6] Traits
 [B7] Facilities
 [B8] Scavenging and the map
 [B9] Traders
 [B10] The horde and night raids
+[B10b] Ammo and gunfire
 [B11] Events, city events and the tally
 [B12] Mini-games
 [B13] Helpers (text templates, how-to-play numbers)
@@ -92,6 +95,7 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
         yield: 0.85, // share of scavenged supplies you actually bring home
         threatBase: 8, // size of the horde on night 1
         threatPeak: 22, // how much the horde grows by the last night (x horde.lengthScale)
+        lastNight: 60, // the horde on the last night, before group size and the roll (see horde.rampFrom)
         starveDmg: 15, // health lost per dusk without enough water, or while starving
         scavRisk: 0.15, // chance per danger level that a scavenger gets hurt
         autoWin: 0.7, // chance an auto-resolved mini-game is won
@@ -103,6 +107,7 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
         yield: 0.8, // share of scavenged supplies you actually bring home
         threatBase: 7, // size of the horde on night 1
         threatPeak: 23, // how much the horde grows by the last night (x horde.lengthScale)
+        lastNight: 65, // the horde on the last night, before group size and the roll (see horde.rampFrom)
         starveDmg: 20, // health lost per dusk without enough water, or while starving
         scavRisk: 0.2, // chance per danger level that a scavenger gets hurt
         autoWin: 0.55, // chance an auto-resolved mini-game is won
@@ -114,6 +119,7 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
         yield: 0.75, // share of scavenged supplies you actually bring home
         threatBase: 8, // size of the horde on night 1
         threatPeak: 27, // how much the horde grows by the last night (x horde.lengthScale)
+        lastNight: 70, // the horde on the last night, before group size and the roll (see horde.rampFrom)
         starveDmg: 25, // health lost per dusk without enough water, or while starving
         scavRisk: 0.25, // chance per danger level that a scavenger gets hurt
         autoWin: 0.4, // chance an auto-resolved mini-game is won
@@ -135,17 +141,12 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
       fed: 10, // hunger a full meal takes away
       unfed: 25, // hunger added when there's nothing at all to eat (short rations land in between)
       shortMorale: 5, // morale everyone loses on a night the food runs short
-      // Wear and tear applied at dusk to everyone at the shelter.
-      upkeep: {
-        morale: 3, // morale lost each dusk (the days wear on)
-        hungryAt: 60, // hunger at or above this costs hungryMorale more
-        hungryMorale: 3, // extra morale lost while hungry
-        hurtMorale: 2, // extra morale lost while injured
-      },
-      // Below this morale a survivor is shaken: they find `find` less when
-      // scavenging and add `guard` less defense on Guard.
-      shaken: { below: 30, find: 1, guard: 3 },
+      // Daily morale wear, the morale bands and the rest of morale are in [B3b].
       joinMorale: 5, // morale everyone gains when a newcomer joins
+      // An injured survivor (health under injuredBelow) who works instead of
+      // resting, and isn't treated on Heal that day, loses this much health at
+      // dusk as the wound gets worse. Medicine (a Heal treatment) stops it. 0 turns it off.
+      woundWorsen: 5,
       // Newcomers arrive worn down: [min, max] for each stat.
       newcomer: {
         health: [40, 80],
@@ -153,8 +154,73 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
         fatigue: [30, 60],
         morale: [40, 70],
       },
+      // Kicking someone out or executing them (the Survivors tab).
+      dismiss: {
+        kickMorale: 5, // morale everyone else loses when someone is kicked out
+        executeMorale: 25, // morale everyone else loses after an execution
+        // Someone kicked out comes back that night to get even. A rested guard
+        // on watch (anyone on Guard who can fight) may stop them first.
+        guardStops: 0.5, // chance a guard on watch catches them before they do anything
+        // What they do, as relative chances (they add up to 1 here, but don't have to).
+        odds: { steal: 0.45, hurt: 0.3, wreck: 0.25 },
+        steal: [2, 4], // supplies taken from each of the two supplies you have most of
+        hurt: [10, 20], // health lost by the one they attack
+      },
     },
     // #endregion [B3]
+
+    // #region [B3b] Morale
+    // Morale (0-100) puts each survivor in a band. Players see the band's
+    // name on the survivor's card, never these numbers.
+    morale: {
+      // At or above `from`: Inspired. Finds `find` more, adds `guard` more
+      // defense on Guard, and every task tires them `fatigue` (negative = less).
+      inspired: { from: 75, find: 1, guard: 3, fatigue: -5 },
+      // Below `below`: Shaken. Finds `find` less and adds `guard` less defense.
+      shaken: { below: 40, find: 1, guard: 3 },
+      // Below `below`: Breaking. As Shaken, and they won't scavenge or guard.
+      // From the day after the warning, each dusk at the shelter they may
+      // desert (`desert` chance by difficulty), taking [min, max] food or ammo.
+      breaking: {
+        below: 15,
+        desert: { easy: 0.35, normal: 0.35, hard: 0.5 },
+        takes: [1, 2],
+      },
+      // Wear at dusk on everyone at the shelter.
+      wear: { easy: 1, normal: 2, hard: 3 }, // morale lost each dusk (the days wear on)
+      hungryAt: 60, // hunger at or above this costs `hungry` more
+      hungry: 3, // extra morale lost while hungry
+      hurt: 2, // extra morale lost while injured (health under survivors.injuredBelow)
+      exhaustedAt: 80, // fatigue at or above this costs `exhausted` more
+      exhausted: 2, // extra morale lost while exhausted
+      crowded: 2, // lost by everyone when there are more people than beds
+      // Each dusk, everyone's morale moves this share of the way toward the
+      // group's average: one happy survivor lifts the rest, one breaking one drags them.
+      drift: 0.1,
+      // The Talk task: the partner gains `partner`, the talker gains `self`,
+      // and a Kind talker gives `kind` more.
+      talk: { partner: 8, self: 2, kind: 4 },
+      // Event choices marked kind or harsh in story.js: what Kind survivors
+      // gain from a kind choice and lose from a harsh one.
+      choices: { kindLikes: 3, kindHates: 6 },
+      // Reputation: +1 for every kind choice, -1 for every harsh one.
+      // At `good` or more, newcomers arrive with `newcomerMorale` more morale.
+      // At `bad` or less, traders ask `tradeMarkup` times as much, and people
+      // met while scavenging join only `recruitChance` as often.
+      reputation: {
+        good: 3,
+        bad: -3,
+        newcomerMorale: 10,
+        tradeMarkup: 1.1,
+        recruitChance: 0.5,
+      },
+      // When someone dies, everyone loses difficulty.moraleLoss [B2], times
+      // `newcomer` for anyone who joined fewer than `newcomerDays` days ago, and
+      // times `friend` for the one survivor closest to them (most days talking
+      // or scavenging together). A burial the next morning gives everyone `burial`.
+      grief: { newcomerDays: 3, newcomer: 0.5, friend: 2, burial: 5 },
+    },
+    // #endregion [B3b]
 
     // #region [B4] Tasks
     tasks: {
@@ -164,13 +230,62 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
       guardPower: 5, // night defense one guard adds (see Fighter and Night owl)
       minGuardPower: 1, // a guard who can fight never adds less than this (even when shaken)
       guardNightFatigue: 5, // extra fatigue each guard gains from the night watch
-      heal: 10, // health one treatment on Heal restores (uses 1 medicine)
-      medicinePerTreatment: 1, // medicine each treatment uses
+      // What a treatment on Heal does (wound care or medicine) is in [B4b].
       cookMorale: 4, // morale everyone at the shelter gets from a hot meal (anyone on Cook, if there's food for everyone)
+      buildPerBuilder: 1, // days of building work each rested survivor on Build does at dusk (pooled across every job, oldest first)
       // Food spoils: each dusk this share of the food above `above` goes off (rounded down). A Root Cellar stops it.
       spoil: { above: 12, rate: 0.1 },
     },
     // #endregion [B4]
+
+    // #region [B4b] Medicine and conditions
+    // Medicine is the only medical supply. Someone on Heal gives each patient
+    // either free wound care or 1 medicine; medicine is for infections,
+    // sickness and big heals. Players see the conditions by name on the card.
+    medical: {
+      heal: {
+        woundCare: 5, // health free wound care restores (stops Bleeding)
+        medicine: 30, // health a medicine treatment restores (also cures Sick, and is one Infection dose)
+      },
+      // Bleeding: from scavenging attacks, breaches and lost mini-games.
+      // Loses `damage` health each dusk and won't scavenge. Wound care or
+      // medicine stops it, or `restDays` days of Rest.
+      bleeding: { chance: 0.5, damage: 5, restDays: 2 },
+      // Infected: each zombie bite (Search bites, scavenging attacks, breaches)
+      // has `chance` by difficulty. Nothing shows for `hiddenDays` dusks (a Medic
+      // spots it at once). Then each dusk: -`damage` health, +`fatigue`
+      // fatigue, and Rest doesn't heal them. `doses` medicine on separate days
+      // cures it (a Medic or an Apothecary: 1). After `turnsAfter` untreated
+      // days they turn in the night: they die and attack someone at the shelter
+      // (`turnDamage` health) or, with nobody to attack, join the horde (+`turnHorde`).
+      infection: {
+        chance: { easy: 0.25, normal: 0.35, hard: 0.45 },
+        hiddenDays: 1,
+        damage: 10,
+        fatigue: 15,
+        doses: 2,
+        turnsAfter: 4,
+        turnDamage: 30,
+        turnHorde: 5,
+        castOutReturns: 0.25, // chance someone cast out comes back that night (as a grudge)
+      },
+      // Sick: from fever events, drinking bad water when water runs short
+      // (`dirtyWater` chance each), and sleeping crowded (`crowded` chance each
+      // dusk). Loses `damage` health each dusk, finds `find` less and adds
+      // `guard` less defense on Guard. Each dusk, `spread` chance to pass it to each other survivor at
+      // the shelter (not from someone resting in a Sick Bay). 1 medicine cures
+      // it, or `restDays` days of Rest (fewer with a Herb Garden).
+      sickness: {
+        damage: 5,
+        find: 1,
+        guard: 2, // night defense a sick guard adds less (guards add 5 normally)
+        spread: 0.15,
+        restDays: 3,
+        dirtyWater: 0.2,
+        crowded: 0.05,
+      },
+    },
+    // #endregion [B4b]
 
     // #region [B5] Skills
     // What each skill in common.js does. Players only see the descriptions there.
@@ -178,28 +293,30 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
     skills: {
       Scavenger: { find: 2 }, // extra supplies on every scavenging trip
       Builder: { discount: 2 }, // materials off every upgrade while on Build
-      Medic: { heal: 30, healNoMedicine: 10 }, // health one treatment restores, with and without medicine
+      Medic: { woundCare: 15, doses: 1 }, // health their wound care restores; medicine doses they need to cure an infection (and they spot infections at once)
       Fighter: { guard: 10 }, // night defense on Guard (instead of tasks.guardPower)
       Cook: { foodSave: 1 }, // the group eats this much less at dusk while they're on Cook
       Hunter: { food: 2 }, // extra food from every scavenging trip
       Mechanic: { salvage: 2 }, // materials salvaged each day on Build (plus the Workshop's salvage)
       Negotiator: { tradeDiscount: 0.25 }, // share knocked off what the trader asks
-      Sharpshooter: { ammoMult: 2 }, // on Guard, ammo counts this many times toward defense
+      Sharpshooter: { perRound: 5 }, // night defense each round they fire adds (instead of ammo.perRound)
       Survivalist: { drinkEvery: 2 }, // only drinks water every this many days
     },
     // #endregion [B5]
 
     // #region [B6] Traits
-    // What each trait in common.js does. Traits not listed here (Kind...) do nothing.
+    // What each trait in common.js does. Traits not listed here (Brave...) do nothing.
+    // Kind, Loner and Argumentative also react to kind and harsh event choices
+    // (morale.choices in [B3b]); Kind also does more on Talk (morale.talk.kind).
     // A skill's `guard` replaces tasks.guardPower; a trait's `guard` is added to it.
     traits: {
       "Night owl": { guard: 5 }, // extra night defense on Guard
       Optimist: { morningHeal: 5 }, // health recovered every morning
-      Tough: { damage: 0.5 }, // share of damage taken (rounded up)
+      Tough: { damage: 0.5, bleeding: 0.5 }, // share of damage taken (rounded up), and of the chance an injury bleeds
       Lucky: { rolls: 2 }, // rolls the haul this many times and keeps the best
       Loner: { find: 1 }, // extra supplies when they're the only one scavenging
       Extrovert: { find: 1 }, // extra supplies when someone else scavenges the same place
-      "Quick healer": { restHeal: 10 }, // extra health when resting
+      "Quick healer": { restHeal: 10, restDays: 1 }, // extra health when resting; days less of Rest to get over Bleeding or Sick
       Hoarder: { materials: 1 }, // extra materials from every scavenging trip
       Motivational: { morale: 5 }, // morale the lowest-morale survivor gains each dusk
       Athletic: { fatigue: -5 }, // fatigue added to every task (per trip day, and the night watch)
@@ -209,7 +326,7 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
       Clumsy: { find: -1 }, // fewer supplies from every scavenging trip
       Smoker: { chance: 1 / 6, horde: 3 }, // chance a coughing fit draws more of the horde, and how many
       Alcoholic: { chance: 1 / 6 }, // chance of staying out an extra day after a trip
-      "Drug addict": { chance: 0.25, damage: [5, 10] }, // chance of a rough night, and the health it costs
+      "Drug addict": { chance: 0.25, damage: [5, 10], medicine: 1 / 6 }, // chance of a rough night, the health it costs, and chance each dusk a medicine goes missing
       Argumentative: { chance: 0.25, morale: 10 }, // chance each dusk of a row, and the morale it costs
       Lazy: { fatigue: 5 }, // fatigue added to every task (per trip day, and the night watch)
       Splurger: { tradeMarkup: 1.15 }, // the trader asks this much more with a Splurger in the group
@@ -233,13 +350,20 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
         fasterBy: 0, // days off every build
         salvage: 0, // extra materials a Mechanic on Build salvages
         scavFatigue: 0, // fatigue taken off every scavenging trip (per day of travel)
-        ammoCraft: 0, // materials turned into ammo every dusk (1 for 1)
+        ammoCraft: 0, // ammo made every dusk (a Reloading Bench), if there are materials
+        benchCost: 0, // materials each of those rounds costs
         keepFood: 0, // 1 or more: stored food doesn't spoil
-        healBonus: 0, // extra health each treatment on Heal gives
+        healBonus: 0, // extra health each medicine treatment on Heal gives
+        woundCare: 0, // extra health free wound care on Heal gives
         patients: 1, // people one survivor on Heal treats
+        quarantine: 0, // 1 or more: a Sick Bay to quarantine the sick and infected in
+        sickRest: 0, // days less of Rest to get over being Sick
+        oneDose: 0, // 1 or more: one dose of medicine cures an infection
         defense: 0, // night defense from walls
         guardBonus: 0, // extra defense per guard
-        ammoCap: 10, // most ammo that counts toward night defense
+        meleeBonus: 0, // extra defense from each guard on Hold fire or Conserve
+        silencer: 0, // 1 or more: gunfire makes ammo.silencer as much noise
+        sharpRound: 0, // extra defense from each round a Sharpshooter fires
         exactHorde: 0, // 1 or more: the Base tab shows tonight's exact horde
         sturdy: 0, // 1 or more: a breach can't damage the walls
       },
@@ -248,6 +372,8 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
       drySpellShare: 0.5, // rain-fed upgrades make this share of their water in a dry spell
       repairShare: 0.5, // a repair costs this share of the upgrade's cost (rounded up)
       repairDays: 1, // days a repair takes
+      dismantleShare: 0.5, // tearing an upgrade down gives back this share of its cost (rounded down)
+      damagedDismantleShare: 0.25, // ...or this share if it's damaged
       minCost: 1, // no upgrade ever costs less than this
       minDays: 1, // no upgrade ever takes less than this
       // Each upgrade: cost (materials), days (of work), gives (added to the base
@@ -389,29 +515,38 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
         armory: {
           cost: 6,
           days: 2,
-          gives: { ammoCraft: 1 },
+          gives: { ammoCraft: 1, benchCost: 2 },
           effect:
-            "Turns {ammoCraft} material into {ammoCraft} ammo every dusk.",
+            "Turns {benchCost} materials into {ammoCraft} ammo every dusk.",
+        },
+        weaponRack: {
+          cost: 4,
+          days: 1,
+          gives: { meleeBonus: 2 },
+          effect:
+            "Clubs, machetes and spears: guards on Hold fire or Conserve add {meleeBonus} more defense.",
         },
         // Infirmary
         firstAid: {
           cost: 4,
           days: 1,
-          gives: { restHeal: 5 },
-          effect: "Resting survivors heal {restHeal} more health.",
+          gives: { restHeal: 5, woundCare: 5 },
+          effect:
+            "Resting survivors heal {restHeal} more health. Wound care on Heal heals {woundCare} more.",
         },
         sickBay: {
           cost: 6,
           days: 2,
-          gives: { restHeal: 5, healBonus: 10 },
+          gives: { healBonus: 10, quarantine: 1 },
           effect:
-            "Resting survivors heal {restHeal} more. Heal treats {healBonus} more.",
+            "Medicine on Heal treats {healBonus} more. The sick and infected can be kept apart here: resting in the Sick Bay, they don't spread it or attack if they turn.",
         },
         herbGarden: {
           cost: 4,
           days: 1,
-          gives: { medicine: 0.5 },
-          effect: "Makes 1 medicine every {every.medicine} days.",
+          gives: { medicine: 0.5, sickRest: 1 },
+          effect:
+            "Makes 1 medicine every {every.medicine} days. Sick survivors get over it {sickRest} day sooner on Rest.",
         },
         fieldHospital: {
           cost: 8,
@@ -423,9 +558,9 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
         apothecary: {
           cost: 6,
           days: 2,
-          gives: { medicine: 0.5, healBonus: 5 },
+          gives: { medicine: 0.5, oneDose: 1 },
           effect:
-            "1 more medicine every {every.medicine} days. Heal treats {healBonus} more.",
+            "1 more medicine every {every.medicine} days. One dose of medicine cures an infection.",
         },
         // Walls and watch
         barricades: {
@@ -463,9 +598,15 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
         gunNests: {
           cost: 7,
           days: 2,
-          gives: { guardBonus: 4, ammoCap: 5 },
+          gives: { guardBonus: 4, sharpRound: 1 },
           effect:
-            "Each guard adds {guardBonus} more. Up to {total.ammoCap} ammo counts.",
+            "Each guard adds {guardBonus} more. Each round a Sharpshooter fires adds {sharpRound} more.",
+        },
+        silencers: {
+          cost: 5,
+          days: 1,
+          gives: { silencer: 1 },
+          effect: "Gunfire draws half as many of the dead.",
         },
       },
     },
@@ -508,7 +649,7 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
     // #region [B9] Traders
     trade: {
       // What each resource is worth when trading.
-      value: { food: 2, water: 2, materials: 1, medicine: 4, ammo: 3 },
+      value: { food: 2, water: 2, materials: 1, medicine: 4, ammo: 4 },
       wantBonus: 1.5, // traders pay this many times the value for what they want
       stockSpread: 1, // each trader's stock varies by up to this much either way
       // The trade bar's colour: under closeShare of what they need is deep red
@@ -543,10 +684,16 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
     horde: {
       // How much bigger the last night's horde is on longer runs (threatPeak x this).
       lengthScale: { 15: 1, 30: 1.15, 45: 1.3 },
+      // The late-game ramp (Nov 2026). Until rampFrom (a share of the run) the
+      // horde grows in a straight line from threatBase by threatPeak. After it,
+      // the horde climbs faster on a curve until it reaches the difficulty's
+      // lastNight on the final night: about 60 to 70 before group size and the roll.
+      rampFrom: 0.5,
+      rampPower: 2, // shape of the climb: 1 is a straight line, 2 starts gently and ends steep
       crowdFrom: 3, // the horde grows for every survivor at the shelter beyond this many
       perSurvivor: 1, // ...by this much each
       roll: 3, // tonight's real horde is the estimate plus or minus up to this
-      ammoPerGuard: 1, // ammo each guard who can fight fires in a night
+      // What guards fire, and the noise it makes, is in [B10b].
       // A breach: damage = base + perPoint x (horde - defense), capped at max.
       breach: {
         base: 5,
@@ -558,6 +705,33 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
     },
     // #endregion [B10]
 
+    // #region [B10b] Ammo and gunfire
+    // Each guard has a fire order for the night (picked on their card). Every
+    // round they're ordered to fire is fired and used up, whether the horde
+    // needed it or not, and only rounds fired count toward defense. If the
+    // ammo runs out, the guards after that hold fire. Guards also fight
+    // hand-to-hand (tasks.guardPower), which is quiet.
+    ammo: {
+      orders: {
+        hold: 0, // rounds a guard on Hold fire fires
+        conserve: 1, // ...on Conserve
+        open: 3, // ...on Open fire
+      },
+      perRound: 3, // night defense each round adds (a Sharpshooter: skills.Sharpshooter.perRound)
+      // Gunfire draws the dead: each round fired adds `noisePerRound` to the
+      // next night's horde. The noise then fades to `noiseFade` of itself each
+      // day (so half carries to the night after). Silencers halve the noise.
+      noisePerRound: 1,
+      noiseFade: 0.5,
+      silencer: 0.5, // noise multiplier with Silencers
+      // When a breach comes, guards on Hold fire are the first to get hurt.
+      // Auto-resolving the Defense mini-game adds `autoPerRound` to the win
+      // chance for each round ordered tonight.
+      autoPerRound: 0.03,
+      hardFindLess: 1, // on Hard, a haul with ammo in it has this much less
+    },
+    // #endregion [B10b]
+
     // #region [B11] Events, city events and the tally
     events: {
       morningChance: 0.3, // chance (0 to 1) of a morning event before a day starts (never day 1)
@@ -566,6 +740,18 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
       // starting one while fewer than `maxActive` are going on. The same one
       // won't come back for `cooldown` days after it ends.
       city: { chance: 0.4, maxActive: 2, cooldown: 5 },
+      // Help that always comes (Nov 2026). The guaranteed newcomers and lucky
+      // finds land on set days, written in story.js [S5b] like the checkpoints.
+      // On top of those, when a run is going badly a rescue (story.js [S5c])
+      // takes the morning instead of a random morning event.
+      rescue: {
+        fromDay: 3, // never before this day
+        cooldown: 6, // days after a rescue before another can come
+        max: 2, // most rescues in one run
+        fewSurvivors: 2, // in trouble with this many survivors or fewer left
+        lowHealth: 40, // in trouble when the group's average health is under this
+        lowSupplies: 1, // in trouble when food and water together are under this many days' worth
+      },
       // Supplies that event choices with `reward` bring in (story.js). A pair
       // [min, max] rolls between them. Lockpick crates use the Lockpick reward
       // in mini-games, and rain also adds what your water supply makes.
@@ -579,6 +765,7 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
         scrap: { materials: [1, 2] },
         deer: { food: [3, 5] },
         tracks: { food: [1, 2] },
+        cache: { ammo: [1, 3], medicine: [1, 2] }, // the supply cache a radio message leads to
       },
     },
     // Morale everyone gets from the dawn tally. A clean mark steadies the
@@ -589,15 +776,19 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
     // #region [B12] Mini-games
     // Numbers by difficulty are { easy, normal, hard }.
     minigames: {
+      // How often events offering a mini-game are picked (Nov 2026). Weights
+      // multiply an event's chance of being the one picked tonight.
+      offer: {
+        weight: 1, // events with a mini-game choice (under 1: they come up less often)
+        sameAsLast: 0.4, // ...when it's the same mini-game as the last event that offered one
+      },
       defense: {
         seconds: 30, // length of the round
         zombies: { easy: 15, normal: 25, hard: 50 }, // zombies to clear
         crossMs: { easy: 4750, normal: 3000, hard: 2400 }, // ms a zombie takes to reach the wall
         spawnMs: { easy: 800, normal: 700, hard: 500 }, // ms between zombies (varies a little)
         hitDamage: { easy: 25, normal: 35, hard: 45 }, // wall lost when a zombie reaches it
-        missJamMs: { easy: 200, normal: 300, hard: 400 }, // ms the gun jams after a miss
-        missDamage: { easy: 0, normal: 5, hard: 10 }, // wall lost on a miss
-        laneKeys: false, // true: keys 1-4 shoot the closest zombie in a lane (playtesters preferred mouse only)
+        laneKeys: false, // true: keys 1-4 hit the closest zombie in a lane (playtesters preferred mouse only)
         shoutChance: 0.2, // chance a zombie shouts as it comes out
         shoutVolume: 0.35, // how loud those shouts are (1 = full)
         wallStart: 40, // wall strength with no walls built
@@ -636,6 +827,70 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
         rampStart: 1.6,
         rampEnd: 0.9,
       },
+      // ----- Added Nov 2026: Sneak, Hotwire, Radio, Run, Watch and Fish -----
+      sneak: {
+        seconds: { easy: 45, normal: 40, hard: 35 },
+        cols: { easy: 7, normal: 8, hard: 9 }, // street width in squares
+        rows: { easy: 5, normal: 5, hard: 6 }, // street height in squares
+        walkers: { easy: 2, normal: 3, hard: 4 }, // the dead standing in the street
+        blocks: { easy: 4, normal: 5, hard: 7 }, // cars and rubble: they block the way and the walkers' view
+        sight: { easy: 2, normal: 3, hard: 3 }, // how many squares ahead a walker can see
+        beatMs: { easy: 1600, normal: 1300, hard: 1050 }, // ms between the walkers turning
+        spotted: { easy: 3, normal: 2, hard: 2 }, // times you can be seen; this many and you're caught
+        stepMs: 140, // fastest you can move from one square to the next (ms)
+      },
+      hotwire: {
+        seconds: { easy: 45, normal: 40, hard: 35 },
+        cols: { easy: 5, normal: 6, hard: 7 }, // wire tiles across
+        rows: { easy: 3, normal: 4, hard: 4 }, // wire tiles down
+        frayed: { easy: 1, normal: 2, hard: 3 }, // frayed tiles that short out if power reaches them
+        shorts: { easy: 3, normal: 2, hard: 2 }, // shorts the battery can take; this many and it's dead
+        shortSeconds: { easy: 3, normal: 4, hard: 5 }, // seconds each short costs
+      },
+      radio: {
+        seconds: { easy: 50, normal: 45, hard: 40 }, // tuning and decoding together
+        tolerance: { easy: 0.6, normal: 0.4, hard: 0.25 }, // how close (MHz) the dial has to be to lock on
+        holdMs: { easy: 600, normal: 800, hard: 1000 }, // ms to hold the dial there to lock on
+        drift: { easy: 0, normal: 0.08, hard: 0.15 }, // MHz a second the station wanders while you tune
+        letters: { easy: 4, normal: 5, hard: 6 }, // length of the message
+        card: { easy: 8, normal: 10, hard: 12 }, // letters on the code card
+        wrongSeconds: { easy: 1, normal: 2, hard: 3 }, // seconds a wrong letter costs
+      },
+      run: {
+        // true: losing a Search you played sends you running home. Make it
+        // and nobody is hurt; get caught and someone is hurt and you drop
+        // dropShare of what you found. false: the usual injury instead.
+        afterSearch: true,
+        dropShare: 0.5,
+        obstacles: { easy: 6, normal: 8, hard: 10 }, // things in the way before you reach the shelter
+        crossMs: { easy: 2300, normal: 1850, hard: 1500 }, // ms an obstacle takes to reach you
+        spawnMs: { easy: 1500, normal: 1250, hard: 1000 }, // ms between obstacles (varies a little)
+        windowMs: { easy: 340, normal: 270, hard: 210 }, // ms either side of reaching you that the right move counts
+        gap: { easy: 4, normal: 3, hard: 2 }, // the horde's distance in stumbles; at 0 they catch you
+        windedMs: 450, // ms you can't act after a move with nothing in reach
+      },
+      watch: {
+        walkers: { easy: 8, normal: 10, hard: 12 }, // shapes that show up during the watch
+        showMs: { easy: 1500, normal: 1100, hard: 800 }, // ms each one stays in sight
+        spawnMs: { easy: 2200, normal: 1800, hard: 1500 }, // ms between them (varies a little)
+        misses: { easy: 3, normal: 2, hard: 2 }, // shapes you can miss and still win
+        falseAlarms: { easy: 5, normal: 4, hard: 3 }, // false alarms before the whole shelter wakes (a loss)
+        missHorde: 1, // tonight's horde grows by this much for each shape you miss
+        hordeCap: 5, // ...but one watch never adds more than this
+      },
+      fish: {
+        seconds: 75,
+        casts: { easy: 4, normal: 3, hard: 3 },
+        need: { easy: 1, normal: 2, hard: 2 }, // fish to land to win
+        biteMs: [1500, 4000], // ms you wait for a bite: [min, max]
+        hookMs: { easy: 900, normal: 700, hard: 500 }, // ms to hook it once the bobber dips
+        zone: { easy: 40, normal: 30, hard: 22 }, // width of the green zone on the tension bar (out of 100)
+        pull: { easy: 22, normal: 30, hard: 38 }, // how hard the fish fights
+        reelSeconds: { easy: 3, normal: 3.5, hard: 4 }, // seconds in the green zone to land a fish
+        perFish: [1, 2], // food each fish is worth
+        autoWin: [2, 3], // fish when auto-resolved and won
+        autoLose: [0, 1], // fish when auto-resolved and lost
+      },
     },
     // #endregion [B12]
   };
@@ -643,7 +898,7 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
   // #region [B13] Helpers (text templates, how-to-play numbers)
   // Fills an effect template from BALANCE.facilities.upgrades with numbers:
   //   {rest}          this upgrade's gives.rest
-  //   {total.ammoCap} the base value plus this upgrade's (10 + 5 = 15)
+  //   {total.patients} the base value plus this upgrade's (1 + 1 = 2)
   //   {every.medicine} days per whole unit (0.5 a day = every 2 days)
   //   {base.rest}     the base value alone (used by the "without it" lines)
   function fillText(template, gives) {
@@ -693,7 +948,7 @@ Ctrl+F a tag such as "[B3]" to jump to that section.
   //   <td data-bal-cost="cots">...</td>              "3 materials, 1 day"
   // data-bal-as can also be: pctOver (1.15 shows 15%), days (2 shows
   // "2 days"), danger (2 shows Medium) and total (an upgrade's gives plus
-  // the base: gunNests.gives.ammoCap shows 15).
+  // the base: fieldHospital.gives.patients shows 2).
   // The text already in the page stays if a path is wrong.
   function fillPage(root) {
     root = root || document;

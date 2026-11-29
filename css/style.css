@@ -50,6 +50,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
         8c. New Game
         8d. Options
         8e. End screen
+        8f. Practice mini-games
   09. In-game
         9a. Top bar
         9b. Phase pill
@@ -65,12 +66,20 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
         9k. Skills and traits
         9l. Turn clarity
         9m. Tally marks
+        9n. Daily tasks, builders, room and ammo
   10. Mini-games
         10a. Shared mini-game frame
         10b. Defense
         10c. Lockpick
         10d. Search
         10e. Tally
+        10f. Shared bits for the newer mini-games
+        10g. Sneak
+        10h. Hotwire
+        10i. Radio
+        10j. Run
+        10k. Watch
+        10l. Fish
 */
 
 /* #region 01. DESIGN TOKENS */
@@ -1018,6 +1027,10 @@ dialog img.art {
   aspect-ratio: 1920 / 580;
   margin-bottom: 0.75rem;
 }
+/* Event pictures used as mini-game art until each game has its own. */
+.mg-card-art-crop {
+  object-fit: cover;
+}
 /* #endregion 7h. Portraits and art */
 /* #endregion 07. COMPONENTS */
 
@@ -1037,7 +1050,7 @@ dialog img.art {
    profile links and the warning sit on a card in the bottom-left. On phones
    the art becomes a banner at the top and everything stacks below it. */
 .title-screen {
-  background: url("../assets/images/png/title_screen.png") center / cover
+  background: url("../assets/images/game/title_screen.png") center / cover
     no-repeat;
   display: grid;
   grid-template-columns: minmax(0, 440px) 1fr;
@@ -1586,6 +1599,93 @@ fieldset.setup-step > legend.step-title + * {
   font-weight: 700;
 }
 /* #endregion 8e. End screen (end.html) */
+
+/* #region 8f. Practice mini-games (practice.html) */
+/* ---------- 8f. Practice mini-games (practice.html) ---------- */
+/* Settings across the top, a card per mini-game, then this visit's results.
+   The mini-game frame itself is the same #minigame-dialog as the game (10a). */
+.practice-settings {
+  margin-bottom: 1.5rem;
+}
+.practice-field {
+  border: 0;
+  padding: 0;
+  margin: 0.6rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.practice-field legend {
+  padding: 0;
+  margin-bottom: 0.35rem;
+}
+.practice-extras {
+  display: grid;
+  gap: 0.75rem 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  align-items: end;
+  margin-top: 0.5rem;
+}
+.practice-field input[type="number"] {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.6rem;
+  font: inherit;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.practice-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+}
+.practice-check input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--accent);
+}
+.practice-card {
+  display: flex;
+  flex-direction: column;
+}
+.practice-card h3 {
+  margin: 0 0 0.35rem;
+}
+.practice-card-foot {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.practice-results {
+  margin-top: 1.5rem;
+}
+.practice-results .section-head {
+  margin-top: 0;
+}
+.practice-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.practice-log li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.6rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+}
+.practice-log li:first-child {
+  border-top: 0;
+}
+/* #endregion 8f. Practice mini-games (practice.html) */
 /* #endregion 08. PAGES */
 
 /* #region 09. IN-GAME (game.html) */
@@ -1703,6 +1803,30 @@ fieldset.setup-step > legend.step-title + * {
 .res-delta.bad {
   background: var(--danger);
 }
+/* The caption after the tiles that explains the badges once: the same two
+   badges in miniature, then "since yesterday". */
+.resources li.res-legend {
+  gap: 0.15rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.7rem;
+  white-space: nowrap;
+  cursor: help;
+}
+.res-legend .res-delta {
+  position: static;
+}
+.res-legend-text {
+  margin-left: 0.25rem;
+  width: min-content; /* "since" over "yesterday", to keep the bar narrow */
+  line-height: 1.1;
+  white-space: normal;
+}
+.resources.fresh li.res-legend {
+  animation: none;
+}
 .resources.fresh li {
   animation: res-pop 0.6s ease-out;
 }
@@ -1713,8 +1837,8 @@ fieldset.setup-step > legend.step-title + * {
 }
 
 /* Medium screens: drop the words, keep icon + number (still read aloud).
-   Back to 1180px now the tally marks live in the Today panel. */
-@media (max-width: 1180px) {
+   From 1450px down, so the top bar (with the tally marks) stays on one line. */
+@media (max-width: 1450px) {
   .resources .res-label {
     position: absolute;
     width: 1px;
@@ -1737,6 +1861,14 @@ fieldset.setup-step > legend.step-title + * {
     width: 100%;
     margin: 0;
     justify-content: space-between;
+  }
+  .resources li.res-legend {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+  .res-legend-text {
+    width: auto;
+    white-space: nowrap;
   }
 }
 /* #endregion 9a. Top bar */
@@ -1850,6 +1982,74 @@ fieldset.setup-step > legend.step-title + * {
   margin-top: 0.5rem;
   text-align: center;
 }
+/* Wide screens: End day sits at the right end of the tab row, in the header. */
+.end-day-slot:empty {
+  display: none;
+}
+.end-day-slot {
+  position: absolute;
+  right: var(--gutter, 1rem);
+  bottom: 0.45rem;
+  /* Leaves the tabs on the left alone. */
+  left: calc(var(--gutter, 1rem) + 29rem);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+/* The warnings, left of End day: one line each, shortened to fit (the full
+   text is in the tooltip and in the End day check). */
+.end-day-slot .warn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  margin: 0;
+}
+.end-day-slot .warn-list:empty {
+  display: none;
+}
+.end-day-slot .warn-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.05rem 0.5rem;
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+.end-day-slot .warn-list li + li {
+  margin-top: 0;
+}
+/* Only two lines fit in the header: the extras fold into "+N more". */
+.end-day-slot .warn-list li.extra,
+.side .warn-list li.warn-more {
+  display: none;
+}
+.end-day-slot .warn-list li > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.end-day-slot .warn-list li .link-btn {
+  display: inline;
+  flex-shrink: 0;
+  margin-top: 0;
+  white-space: nowrap;
+}
+.end-day-slot #end-day {
+  width: auto;
+  min-height: 2.6rem;
+  padding: 0.35rem 1.25rem;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+/* The hint under End day isn't needed once the button is in the header
+   (it's the button's tooltip instead). */
+html.end-day-in-header .side .end-hint {
+  display: none;
+}
 /* Small screens: the panel follows the content, and End day floats at
    the bottom of the screen so it is always one tap away. */
 @media (max-width: 960px) {
@@ -1887,7 +2087,32 @@ fieldset.setup-step > legend.step-title + * {
 .side hr {
   border: 0;
   border-top: 1px solid var(--line);
-  margin: 1rem 0;
+  margin: 0.75rem 0;
+}
+/* Today panel sections fold away: click the heading. */
+.side-sec > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  list-style: none;
+}
+.side-sec > summary::-webkit-details-marker {
+  display: none;
+}
+.side-sec > summary h2 {
+  margin: 0;
+}
+.side-sec > summary::after {
+  content: "▾";
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.side-sec:not([open]) > summary::after {
+  content: "▸";
+}
+.side-sec[open] > summary {
+  margin-bottom: 0.5rem;
 }
 .side .btn {
   margin-top: 1rem;
@@ -1899,6 +2124,65 @@ fieldset.setup-step > legend.step-title + * {
 .facility {
   display: flex;
   flex-direction: column;
+}
+/* Beds used, between the shelter's name and the build tree button. */
+#panel-base .panel-head {
+  align-items: center;
+}
+.stat-tile {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  column-gap: 0.6rem;
+  align-items: center;
+  margin-left: auto;
+  padding: 0.3rem 0.8rem;
+  border: 2px solid var(--line);
+  border-left-width: 6px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: help;
+}
+.stat-value {
+  grid-row: 1 / 3;
+  font-size: 1.5rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.stat-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.stat-note {
+  font-size: 0.78rem;
+}
+.stat-tile.good {
+  border-color: var(--accent);
+}
+.stat-tile.warn {
+  border-color: var(--accent-2);
+}
+.stat-tile.bad {
+  border-color: var(--danger);
+}
+.stat-tile.bad .stat-value,
+.stat-tile.bad .stat-note {
+  color: var(--danger);
+}
+/* The Base tab's "Show build options" button, beside the summary line. */
+.build-tree-toggle {
+  flex-shrink: 0;
+}
+/* With the full tree hidden: "+2 more upgrades later in the tree" on a card. */
+.facility .fac-ready {
+  align-self: flex-start;
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 400;
+  text-align: left;
 }
 .facility .ph {
   height: 96px;
@@ -2270,7 +2554,8 @@ fieldset.setup-step > legend.step-title + * {
   font: inherit;
   font-size: 0.85rem;
 }
-/* Shaken, Hungry, Worn out. */
+/* Morale band (Inspired, Shaken, Breaking), Hungry, Worn out, and who
+   they're closest to. */
 .conditions {
   display: flex;
   flex-wrap: wrap;
@@ -2282,6 +2567,46 @@ fieldset.setup-step > legend.step-title + * {
   color: var(--danger);
   font-weight: 700;
 }
+/* Inspired: a good mood, in the green of good states (text stays ink so it
+   reads on the dark dusk and night colours too). */
+.chip.good {
+  border: 2px solid var(--accent);
+  color: var(--ink);
+  font-weight: 700;
+}
+/* Close to someone: just information. */
+.chip.plain {
+  border-color: var(--line);
+  color: var(--muted);
+}
+/* Bleeding, Sick, Infected, Starving, Breaking: needs dealing with now. */
+.chip.bad {
+  border: 2px solid var(--danger);
+  color: var(--danger);
+  font-weight: 700;
+}
+/* The countdown on a status chip, e.g. "Sick · 2 nights on Rest". */
+.chip-count {
+  font-weight: 400;
+}
+.chip-count::before {
+  content: " · ";
+}
+/* The status badge: one line per status (Injured, Too tired, Away), each
+   with its countdown under it and a tooltip. */
+.survivor .status .status-line {
+  display: block;
+  text-align: right;
+  white-space: nowrap;
+}
+.survivor .status .status-line + .status-line {
+  margin-top: 0.2rem;
+}
+.status-count {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 400;
+}
 .free-bed {
   display: grid;
   place-items: center;
@@ -2289,6 +2614,85 @@ fieldset.setup-step > legend.step-title + * {
   gap: 0.5rem;
   border-style: dashed;
   min-height: 220px;
+}
+/* Kick out / Execute: quiet text buttons at the bottom of a survivor's card,
+   so they're there when needed but never in the way of the daily tasks. */
+.dismiss-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 1rem;
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--line);
+}
+.dismiss-row .dismiss-btn {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.dismiss-row .dismiss-btn:hover:not(:disabled) {
+  color: var(--ink);
+}
+.dismiss-row .dismiss-btn.danger:hover:not(:disabled) {
+  color: var(--danger);
+}
+.dismiss-row .dismiss-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+#dismiss-text strong {
+  white-space: nowrap;
+}
+
+/* Naming a newcomer (#recruit-dialog): the New Game editor's fields, in a pop-up. */
+.recruit-head {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+.recruit-head .portrait {
+  width: 72px;
+  height: 72px;
+  flex: none;
+}
+.recruit-head h2 {
+  margin: 0;
+}
+.recruit-head p {
+  margin: 0.2rem 0 0;
+}
+.recruit-fields {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.75rem;
+  align-items: end;
+}
+.recruit-fields .field-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.85rem;
+}
+#recruit-error:empty {
+  display: none;
+}
+#recruit-portraits-label {
+  margin: 0.9rem 0 0;
+  font-size: 0.85rem;
+}
+#recruit-portraits {
+  margin-top: 0.4rem;
+}
+/* A face someone in the group already has: faded, but it can still be picked. */
+.pic-option.taken-soft img {
+  opacity: 0.45;
+}
+.pic-option.taken-soft input:checked + img {
+  opacity: 1;
+}
+.recruit-note {
+  margin: 0.5rem 0 1rem;
 }
 /* #endregion 9f. Survivors */
 
@@ -2310,7 +2714,7 @@ fieldset.setup-step > legend.step-title + * {
   margin-inline: auto;
   border-radius: var(--radius);
   border: 1px solid var(--line);
-  background: var(--surface-2) url("../assets/images/png/map.png") center /
+  background: var(--surface-2) url("../assets/images/locations/map.png") center /
     contain no-repeat;
 }
 .map-area .label {
@@ -2318,17 +2722,19 @@ fieldset.setup-step > legend.step-title + * {
   left: 0.75rem;
   bottom: 0.5rem;
 }
+/* Pins are kept small so the buildings under them still show (Nov 2026:
+   the map felt crowded with the bigger ones). */
 .loc {
   position: absolute;
   transform: translate(-50%, -50%);
-  padding: 0.45rem 0.9rem;
+  padding: 0.3rem 0.7rem;
   border: 1px solid var(--ink);
   border-radius: 999px;
   background: var(--surface);
   color: var(--ink);
   font: inherit;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -2421,15 +2827,39 @@ fieldset.setup-step > legend.step-title + * {
 }
 .trade-row {
   display: grid;
-  grid-template-columns: 1fr 2.5rem auto 2rem auto;
+  grid-template-columns: 1fr minmax(3.5rem, auto) auto 2rem auto;
   gap: 0.5rem;
   align-items: center;
   padding: 0.5rem 0;
   border-bottom: 1px solid var(--line);
 }
 .trade-row .have {
-  color: var(--muted);
   text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* How many are on hand: bold, so the trader's stock is easy to read. */
+.trade-row .have strong {
+  display: block;
+  font-size: 1.05rem;
+}
+/* How many will be left after the offer on the table. */
+.trade-row .have .left {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+/* The trader has none of this left. */
+.trade-row.sold-out .res-name {
+  opacity: 0.55;
+}
+.trade-row .sold-out-tag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 .trade-row output {
   text-align: center;
@@ -3106,6 +3536,18 @@ dialog img.art[hidden] {
   pointer-events: none;
   transition: opacity 0.12s;
 }
+/* Status tooltips have several lines: what it is, what it does, how to fix it. */
+.status-chip::after,
+.status-line::after {
+  white-space: pre-line;
+  max-width: 18rem;
+  text-align: left;
+}
+/* Tips on the right edge of a card open leftwards so they stay on screen. */
+.has-tip.tip-right::after {
+  left: auto;
+  right: 0;
+}
 .has-tip:hover::after,
 .has-tip:focus::after {
   opacity: 1;
@@ -3243,22 +3685,30 @@ dialog img.art[hidden] {
 /* At dusk: a verdict for food and water (✓ enough, ! enough tonight only,
    ✕ short), with the sum (have + made − eaten) underneath. */
 .forecast {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
   list-style: none;
-  margin: 0.6rem 0 0;
+  margin: 0;
   padding: 0;
 }
 .fc-row {
   display: grid;
-  grid-template-columns: 22px auto 1fr;
+  grid-template-columns: 18px 1fr;
   align-items: center;
-  gap: 0.1rem 0.5rem;
-  padding: 0.4rem 0.5rem;
+  gap: 0.1rem 0.4rem;
+  padding: 0.35rem 0.5rem;
+  cursor: help;
   border-left: 4px solid var(--good-text);
   border-radius: 0 6px 6px 0;
   background: color-mix(in srgb, var(--good-text) 8%, var(--surface));
 }
-.fc-row + .fc-row {
-  margin-top: 0.35rem;
+.fc-row img {
+  width: 18px;
+  height: 18px;
+}
+.fc-name {
+  font-size: 0.85rem;
 }
 .fc-row.warn {
   border-left-color: var(--accent-2);
@@ -3272,10 +3722,9 @@ dialog img.art[hidden] {
   font-weight: 700;
 }
 .fc-verdict {
-  justify-self: end;
+  grid-column: 1 / -1;
   font-weight: 700;
-  font-size: 0.9rem;
-  text-align: right;
+  font-size: 0.85rem;
 }
 .fc-sym {
   display: inline-grid;
@@ -3296,10 +3745,11 @@ dialog img.art[hidden] {
 .fc-row.bad .fc-verdict {
   color: var(--danger);
 }
+/* The sum (have + made − eaten) always shows under the verdict. */
 .fc-calc {
-  grid-column: 2 / -1;
+  grid-column: 1 / -1;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
 }
 .fc-plus {
   color: var(--good-text);
@@ -3438,7 +3888,7 @@ dialog .warn-list {
   background: var(--danger);
 }
 
-/* Task picker: six buttons instead of a dropdown, with a line below
+/* Task picker: seven buttons instead of a dropdown, with a line below
    saying what the chosen task will do today. */
 .task-label {
   margin: 0 0 0.35rem;
@@ -3449,6 +3899,10 @@ dialog .warn-list {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 0.3rem;
+}
+/* A last button on a row of its own (Talk, the seventh) spans the row. */
+.task-picker .task-btn:last-child:nth-child(3n + 1) {
+  grid-column: 1 / -1;
 }
 .task-btn {
   padding: 0.4rem 0.25rem;
@@ -3512,6 +3966,60 @@ dialog .warn-list {
   font-weight: 700;
   vertical-align: 0.05em;
 }
+/* Map key and Base key: a small fold-out box, closed until it's needed. */
+.legend-box {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+}
+.legend-box > summary {
+  display: inline-block;
+  padding: 0.2rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+}
+.legend-box > summary::-webkit-details-marker {
+  display: none;
+}
+.legend-box > summary::before {
+  content: "▸ ";
+}
+.legend-box[open] > summary::before {
+  content: "▾ ";
+}
+.legend-box[open] > :not(summary) {
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.legend-box .legend-cols {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 0.75rem 1.5rem;
+}
+.legend-box .legend-cols .eyebrow {
+  margin: 0 0 0.35rem;
+}
+.legend-box .legend-cols p {
+  margin: 0;
+}
+.legend-box .marks-key {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .legend-box .legend-cols {
+    grid-template-columns: 1fr;
+  }
+}
+/* Around the city sits above the map. */
+.map-col > .city-news {
+  margin: 0 0 0.75rem;
+}
 .map-legend {
   display: flex;
   flex-wrap: wrap;
@@ -3539,18 +4047,77 @@ dialog .warn-list {
   width: 0.9rem;
   height: 0.9rem;
 }
-/* District names sit on the roads, like street signs. */
+/* District names sit on the blank signs map.png draws for them, each in
+   its district's colour (DISTRICTS in game.js sets --district). The plate
+   is a little bigger than the sign, so the sign doesn't peek out. */
 .district-label {
   position: absolute;
   transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  min-width: 13.5%;
+  min-height: 4.6%;
+  padding: 0.15rem 0.4rem;
+  border: 2px solid color-mix(in srgb, var(--district, #333) 60%, #000);
+  border-radius: 6px;
+  background: var(--district, #333);
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.35);
   font-family: var(--font-display);
-  font-size: 0.75rem;
-  letter-spacing: 0.15em;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #f7e8c7;
-  text-shadow: 0 0 3px #000;
+  color: #fff;
   white-space: nowrap;
   pointer-events: none;
+}
+/* Each place carries its district's colour: the border and a dot. */
+.map-area .loc:not(.home) {
+  border-color: var(--district, var(--ink));
+  border-width: 2px;
+}
+.map-area .loc:not(.home)[aria-pressed="true"] {
+  border-width: 3px;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.map-area .loc:not(.home)::before {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.35em;
+  border-radius: 50%;
+  background: var(--district, var(--ink));
+  vertical-align: 0.05em;
+}
+/* The key to the district colours, under the map. */
+.map-districts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.1rem;
+  margin: 0.35rem 0 0;
+}
+.district-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ink);
+  font-weight: 700;
+}
+.district-dot {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--district, var(--ink));
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25);
+}
+.district-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.loc-detail {
+  border-top: 4px solid var(--district, var(--line));
 }
 /* Closed by a city event, more dangerous (▲) or holding extra supplies (★). */
 .loc.closed {
@@ -3845,37 +4412,279 @@ details.log-day li.good {
 .day-num strong {
   font-size: 1.2rem;
 }
-/* Today panel: the days so far as tally marks on a strip of "wall", with
-   the number beside them. Moved down here from the top bar so long runs
-   don't crowd the resources. */
+/* Header: the days so far as tally marks on a small strip of "wall" next
+   to the day, with how many days are left. */
 .wall-tally {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 0.85rem;
+  cursor: help;
+}
+.wall-tally .tally {
+  gap: 0.2em 0.3em;
+}
+.wall-tally .tally-group {
+  gap: 0.15em;
+}
+.wall-count {
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--muted);
+}
+/* Mid-size windows: the top bar would wrap onto a second line with the
+   tally in it, so the game's name steps aside (the resource names go from
+   1450px, see the Medium screens rule above). */
+@media (max-width: 1360px) {
+  .topbar .brand span {
+    display: none;
+  }
+  .topbar {
+    gap: 0.75rem 1rem;
+  }
+}
+/* Phones: just the days left; the day number is already beside it. */
+@media (max-width: 760px) {
+  .wall-tally .tally {
+    display: none;
+  }
+}
+/* #endregion 9m. Tally marks */
+
+/* #region 9n. Daily tasks, builders, room and ammo */
+/* ---------- 9n. Daily tasks, builders, room and ammo ----------
+   Added after the second round of playtests: tasks picked every day (with
+   Repeat), the builder queue, dismantling, the room highlight, ammo in the
+   Tonight panel and the raid. */
+
+/* Today panel: a survivor with no task yet. */
+.task-tag.none {
+  background: none;
+  border: 1.5px dashed var(--danger);
+  color: var(--danger);
+}
+.repeat-mark {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* Survivor cards: the task row's heading, Repeat, and "Pick one". */
+.survivor.no-task {
+  box-shadow: inset 0 0 0 2px var(--danger);
+}
+.need-task {
+  color: var(--danger);
+  font-weight: 700;
+}
+.task-label .need-task {
+  margin-left: 0.25rem;
+  padding: 0 0.45rem;
+  border: 1.5px solid var(--danger);
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+.task-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.35rem;
+}
+.task-head .task-label {
+  margin: 0;
+}
+.survivor .repeat-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.repeat-toggle input {
+  accent-color: var(--accent);
+}
+.repeat-toggle input:checked ~ span {
+  color: var(--accent);
+}
+.panel-head [data-same-tasks] {
+  margin-top: 0.4rem;
+}
+
+/* Base tab: the facts under each upgrade as icons (days, cost, room). */
+.up-text > .up-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.4rem;
+  margin-top: 0.25rem;
+}
+.up-fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.up-fact img {
+  width: 14px;
+  height: 14px;
+}
+.up-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3rem;
+  align-self: center;
+}
+.up-dismantle {
+  font-size: 0.75rem;
+}
+.up-dismantle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+#build-confirm.dismantle #buildc-go {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--surface);
+}
+.fac-note.good {
+  color: var(--good-text);
+  font-weight: 700;
+}
+
+/* Room in the shelter: hover, focus or tap a space to light up what uses it. */
+.space[data-space-key] {
+  cursor: pointer;
+}
+.space[data-space-key]:hover,
+.space[data-space-key]:focus-visible,
+.space.on {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--accent-2);
+}
+.space-icon {
+  font-size: 1rem;
+}
+#panel-base.space-hl .up.hl-use {
+  opacity: 1;
+  background: color-mix(in srgb, var(--accent-2) 30%, var(--surface));
+  box-shadow: inset 4px 0 0 var(--accent-2);
+  border-radius: 6px;
+}
+#panel-base.space-hl .up.hl-could {
+  opacity: 1;
+  box-shadow: inset 4px 0 0
+    color-mix(in srgb, var(--accent-2) 50%, var(--surface));
+}
+#panel-base.space-hl .up.hl-use .space-fact,
+#panel-base.space-hl .up.hl-could .space-fact {
+  border-color: var(--accent-2);
+  font-weight: 700;
+}
+#panel-base.space-hl .up.hl-dim,
+#panel-base.space-hl .facility.hl-dim {
+  opacity: 0.35;
+}
+#panel-base .up,
+#panel-base .facility {
+  transition: opacity 0.15s ease;
+}
+
+/* Tonight panel: the ammo the guards could fire. */
+.ammo-line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem 0.75rem;
-  margin: -0.25rem 0 0.9rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--bg);
-  font-size: 1.1rem;
+  gap: 0.25rem 0.5rem;
+  margin: 0.4rem 0 0;
+  color: var(--muted);
 }
-.wall-tally .tally {
-  gap: 0.25em 0.35em;
+.ammo-line.none {
+  font-style: italic;
 }
-.wall-tally .tally-group {
-  gap: 0.17em;
+.ammo-pips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 1px;
 }
-.wall-count {
+
+/* The raid: a bar built from walls, guards and ammo, with the horde marked. */
+.rp-bar.stacked {
+  display: flex;
+  overflow: visible;
+  background: var(--surface-2);
+}
+.rp-bar.stacked .seg {
+  position: static;
+  height: 100%;
+}
+.rp-bar.stacked .seg:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.rp-bar .seg.walls,
+.part-walls .part-swatch {
+  background: var(--ink);
+}
+.rp-bar .seg.guards,
+.part-guards .part-swatch {
+  background: var(--accent);
+}
+.rp-bar .seg.ammo,
+.part-ammo .part-swatch {
+  background: var(--accent-2);
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 5px,
+    color-mix(in srgb, var(--ink) 35%, transparent) 5px 6px
+  );
+}
+.rp-horde-mark {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--danger);
+  border-radius: 2px;
+}
+.part-swatch {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.35rem;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  vertical-align: -0.05em;
+}
+.rp-ammo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
+  margin: 0 0 0.5rem;
   font-size: 0.85rem;
-  font-weight: 700;
-  white-space: nowrap;
 }
-.wall-count .muted {
-  font-weight: 400;
+.rp-rounds {
+  display: inline-flex;
+  gap: 2px;
 }
-/* #endregion 9m. Tally marks */
+.rp-rounds img.saved {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+/* #endregion 9n. Daily tasks, builders, room and ammo */
 /* #endregion 09. IN-GAME (game.html) */
 
 /* #region 10. MINI-GAMES (js/minigames.js) */
@@ -4086,7 +4895,7 @@ details.log-day li.good {
 .mg-zombie:hover {
   background: var(--surface-2);
 }
-/* With assets/images/png/zombie.png in place, the picture replaces the emoji. */
+/* With assets/images/people/zombie.png in place, the picture replaces the emoji. */
 .mg-zombie.has-art {
   width: 56px;
   height: 64px;
@@ -4105,6 +4914,19 @@ details.log-day li.good {
 }
 .mg-zombie.has-art:hover img {
   filter: drop-shadow(0 0 4px var(--danger));
+}
+/* Out of shots: a zombie hit by hand once flinches (it takes another). */
+.mg-zombie.struck {
+  animation: mg-struck 0.25s ease-out;
+  filter: brightness(1.6);
+}
+@keyframes mg-struck {
+  0% {
+    transform: translate(-50%, -50%) translateX(6px);
+  }
+  100% {
+    transform: translate(-50%, -50%);
+  }
 }
 .mg-zombie.down {
   opacity: 0;
@@ -4268,11 +5090,13 @@ details.log-day li.good {
   border-radius: 6px;
   background: var(--surface);
 }
-/* The spot to stop the blade on. */
-.mg-zone {
+/* The spot to stop the blade on. Scoped to the groove so the Watch
+   mini-game's own .mg-zone rule (further down) can't override it. */
+.mg-groove .mg-zone {
   position: absolute;
   top: 0;
   bottom: 0;
+  border: 0;
   background: var(--accent);
   opacity: 0.4;
 }
@@ -4306,4 +5130,790 @@ details.log-day li.good {
   max-width: 44ch;
 }
 /* #endregion 10e. Tally */
+
+/* #region 10f. Shared bits for the newer mini-games */
+/* ---------- 10f. Shared bits for the newer mini-games ----------
+   Sneak, Hotwire, Run, Watch and Fish are drawn mostly as SVG with a
+   viewBox, so they shrink to fit any arena (phones on their side too). */
+.mg-board {
+  display: block;
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+}
+/* Keyboard hints. Hidden on touch screens (mobile.css M9). */
+.mg-key {
+  display: inline-block;
+  padding: 0 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--muted);
+  font: 700 0.7rem/1.4 var(--font-body);
+}
+.mg-emoji {
+  font-size: 1.5em;
+  line-height: 1;
+}
+.mg-sneak.hit,
+.mg-run.hit {
+  animation: mg-shake 0.25s;
+}
+.mg-sneak .mg-msg,
+.mg-hotwire .mg-msg,
+.mg-radio .mg-msg,
+.mg-run .mg-msg,
+.mg-watch .mg-msg,
+.mg-fish .mg-msg {
+  margin: 0;
+  min-height: 1.3em;
+  font-size: 0.9rem;
+}
+/* #endregion 10f. Shared bits for the newer mini-games */
+
+/* #region 10g. Sneak */
+/* ---------- 10g. Sneak ---------- */
+.mg-sneak {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem;
+}
+.mg-cell {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 0.3;
+  cursor: pointer;
+}
+.mg-cell.block {
+  fill: var(--muted);
+  stroke: var(--ink);
+  cursor: not-allowed;
+}
+.mg-cell.exit {
+  fill: color-mix(in srgb, var(--accent) 35%, var(--surface));
+  stroke: var(--accent);
+  stroke-width: 0.6;
+}
+/* What the walkers see now (shaded) and after the next turn (dashed). */
+.mg-cell.seen {
+  fill: color-mix(in srgb, var(--danger) 40%, var(--surface));
+}
+.mg-cell.warn {
+  stroke: var(--accent-2);
+  stroke-width: 0.7;
+  stroke-dasharray: 1.4 1;
+}
+.mg-exit-label {
+  font: 700 2.6px var(--font-body);
+  fill: var(--ink);
+  pointer-events: none;
+}
+.mg-walker {
+  pointer-events: none;
+}
+/* A light token under each walker, so they show on dark squares too. */
+.mg-walker-disc {
+  fill: #efe6d2;
+  stroke: var(--danger);
+  stroke-width: 0.5;
+}
+/* zombie.png has a white background: multiply drops it on light squares.
+   (Their parents mustn't get a z-index, or the blend stops there.) */
+.mg-walker image,
+.mg-ob-art img,
+.mg-run-horde img {
+  mix-blend-mode: multiply;
+}
+.mg-facing {
+  fill: var(--danger);
+  transition: transform 0.25s;
+}
+.mg-you {
+  pointer-events: none;
+  transition: transform 0.12s ease-out;
+}
+.mg-you circle {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 0.8;
+}
+.mg-you.exposed circle {
+  fill: var(--danger);
+}
+/* #endregion 10g. Sneak */
+
+/* #region 10h. Hotwire */
+/* ---------- 10h. Hotwire ---------- */
+.mg-hotwire {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem;
+}
+.mg-wire {
+  cursor: pointer;
+}
+.mg-wire-bg {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 0.3;
+}
+.mg-wire:hover .mg-wire-bg {
+  fill: var(--surface-2);
+}
+.mg-wire-turn {
+  transition: transform 0.15s ease-out;
+}
+.mg-wire-turn path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.mg-wire-turn circle {
+  fill: var(--muted);
+}
+/* Wire the battery reaches glows. */
+.mg-wire.live .mg-wire-turn path {
+  stroke: var(--accent-2);
+}
+.mg-wire.live .mg-wire-turn circle {
+  fill: var(--accent-2);
+}
+.mg-wire.frayed .mg-wire-bg {
+  stroke: var(--danger);
+  stroke-width: 0.5;
+  stroke-dasharray: 1 0.8;
+}
+.mg-fray {
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 0.5;
+}
+.mg-wire.short .mg-wire-bg {
+  animation: mg-spark 0.5s;
+}
+@keyframes mg-spark {
+  30% {
+    fill: var(--danger);
+  }
+}
+.mg-batt rect {
+  fill: var(--accent);
+}
+.mg-motor rect {
+  fill: var(--danger);
+}
+.mg-motor.live rect {
+  fill: var(--accent);
+}
+.mg-batt path,
+.mg-motor path {
+  stroke: var(--accent-2);
+  stroke-width: 1.7;
+}
+.mg-batt text,
+.mg-motor text {
+  font: 700 1.5px var(--font-body);
+  fill: #fff;
+}
+/* The keyboard frame shows once an arrow key is used. */
+.mg-cursor {
+  fill: none;
+  stroke: var(--focus);
+  stroke-width: 0.6;
+  opacity: 0;
+  pointer-events: none;
+}
+.mg-hotwire.keys .mg-cursor {
+  opacity: 1;
+}
+/* #endregion 10h. Hotwire */
+
+/* #region 10i. Radio */
+/* ---------- 10i. Radio ---------- */
+.mg-radio {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+.mg-radio [hidden] {
+  display: none !important;
+}
+.mg-radio-tune {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.mg-dial {
+  width: 100%;
+  max-height: 70px;
+}
+.mg-dial rect {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+.mg-dial path {
+  stroke: var(--muted);
+  stroke-width: 0.8;
+}
+.mg-dial text {
+  font: 7px var(--font-body);
+  fill: var(--muted);
+}
+.mg-dial .mg-needle {
+  stroke: var(--danger);
+  stroke-width: 2;
+}
+.mg-wave {
+  width: 100%;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.mg-wave path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+.mg-radio-tune.close .mg-wave path {
+  stroke: var(--accent);
+}
+.mg-tuner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+.mg-tuner input {
+  width: 100%;
+  min-height: 32px;
+  accent-color: var(--danger);
+  cursor: pointer;
+}
+.mg-radio-decode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+.mg-morse {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem 0.8rem;
+  font: 700 1.2rem var(--font-display);
+}
+.mg-morse span {
+  padding: 0 0.3rem;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+}
+.mg-morse span.cur {
+  border-color: var(--danger);
+  color: var(--ink);
+}
+.mg-morse span.done {
+  color: var(--accent);
+}
+.mg-decoded {
+  display: flex;
+  gap: 0.3rem;
+}
+.mg-decoded span {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 2px dashed var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  font: 1.2rem var(--font-display);
+}
+.mg-decoded span.got {
+  border-style: solid;
+  border-color: var(--accent);
+  color: var(--ink);
+}
+/* The code card: each letter with its pattern. */
+.mg-codecard {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.3rem;
+  width: min(540px, 100%);
+}
+.mg-codecard button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.15rem;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.mg-codecard button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.mg-codecard b {
+  font: 1.05rem var(--font-display);
+}
+.mg-codecard span {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.mg-codecard button.wrong {
+  animation: mg-wrong 0.4s;
+}
+/* #endregion 10i. Radio */
+
+/* #region 10j. Run */
+/* ---------- 10j. Run ---------- */
+.mg-run {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.5rem;
+}
+.mg-run-street {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 90px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--surface-2) 45%, var(--surface));
+}
+/* The road scrolls by while you run (it stays still with Reduce motion). */
+.mg-run-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--muted) 0 20px,
+    color-mix(in srgb, var(--muted) 70%, var(--ink)) 20px 40px
+  );
+  background-position-x: var(--run-scroll, 0);
+  border-top: 3px solid var(--ink);
+}
+html[data-motion="reduce"] .mg-run-ground {
+  background-position-x: 0 !important;
+}
+.mg-runner {
+  position: absolute;
+  left: 26%;
+  bottom: 26%;
+  width: 30px;
+  height: 46px;
+  z-index: 3;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.16s ease-out,
+    opacity 0.2s;
+}
+.mg-runner svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.mg-runner circle {
+  fill: var(--ink);
+}
+.mg-runner path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.mg-runner.jump {
+  transform: translate(-50%, -75%);
+}
+.mg-runner.duck {
+  transform: translateX(-50%) scaleY(0.55);
+}
+.mg-runner.shove {
+  transform: translateX(-25%) rotate(12deg);
+}
+.mg-runner.stumble {
+  transform: translateX(-65%) rotate(-20deg);
+}
+.mg-runner.winded {
+  opacity: 0.5;
+}
+/* A zero-width box at the obstacle's spot, with its contents centred over
+   it (no transform, so the zombie picture can blend with the street). */
+.mg-obstacle {
+  position: absolute;
+  bottom: 26%;
+  width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  pointer-events: none;
+}
+/* Signs and pipes hang at head height: duck under them. */
+.mg-obstacle.duck {
+  bottom: calc(26% + 34px);
+}
+.mg-ob-art {
+  display: block;
+  flex: none;
+}
+.mg-obstacle.jump .mg-ob-art {
+  width: 34px;
+  height: 24px;
+  border-top: 3px solid var(--ink);
+  background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 9px);
+}
+.mg-obstacle.duck .mg-ob-art {
+  width: 44px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--danger);
+}
+.mg-obstacle.shove .mg-ob-art {
+  width: 36px;
+  height: 46px;
+}
+.mg-ob-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.mg-prompt {
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 700 0.75rem var(--font-body);
+  white-space: nowrap;
+  transition: transform 0.1s;
+}
+.mg-prompt .mg-key {
+  padding: 0 0.2rem;
+  font-size: 0.65rem;
+}
+/* In reach now: press it! */
+.mg-obstacle.now .mg-prompt {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+  color: #1f1218;
+  transform: scale(1.15);
+}
+.mg-obstacle.jump.cleared .mg-ob-art,
+.mg-obstacle.duck.cleared .mg-ob-art {
+  opacity: 0.35;
+}
+.mg-obstacle.shove.cleared .mg-ob-art,
+.mg-obstacle.cleared .mg-prompt {
+  visibility: hidden;
+}
+.mg-obstacle.hit .mg-prompt {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+.mg-run-horde {
+  position: absolute;
+  bottom: 26%;
+  display: flex;
+  transition: left 0.4s;
+}
+.mg-run-horde > * {
+  flex: none;
+  display: block;
+  width: 34px;
+  height: 46px;
+  margin-right: -14px;
+  object-fit: contain;
+}
+.mg-run-home {
+  position: absolute;
+  bottom: 26%;
+  left: 130%;
+  display: grid;
+  place-items: end center;
+  width: 56px;
+  height: 64px;
+  padding-bottom: 6px;
+  transform: translateX(-30%);
+  clip-path: polygon(50% 0, 100% 35%, 100% 100%, 0 100%, 0 35%);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 700 0.7rem var(--font-body);
+}
+.mg-run-moves {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.mg-run-moves .btn {
+  min-height: 44px;
+  min-width: 6.5rem;
+}
+/* #endregion 10j. Run */
+
+/* #region 10k. Watch */
+/* ---------- 10k. Watch ----------
+   Always night in the yard, whatever the phase colours are. */
+.mg-watch {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.5rem;
+}
+.mg-yard {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #0b0d18;
+}
+.mg-yard-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mg-yard-bg .sky {
+  fill: #121525;
+}
+.mg-yard-bg .far {
+  fill: #0b0d18;
+}
+.mg-yard-bg .near {
+  fill: #171a2d;
+}
+.mg-yard-bg .fence {
+  fill: none;
+  stroke: #34354f;
+  stroke-width: 4;
+}
+.mg-zones {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.mg-zone {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-right: 1px dashed rgba(241, 236, 224, 0.08);
+  border-bottom: 1px dashed rgba(241, 236, 224, 0.08);
+  background: transparent;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.mg-zone:hover:not(:disabled) {
+  background: rgba(138, 147, 232, 0.07);
+}
+.mg-zone:disabled {
+  cursor: default;
+}
+.mg-zone .mg-key {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  border-color: rgba(241, 236, 224, 0.2);
+  background: transparent;
+  color: rgba(241, 236, 224, 0.5);
+}
+.mg-zone.false {
+  animation: mg-false 0.4s;
+}
+@keyframes mg-false {
+  30% {
+    background: rgba(240, 138, 114, 0.25);
+  }
+}
+.mg-shape {
+  position: absolute;
+  width: 38px;
+  height: 46px;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.mg-shape svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: #4a4e6e;
+}
+.mg-shape.marked svg {
+  fill: #8a8fb8;
+}
+.mg-shape.show {
+  opacity: 0.9;
+}
+.mg-shape.marked {
+  opacity: 1;
+}
+.mg-shape.marked::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 2px solid #f08a72;
+  border-radius: 50%;
+}
+/* #endregion 10k. Watch */
+
+/* #region 10l. Fish */
+/* ---------- 10l. Fish ---------- */
+.mg-fish {
+  padding: 0;
+}
+.mg-pond {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  height: 100%;
+  padding: 0.5rem;
+  box-sizing: border-box;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.mg-river {
+  --sky: color-mix(in srgb, var(--surface-2) 55%, var(--surface));
+  --water: #41618a;
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+  border-radius: 4px;
+  /* The scene keeps its shape; the edges carry on the sky and water. */
+  background: linear-gradient(var(--sky) 0 47.3%, var(--water) 47.3%);
+}
+.mg-river .sky {
+  fill: var(--sky);
+}
+.mg-river .water {
+  fill: var(--water);
+}
+.mg-river .ripples {
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 1;
+}
+.mg-river .bank {
+  fill: #3b2f22;
+}
+.mg-river .rod {
+  stroke: #6b4f2a;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.mg-river .line {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.8);
+  stroke-width: 0.6;
+}
+.mg-river .bob {
+  transition: transform 0.12s;
+}
+.mg-river .bob circle {
+  fill: #e07f3c;
+  stroke: #fff;
+  stroke-width: 0.6;
+}
+.mg-river .bob path {
+  stroke: #fff;
+  stroke-width: 0.6;
+}
+/* The bobber dips when something bites. */
+.mg-river.biting .bob {
+  transform: translateY(4px);
+}
+.mg-river .fishy {
+  fill: rgba(15, 18, 30, 0.55);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.mg-river.biting .fishy,
+.mg-river.reeling .fishy {
+  opacity: 1;
+}
+.mg-reel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  opacity: 0.45;
+}
+.mg-reel.on {
+  opacity: 1;
+}
+.mg-tension {
+  position: relative;
+  height: 22px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 11px;
+  background: var(--surface);
+}
+.mg-tension .zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 37%;
+  width: 30%;
+  background: var(--accent);
+  opacity: 0.45;
+}
+.mg-reel.in .zone {
+  opacity: 0.8;
+}
+.mg-tension .red {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  background: var(--danger);
+  opacity: 0.5;
+}
+.mg-tension .mark {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 0;
+  width: 4px;
+  margin-left: -2px;
+  background: var(--ink);
+}
+.mg-reel.danger .mg-tension {
+  border-color: var(--danger);
+}
+/* How close the fish is to landing. */
+.mg-landing {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--line);
+}
+.mg-landing span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+}
+/* #endregion 10l. Fish */
 /* #endregion 10. MINI-GAMES (js/minigames.js) */

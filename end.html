@@ -42,7 +42,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     <link
       rel="icon"
       type="image/png"
-      href="assets/icons/anothertally_icon.png"
+      href="assets/icons/game/anothertally_icon.png"
     />
     <!-- common.js applies the settings and plays the music; story.js holds the
          endings; end.js picks one and fills in the summary. -->
@@ -62,7 +62,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
       <img
         class="end-art"
         id="end-art"
-        src="assets/images/png/end_win.png"
+        src="assets/images/locations/end_win.png"
         alt=""
       />
       <p class="eyebrow">Final Tally</p>
@@ -72,7 +72,12 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
 
       <!-- #region [S3] Final Tally -->
       <!-- One mark for each day survived, crooked ones included, drawn by end.js -->
-      <section class="final-tally" id="final-tally" aria-labelledby="final-tally-h" hidden>
+      <section
+        class="final-tally"
+        id="final-tally"
+        aria-labelledby="final-tally-h"
+        hidden
+      >
         <h2 id="final-tally-h" class="visually-hidden">Tally marks</h2>
         <div class="final-tally-wall" id="final-tally-marks"></div>
         <p class="final-tally-count" id="final-tally-count"></p>
@@ -82,7 +87,12 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
       <!-- #region [S3a] Ending -->
       <!-- The ending that fits this run, picked by end.js from the Endings in js/story.js
            (hidden until there's a run to show) -->
-      <section class="card ending" id="ending" aria-labelledby="ending-title" hidden>
+      <section
+        class="card ending"
+        id="ending"
+        aria-labelledby="ending-title"
+        hidden
+      >
         <p class="eyebrow" id="ending-kicker">Ending</p>
         <h2 id="ending-title">[Ending title]</h2>
         <div class="story-text" id="ending-text"></div>

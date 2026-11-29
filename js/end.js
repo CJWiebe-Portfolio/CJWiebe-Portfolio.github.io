@@ -210,7 +210,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
   document.getElementById("group-list").innerHTML = r.group
     .map(function (s) {
       return (
-        '<li><img class="avatar portrait" src="assets/images/png/survivor-' +
+        '<li><img class="avatar portrait" src="assets/images/people/survivor-' +
         (s.avatar || 1) +
         '.png" alt=""><strong>' +
         esc(s.name) +

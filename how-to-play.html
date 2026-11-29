@@ -52,7 +52,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     <link
       rel="icon"
       type="image/png"
-      href="assets/icons/anothertally_icon.png"
+      href="assets/icons/game/anothertally_icon.png"
     />
     <script src="js/common.js"></script>
     <script src="js/balance.js"></script>
@@ -148,7 +148,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
               You lose when no one is left. Survivors die when their health
               reaches 0, from hunger, thirst, injuries on scavenging trips, or
               the horde breaking through at night. Additionally, a survivor
-              whose morale drops to 0 gives up and leaves the group.
+              whose morale falls to breaking point may give up and walk out.
             </p>
             <p>
               Please note that Another Tally is a turn-based game, and each turn
@@ -183,9 +183,10 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
               <li class="card" data-phase="day">
                 <h3>Day</h3>
                 <p class="small muted" style="margin-top: 0.4rem">
-                  During the day, you can assign survivors to tasks, manage
-                  resources, and make strategic decisions to keep your group
-                  alive.
+                  During the day, you pick a task for every survivor (each
+                  day starts with none picked, unless you ticked Repeat),
+                  manage resources, and make strategic decisions to keep your
+                  group alive.
                 </p>
               </li>
               <li class="card" data-phase="dusk">
@@ -216,7 +217,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
             <ul class="resource-list">
               <li class="card">
                 <img
-                  src="assets/icons/ingame/food.png"
+                  src="assets/icons/resources/food.png"
                   alt=""
                   width="28"
                   height="28"
@@ -238,7 +239,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
               </li>
               <li class="card">
                 <img
-                  src="assets/icons/ingame/water.png"
+                  src="assets/icons/resources/water.png"
                   alt=""
                   width="28"
                   height="28"
@@ -258,7 +259,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
               </li>
               <li class="card">
                 <img
-                  src="assets/icons/ingame/materials.png"
+                  src="assets/icons/resources/materials.png"
                   alt=""
                   width="28"
                   height="28"
@@ -275,7 +276,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
               </li>
               <li class="card">
                 <img
-                  src="assets/icons/ingame/medicine.png"
+                  src="assets/icons/resources/medicine.png"
                   alt=""
                   width="28"
                   height="28"
@@ -284,17 +285,20 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                     class="small muted"
                     style="margin-top: 0.4rem"
                   >
-                    An Herb Garden grows a little. A survivor on Heal uses
-                    <span data-bal="tasks.medicinePerTreatment">1</span>
-                    medicine to treat the most injured person. Without medicine,
-                    only someone with real training can help, and only a
+                    Medicine cures sickness and infected bites, and is a big
+                    heal (+<span data-bal="medical.heal.medicine">30</span>
+                    health). Someone on Heal can also dress wounds for free,
+                    which helps far less. An injured survivor who keeps working
+                    without being treated loses
+                    <span data-bal="survivors.woundWorsen">5</span> health at
+                    dusk as the wound gets worse. An Herb Garden grows a
                     little.</span
                   ></span
                 >
               </li>
               <li class="card">
                 <img
-                  src="assets/icons/ingame/ammo.png"
+                  src="assets/icons/resources/ammo.png"
                   alt=""
                   width="28"
                   height="28"
@@ -303,11 +307,15 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                     class="small muted"
                     style="margin-top: 0.4rem"
                   >
-                    Ammo adds to your night defense (up to
-                    <span data-bal="facilities.base.ammoCap">10</span> counts),
-                    but only when someone is on Guard to fire it. Each guard
-                    uses <span data-bal="horde.ammoPerGuard">1</span> ammo every
-                    night, so keep restocking.</span
+                    Each guard has a fire order: Hold fire, Conserve
+                    (<span data-bal="ammo.orders.conserve">1</span> round) or
+                    Open fire (<span data-bal="ammo.orders.open">3</span>
+                    rounds). Every round ordered is fired and used up, needed
+                    or not, and adds
+                    <span data-bal="ammo.perRound">3</span> defense. Gunfire is
+                    loud: each round draws about one more of the dead the next
+                    night, fading after that. Nobody on Guard means nobody
+                    fires it.</span
                   ></span
                 >
               </li>
@@ -317,7 +325,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
 
           <img
             class="howto-art"
-            src="assets/images/png/howto-survivor_menu.png"
+            src="assets/images/howto/howto-survivor_menu.png"
             alt="Survivor needs and the facilities that meet them: hunger, the kitchen; thirst, the water collector; fatigue, the beds; health, the infirmary; safety, the walls."
           />
 
@@ -328,12 +336,29 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
             <p>
               Each survivor has health, hunger, fatigue and morale, plus one
               skill and one trait. Every day, give each survivor one task on the
-              Survivors tab.
+              Survivors tab. Each morning starts with no tasks picked: tick
+              <strong>Repeat</strong> on a survivor's card to keep their task
+              (and destination) for the next day too, or use
+              <strong>Same as yesterday</strong> at the top of the tab. Anyone
+              still without a task when you end the day rests.
             </p>
             <p>
               Your three starting survivors are rolled at random on the New Game
               page. Keep them, roll again, or change a survivor's portrait,
-              name, skill, trait and voice.
+              name, skill, trait and gender.
+            </p>
+            <p>
+              Sometimes a survivor has to go. At the bottom of each survivor's
+              card you can <strong>kick them out</strong> or
+              <strong>execute</strong> them (never your last survivor, and not
+              while they're away on a trip). Someone kicked out comes back that
+              night to get even: they steal supplies, hurt someone or wreck an
+              upgrade, unless a rested guard on watch runs them off first, and
+              everyone else loses
+              <span data-bal="survivors.dismiss.kickMorale">5</span> morale. An
+              execution ends it there, but everyone else loses
+              <span data-bal="survivors.dismiss.executeMorale">25</span> morale,
+              and anyone already close to the edge may walk out.
             </p>
             <p>
               On the Survivors tab every bar reads "full is good": hunger shows
@@ -372,16 +397,22 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                 <tr>
                   <td>Build</td>
                   <td>
-                    Needed to start and finish upgrades. Each upgrade takes the
-                    number of days shown on its card.
+                    Works on upgrades. Each rested builder does
+                    <span data-bal="tasks.buildPerBuilder">1</span> day of work
+                    at dusk, shared out oldest job first, so more builders
+                    finish more (and finish sooner).
                   </td>
                 </tr>
                 <tr>
                   <td>Guard</td>
                   <td>
-                    Adds night defense and fires your ammo, using
-                    <span data-bal="horde.ammoPerGuard">1</span> a night. Some
-                    survivors are better at it than others.
+                    Adds night defense hand-to-hand, and fires ammo on their
+                    fire order (picked on the card): Hold fire is quiet,
+                    Conserve fires
+                    <span data-bal="ammo.orders.conserve">1</span> round and
+                    Open fire <span data-bal="ammo.orders.open">3</span>. If the
+                    horde breaks in, guards holding fire are first in the way.
+                    Some survivors are better at it than others.
                   </td>
                 </tr>
                 <tr>
@@ -394,23 +425,40 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                   </td>
                 </tr>
                 <tr>
+                  <td>Talk</td>
+                  <td>
+                    Spends the day with someone at the shelter (pick who on the
+                    survivor's card, or let them find whoever needs it most).
+                    The partner gets +<span data-bal="morale.talk.partner"
+                      >8</span
+                    >
+                    morale and the talker +<span data-bal="morale.talk.self"
+                      >2</span
+                    >. Some people are better at it than others.
+                  </td>
+                </tr>
+                <tr>
                   <td>Heal</td>
                   <td>
-                    Treats the most injured survivor using
-                    <span data-bal="tasks.medicinePerTreatment">1</span>
-                    medicine: +<span data-bal="tasks.heal">10</span> health,
-                    more in trained hands. A Sick Bay adds
-                    <span data-bal="facilities.upgrades.sickBay.gives.healBonus"
-                      >10</span
+                    Treats one person (pick who on the card, or let them see to
+                    whoever needs it most: an infected bite first, then
+                    bleeding, then sickness, then the most hurt). Wound care is
+                    free: +<span data-bal="medical.heal.woundCare">5</span>
+                    health, more in trained hands, and it stops bleeding.
+                    Medicine uses 1: +<span data-bal="medical.heal.medicine"
+                      >30</span
                     >
-                    more, and a Field Hospital treats two people.
+                    health, it cures sickness and it's a dose for an infected
+                    bite. By default they only use medicine on infections and
+                    sickness; the card lets you change that. A Field Hospital
+                    treats two people, and a second healer treats someone else.
                   </td>
                 </tr>
               </tbody>
             </table>
             <img
               class="howto-art"
-              src="assets/images/png/howto-base.png"
+              src="assets/images/howto/howto-base.png"
               alt="Survivor needs and the facilities that meet them: hunger, the kitchen; thirst, the water collector; fatigue, the beds; health, the infirmary; safety, the walls."
             />
             <p>
@@ -418,26 +466,195 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
               <span data-bal="survivors.tired">80</span> fatigue or more is too
               tired to scavenge, guard or build, so plan rest days.
             </p>
+            <h3 id="morale-h">Morale</h3>
             <p>
               The days wear on everyone. Each dusk, everyone at the shelter
-              loses <span data-bal="survivors.upkeep.morale">3</span> morale,
-              <span data-bal="survivors.upkeep.hungryMorale">3</span> more while
-              they're hungry (<span data-bal="survivors.upkeep.hungryAt"
-                >60</span
-              >
-              hunger or more) and
-              <span data-bal="survivors.upkeep.hurtMorale">2</span> more while
-              they're injured. Resting, a clean tally mark, good events,
-              newcomers and some facilities give it back. A survivor under
-              <span data-bal="survivors.shaken.below">30</span> morale is
-              <strong>shaken</strong>: they find
-              <span data-bal="survivors.shaken.find">1</span> less when
-              scavenging and add
-              <span data-bal="survivors.shaken.guard">3</span> less defense on
-              Guard. At 0 they leave. A full meal only takes
+              loses <span data-bal="morale.wear.easy">1</span> /
+              <span data-bal="morale.wear.normal">2</span> /
+              <span data-bal="morale.wear.hard">3</span> morale (Easy / Normal /
+              Hard), <span data-bal="morale.hungry">3</span> more while they're
+              hungry (<span data-bal="morale.hungryAt">60</span> hunger or
+              more), <span data-bal="morale.hurt">2</span> more while they're
+              injured, <span data-bal="morale.exhausted">2</span> more while
+              they're exhausted (<span data-bal="morale.exhaustedAt">80</span>
+              fatigue or more) and <span data-bal="morale.crowded">2</span> more
+              when there are more people than beds. Resting, Talk, a hot meal, a
+              clean tally mark, good events, newcomers and some facilities give
+              it back. Moods also spread: each dusk, everyone's morale moves a
+              little toward the group's average.
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Morale</th>
+                  <th scope="col">What it means</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <strong>Inspired</strong>
+                    (<span data-bal="morale.inspired.from">75</span> or more)
+                  </td>
+                  <td>
+                    Finds <span data-bal="morale.inspired.find">1</span> more
+                    when scavenging, adds
+                    <span data-bal="morale.inspired.guard">3</span> more defense
+                    on Guard, and every task is a little less tiring.
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Steady</strong></td>
+                  <td>Nothing special.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Shaken</strong> (under
+                    <span data-bal="morale.shaken.below">40</span>)
+                  </td>
+                  <td>
+                    Finds <span data-bal="morale.shaken.find">1</span> less when
+                    scavenging and adds
+                    <span data-bal="morale.shaken.guard">3</span> less defense on
+                    Guard.
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Breaking</strong> (under
+                    <span data-bal="morale.breaking.below">15</span>)
+                  </td>
+                  <td>
+                    As shaken, and they won't scavenge or guard. You get a day's
+                    warning. After that, each dusk at the shelter there's a
+                    <span data-bal="morale.breaking.desert.normal" data-bal-as="pct"
+                      >35%</span
+                    >
+                    chance (<span
+                      data-bal="morale.breaking.desert.hard"
+                      data-bal-as="pct"
+                      >50%</span
+                    >
+                    on Hard) they walk out, taking a little food or ammo with
+                    them.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              A death hits everyone, newcomers a little less and the friend
+              who was closest to them (the one they spent the most days
+              talking or scavenging with) twice as hard. The next morning you
+              can bury them, which costs someone a day's digging and gives
+              everyone +<span data-bal="morale.grief.burial">5</span> morale.
+            </p>
+            <p>
+              Some event choices are kind (taking people in, helping strangers
+              and animals) and some are harsh (turning them away). The group
+              remembers. Kind-hearted survivors care about it most, and word
+              gets around: a group known for helping gets newcomers who arrive
+              hopeful, and one known for turning people away meets fewer of
+              them and pays traders more.
+            </p>
+            <p>
+              A full meal only takes
               <span data-bal="survivors.fed">10</span> hunger off, so a few
               short days take a while to recover from.
             </p>
+            <h3 id="conditions-h">Wounds, bites and sickness</h3>
+            <p>
+              Besides their health, a survivor can be bleeding, infected or
+              sick. It shows on their card, and someone on Heal deals with it.
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Condition</th>
+                  <th scope="col">How it happens</th>
+                  <th scope="col">What it does</th>
+                  <th scope="col">Cure</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Bleeding</strong></td>
+                  <td>
+                    Sometimes after an attack while scavenging, a breach or a
+                    lost mini-game.
+                  </td>
+                  <td>
+                    −<span data-bal="medical.bleeding.damage">5</span> health
+                    each dusk, and they won't go scavenging.
+                  </td>
+                  <td>
+                    Wound care or medicine on Heal, or
+                    <span data-bal="medical.bleeding.restDays">2</span> days of
+                    Rest.
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Infected</strong></td>
+                  <td>
+                    Any zombie bite can do it (<span
+                      data-bal="medical.infection.chance.easy"
+                      data-bal-as="pct"
+                      >25%</span
+                    >
+                    /
+                    <span
+                      data-bal="medical.infection.chance.normal"
+                      data-bal-as="pct"
+                      >35%</span
+                    >
+                    /
+                    <span
+                      data-bal="medical.infection.chance.hard"
+                      data-bal-as="pct"
+                      >45%</span
+                    >
+                    a bite). You won't know for a day, unless a Medic is
+                    around.
+                  </td>
+                  <td>
+                    −<span data-bal="medical.infection.damage">10</span> health
+                    and +<span data-bal="medical.infection.fatigue">15</span>
+                    fatigue each dusk, and rest doesn't heal them. After
+                    <span data-bal="medical.infection.turnsAfter">4</span> days
+                    without medicine they turn in the night and attack someone.
+                  </td>
+                  <td>
+                    <span data-bal="medical.infection.doses">2</span> doses of
+                    medicine on different days (1 from a Medic, or with an
+                    Apothecary). The morning after it shows, you decide what to
+                    do: medicine now, quarantine in a Sick Bay, wait, or
+                    something harsher.
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Sick</strong></td>
+                  <td>
+                    Fever events, drinking bad water when the water runs short,
+                    and sleeping crowded. It spreads to others at the shelter (<span
+                      data-bal="medical.sickness.spread"
+                      data-bal-as="pct"
+                      >15%</span
+                    >
+                    chance each, each dusk).
+                  </td>
+                  <td>
+                    −<span data-bal="medical.sickness.damage">5</span> health
+                    each dusk, finds less, and adds
+                    <span data-bal="medical.sickness.guard">2</span> less defense
+                    on Guard.
+                  </td>
+                  <td>
+                    1 medicine on Heal, or
+                    <span data-bal="medical.sickness.restDays">3</span> days of
+                    Rest. Resting in a Sick Bay, they don't spread it.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
             <p>
               Facilities at the base cover those needs. On every difficulty you
               start with nothing built. Instead of fixed tiers, each facility
@@ -451,9 +668,9 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
               <li>
                 <strong>Some are either/or.</strong> Pick a Quiet Room or a
                 Common Room, a Smokehouse or a Root Cellar, a Sick Bay or an
-                Herb Garden, a Fabrication Shop or a Reloading Bench, a
-                Fortified Wall or Gun Nests. Once one is built or started, the
-                other is gone for the run.
+                Herb Garden, a Reloading Bench or a Fabrication Shop or a
+                Weapon Rack, a Fortified Wall or Gun Nests. Once one is built or started, the
+                other is gone, unless you dismantle the one you picked.
               </li>
               <li>
                 <strong>Room is limited.</strong> The roof holds
@@ -465,10 +682,33 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
               </li>
             </ul>
             <p>
-              An upgrade is paid for up front in materials and only moves
-              forward on days when a rested survivor is on Build. Each facility
-              works on one upgrade at a time, but different facilities can build
-              at once. A finished upgrade works from the next day. Costs below
+              An upgrade is paid for up front in materials, and its days are
+              <strong>builder-days</strong>: each rested survivor on Build
+              does one at dusk. Work goes to the oldest job first, and
+              anything left over moves on to the next, so three one-day jobs
+              take one builder three days, or three builders one day. Each
+              facility works on one upgrade at a time. A finished upgrade
+              works from the next day. On the Base tab, each upgrade shows its
+              days (⏳), cost and the room it takes (🏠 roof, 🌳 yard, 🧱
+              basement); hover or tap a space at the top to light up
+              everything using it.
+            </p>
+            <p>
+              A built upgrade can be <strong>dismantled</strong> for
+              <span data-bal="facilities.dismantleShare" data-bal-as="pct"
+                >50%</span
+              >
+              of its materials back (<span
+                data-bal="facilities.damagedDismantleShare"
+                data-bal-as="pct"
+                >25%</span
+              >
+              if it's damaged). That frees its room, and its either/or
+              partner can be built again. It can't come down while another
+              upgrade needs it, or if it would leave someone without a bed.
+            </p>
+            <p>
+              Costs below
               are before discounts: the right person on Build can save
               materials, and the Workshop saves up to 3 more (never below
               <span data-bal="facilities.minCost">1</span>).
@@ -710,12 +950,22 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                   <tr>
                     <td><strong>Reloading Bench</strong></td>
                     <td data-bal-effect="armory">
-                      Turns 1 material into 1 ammo every dusk.
+                      Turns 2 materials into 1 ammo every dusk.
                     </td>
                     <td data-bal-cost="armory">6 materials, 2 days</td>
                     <td class="small">
                       Needs Repair Shop. Takes room in the basement. Either/or
-                      with Fabrication Shop
+                      with Fabrication Shop and Weapon Rack
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Weapon Rack</strong></td>
+                    <td data-bal-effect="weaponRack">
+                      Guards on Hold fire or Conserve add 2 more defense.
+                    </td>
+                    <td data-bal-cost="weaponRack">4 materials, 1 day</td>
+                    <td class="small">
+                      Needs Repair Shop. Either/or with Reloading Bench
                     </td>
                   </tr>
                 </tbody>
@@ -733,7 +983,8 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                   <tr>
                     <td><strong>First Aid Station</strong></td>
                     <td data-bal-effect="firstAid">
-                      Resting survivors heal 5 more health.
+                      Resting survivors heal 5 more health. Wound care on Heal
+                      heals 5 more.
                     </td>
                     <td data-bal-cost="firstAid">4 materials, 1 day</td>
                     <td class="small">—</td>
@@ -741,7 +992,8 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                   <tr>
                     <td><strong>Sick Bay</strong></td>
                     <td data-bal-effect="sickBay">
-                      Resting survivors heal 5 more. Heal treats 10 more.
+                      Medicine on Heal treats 10 more. The sick and infected can
+                      be kept apart here.
                     </td>
                     <td data-bal-cost="sickBay">6 materials, 2 days</td>
                     <td class="small">
@@ -751,7 +1003,8 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                   <tr>
                     <td><strong>Herb Garden</strong></td>
                     <td data-bal-effect="herbGarden">
-                      Makes 1 medicine every 2 days.
+                      Makes 1 medicine every 2 days. Sick survivors get over it
+                      1 day sooner on Rest.
                     </td>
                     <td data-bal-cost="herbGarden">4 materials, 1 day</td>
                     <td class="small">
@@ -770,7 +1023,8 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                   <tr>
                     <td><strong>Apothecary</strong></td>
                     <td data-bal-effect="apothecary">
-                      1 more medicine every 2 days. Heal treats 5 more.
+                      1 more medicine every 2 days. One dose of medicine cures an
+                      infection.
                     </td>
                     <td data-bal-cost="apothecary">6 materials, 2 days</td>
                     <td class="small">Needs Herb Garden</td>
@@ -829,12 +1083,21 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                   <tr>
                     <td><strong>Gun Nests</strong></td>
                     <td data-bal-effect="gunNests">
-                      Each guard adds 4 more. Up to 15 ammo counts.
+                      Each guard adds 4 more. Each round a Sharpshooter fires
+                      adds 1 more.
                     </td>
                     <td data-bal-cost="gunNests">7 materials, 2 days</td>
                     <td class="small">
                       Needs Palisade. Either/or with Fortified Wall
                     </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Silencers</strong></td>
+                    <td data-bal-effect="silencers">
+                      Gunfire draws half as many of the dead.
+                    </td>
+                    <td data-bal-cost="silencers">5 materials, 1 day</td>
+                    <td class="small">Needs Lookout</td>
                   </tr>
                 </tbody>
               </table>
@@ -850,7 +1113,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
             </p>
             <img
               class="howto-art"
-              src="assets/images/png/howto_needs.png"
+              src="assets/images/howto/howto_needs.png"
               alt="Survivor needs and the facilities that meet them: hunger, the kitchen; thirst, the water collector; fatigue, the beds; health, the infirmary; safety, the walls."
             />
           </section>
@@ -1197,6 +1460,21 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
               and a little hurt, with their own skill and trait, and everyone's
               morale rises a little when someone new joins.
             </p>
+            <p>
+              When someone joins, you choose their name, portrait and gender
+              before the next report. Their skill and trait are their own: you
+              find out what they're like by playing.
+            </p>
+            <p>
+              Some help always comes. On set mornings in every run a newcomer
+              turns up with their own bedroll (so they don't need a free bed),
+              you find a van worth stripping, and late on a soldier arrives with
+              a crate of ammunition. And when things go badly (only a couple of
+              you left, everyone badly hurt, or the food and water nearly gone),
+              a second chance can arrive in the morning: someone who saw your
+              smoke, a passing medic, or a parcel over the wall. Don't count on
+              it more than twice.
+            </p>
           </section>
           <!-- #endregion [S10] New Survivors -->
 
@@ -1219,14 +1497,14 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
               mini-game. The line under each choice tells you what it needs and
               what it does: whether it's risky, brings supplies, changes morale,
               or lets someone join. Some mornings bring a smaller event before
-              the day starts.
+              the day starts, and the morning after a death is for the grave.
             </p>
           </section>
           <!-- #endregion [S11] Events -->
 
           <img
             class="howto-art"
-            src="assets/images/png/howto-night-defence.png"
+            src="assets/images/howto/howto-night-defence.png"
             alt="Survivor needs and the facilities that meet them: hunger, the kitchen; thirst, the water collector; fatigue, the beds; health, the infirmary; safety, the walls."
           />
 
@@ -1236,8 +1514,14 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
             <h2 id="night-raids-h">Night raids</h2>
             <p>
               Every night the horde tests your walls, and it grows a little
-              bigger each night until the last one. The Base tab shows your
-              night defense and roughly how big tonight's horde will be.
+              bigger each night. In the second half of the run it grows faster
+              and faster: the last night's horde is about
+              <span data-bal="difficulty.easy.lastNight">60</span> on Easy,
+              <span data-bal="difficulty.normal.lastNight">65</span> on Normal
+              and <span data-bal="difficulty.hard.lastNight">70</span> on Hard,
+              so build your walls and train your guards before then. The Base
+              tab shows your night defense and roughly how big tonight's horde
+              will be.
             </p>
             <table>
               <thead>
@@ -1271,10 +1555,12 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                   <td>
                     <span data-bal="tasks.guardPower">5</span>, more or less
                     depending on who they are (<span
-                      data-bal="survivors.shaken.guard"
+                      data-bal="morale.inspired.guard"
                       >3</span
                     >
-                    less while shaken). +<span
+                    more while inspired,
+                    <span data-bal="morale.shaken.guard">3</span> less while
+                    shaken, none at breaking point). +<span
                       data-bal="facilities.upgrades.lookout.gives.guardBonus"
                       >2</span
                     >
@@ -1286,15 +1572,16 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                   </td>
                 </tr>
                 <tr>
-                  <td>Ammo in stock</td>
+                  <td>Ammo, on each guard's fire order</td>
                   <td>
-                    1 per ammo, up to
-                    <span data-bal="facilities.base.ammoCap">10</span> (<span
-                      data-bal="facilities.upgrades.gunNests.gives.ammoCap"
-                      data-bal-as="total"
-                      >15</span
-                    >
-                    with Gun Nests), only while someone is on Guard to fire it
+                    +<span data-bal="ammo.perRound">3</span> a round. Hold fire
+                    fires none, Conserve
+                    <span data-bal="ammo.orders.conserve">1</span> and Open
+                    fire <span data-bal="ammo.orders.open">3</span> a guard.
+                    Every round ordered is fired and used up, and each draws
+                    about one more of the dead the next night (half that with
+                    Silencers). A Weapon Rack makes guards who aren't firing
+                    freely hit harder by hand
                   </td>
                 </tr>
               </tbody>
@@ -1317,12 +1604,18 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
               >). A Fortified Wall can't be damaged. With a Lookout you see the
               exact size of tonight's horde instead of an estimate.
             </p>
+            <p>
+              The Dawn report's raid bar shows your defense built up from
+              walls, guards and ammo, with the horde marked on it, and says
+              what the ammo did: whether it turned a breach into a hold, made
+              a breach smaller, or was kept for a worse night.
+            </p>
           </section>
           <!-- #endregion [S12] Night Raids -->
 
           <img
             class="howto-art"
-            src="assets/images/png/howto-trade.png"
+            src="assets/images/howto/howto-trade.png"
             alt="Survivor needs and the facilities that meet them: hunger, the kitchen; thirst, the water collector; fatigue, the beds; health, the infirmary; safety, the walls."
           />
 
@@ -1382,7 +1675,8 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                 more to them, marked "wanted" on your side.
               </li>
               <li>
-                <strong>One trade a day.</strong> Put everything into one offer.
+                <strong>Trade as often as you like.</strong> Make as many trades
+                as you want while a trader is in camp.
               </li>
               <li>
                 <strong>Prices depend on difficulty.</strong> On Normal and
@@ -1532,7 +1826,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
               <div class="card">
                 <img
                   class="mg-card-art"
-                  src="assets/images/png/tally_board.png"
+                  src="assets/icons/items/tally_board.png"
                   alt=""
                 />
                 <h3>Tally</h3>
@@ -1546,7 +1840,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
               <div class="card">
                 <img
                   class="mg-card-art"
-                  src="assets/images/png/lockpick.png"
+                  src="assets/images/minigames/lockpick.png"
                   alt=""
                 />
                 <h3>Lockpick</h3>
@@ -1559,28 +1853,107 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
               <div class="card">
                 <img
                   class="mg-card-art"
-                  src="assets/images/png/defense.png"
+                  src="assets/images/minigames/defense.png"
                   alt=""
                 />
                 <h3>Defense</h3>
                 <p class="small muted">
-                  Click the zombies before they reach the wall. A missed click
-                  jams your gun and chips the wall. Built walls make the wall in
-                  the mini-game stronger. Mouse or touch only: keyboard players
-                  can Skip.
+                  Click the zombies before they reach the wall. One hit takes
+                  each one down, and missing costs nothing. Built walls make the wall in the mini-game stronger.
+                  Mouse or touch only: keyboard players can Skip.
                 </p>
               </div>
               <div class="card">
                 <img
                   class="mg-card-art"
-                  src="assets/images/png/search.png"
+                  src="assets/images/minigames/search.png"
                   alt=""
                 />
                 <h3>Search</h3>
                 <p class="small muted">
                   Click spots to search a room. Empty spots show how many
                   supplies are next to them, like Minesweeper. Zombies hide here
-                  too, and a bite costs a search and some health.
+                  too, and a bite costs a search and some health. Lose, and you
+                  have to run for it (see Run).
+                </p>
+              </div>
+              <!-- The six newer games borrow event pictures for now (cropped
+                   with mg-card-art-crop); swap in their own art when it's ready. -->
+              <div class="card">
+                <img
+                  class="mg-card-art mg-card-art-crop"
+                  src="assets/images/events/event_followed.png"
+                  alt=""
+                />
+                <h3>Sneak</h3>
+                <p class="small muted">
+                  Cross a street full of the dead one square at a time. They
+                  turn together on a beat: shaded squares are what they see now,
+                  dashed squares where they'll look next. Get seen too often and
+                  the street wakes up.
+                </p>
+              </div>
+              <div class="card">
+                <img
+                  class="mg-card-art mg-card-art-crop"
+                  src="assets/images/events/event_generator.png"
+                  alt=""
+                />
+                <h3>Hotwire</h3>
+                <p class="small muted">
+                  Turn wire tiles to join the battery to the motor. Frayed tiles
+                  short out if power reaches them, and every short costs time.
+                </p>
+              </div>
+              <div class="card">
+                <img
+                  class="mg-card-art mg-card-art-crop"
+                  src="assets/images/events/event_radio.png"
+                  alt=""
+                />
+                <h3>Radio</h3>
+                <p class="small muted">
+                  Tune the dial until the static clears and hold it there, then
+                  decode the Morse with the code card. A wrong letter costs a
+                  few seconds.
+                </p>
+              </div>
+              <div class="card">
+                <img
+                  class="mg-card-art mg-card-art-crop"
+                  src="assets/images/events/event_alarm.png"
+                  alt=""
+                />
+                <h3>Run</h3>
+                <p class="small muted">
+                  Jump, duck or shove past everything in your way as it reaches
+                  you. Every stumble lets the horde close in. It also follows a
+                  lost Search: get caught and you drop some of what you found.
+                </p>
+              </div>
+              <div class="card">
+                <img
+                  class="mg-card-art mg-card-art-crop"
+                  src="assets/images/events/event_fog.png"
+                  alt=""
+                />
+                <h3>Watch</h3>
+                <p class="small muted">
+                  Shapes move in the dark for a moment. Click where you saw one.
+                  Every one you miss joins tonight's horde, and too many false
+                  alarms wake the whole shelter.
+                </p>
+              </div>
+              <div class="card">
+                <img
+                  class="mg-card-art mg-card-art-crop"
+                  src="assets/images/events/event_water.png"
+                  alt=""
+                />
+                <h3>Fish</h3>
+                <p class="small muted">
+                  Hook the fish when the bobber dips, then hold to reel and keep
+                  the marker in the green. You keep every fish you land.
                 </p>
               </div>
             </div>

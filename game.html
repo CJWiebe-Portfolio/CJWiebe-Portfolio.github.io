@@ -17,7 +17,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
 [S1] Head ........................ meta, title, icon, fonts, CSS, JS
 [S2] No-Run Screen ............... shown when no game is loaded
 [S3] In-Progress Game ............ everything in #game
-  [S4] Top Bar ................... day, phase, resources, Pause
+  [S4] Top Bar ................... day, phase, resources, Tips, Mute, Pause
   [S5] Section Tabs .............. Base, Survivors, Map, Trade, Log
   [S6] Tab Panels ................ filled in by game.js
   [S7] Today Sidebar ............. plan, dusk, tonight, End day
@@ -26,7 +26,10 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
   [S9] Report Dialog ............. dusk/dawn reports
   [S10] Mini-game Dialog ......... canvas, timer, stats
   [S11] Build Dialog ............. pick a builder
+  [S11b] Build Confirm Dialog .... cost, days, room (also asks before dismantling)
   [S12] End-Day Check Dialog ..... warnings before night
+  [S12b] Newcomer Dialog ......... name a new survivor, pick portrait and gender
+  [S12c] Kick Out / Execute ...... asks before a survivor is sent away or executed
   [S13] Pause Menu ............... resume, pages, quit, links
   [S14] Toast .................... pop-up status message
 =========================================================
@@ -47,17 +50,19 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/mobile.css" />
+    <link rel="stylesheet" href="css/tutorial.css" />
     <link
       rel="icon"
       type="image/png"
-      href="assets/icons/anothertally_icon.png"
+      href="assets/icons/game/anothertally_icon.png"
     />
     <!-- common.js (settings, sound, text speed) runs first, then balance.js
          (every balance number, AT.BALANCE). minigames.js and story.js must
          load before game.js, which uses AT.minigames and AT.STORY. debug.js
          only does anything with ?debug on (see the top of balance.js).
          mobile.js (phone and touch helpers) has no defer, so its classes
-         are on <html> before the page first draws. -->
+         are on <html> before the page first draws. tutorial.js (the
+         tutorial tips) loads last, after the game is set up. -->
     <script src="js/common.js"></script>
     <script src="js/balance.js"></script>
     <script src="js/mobile.js"></script>
@@ -65,6 +70,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     <script src="js/story.js" defer></script>
     <script src="js/debug.js" defer></script>
     <script src="js/game.js" defer></script>
+    <script src="js/tutorial.js" defer></script>
   </head>
   <!-- Contains the information for the game page -->
   <!-- #endregion [S1] Head -->
@@ -115,7 +121,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
         <header class="topbar">
           <div class="brand">
             <img
-              src="assets/icons/anothertally_icon.png"
+              src="assets/icons/game/anothertally_icon.png"
               alt=""
               width="34"
               height="34"
@@ -129,7 +135,23 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
               >Day phase</span
             >
           </p>
+          <!-- The days so far as tally marks on the wall, drawn by renderHeader() in js/game.js -->
+          <div id="wall-tally" class="wall-tally"></div>
           <ul id="resources" class="resources" aria-label="Resources"></ul>
+          <!-- Turns the tutorial tips on or off (the Tutorial tips setting on
+               the Options page). Turning them on replays the tips for the
+               current screen. See js/tutorial.js. -->
+          <button
+            class="btn btn-icon"
+            type="button"
+            id="tutorial-btn"
+            aria-pressed="true"
+            title="Tutorial tips"
+            data-sound="menu"
+          >
+            <span aria-hidden="true">?</span
+            ><span class="visually-hidden">Tutorial tips</span>
+          </button>
           <!-- Turns every sound on or off (the Sound setting on the Options page) -->
           <button
             class="btn btn-icon"
@@ -220,6 +242,10 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
             Log<span class="tab-badge" id="badge-log" hidden></span></button
           ><!-- Brings players to the Log section -->
         </nav>
+        <!-- On wide screens End day sits here, at the right end of the tab row;
+             on phones and small windows it moves back to the Today panel, where
+             it floats at the bottom of the screen (moveEndDay() in js/game.js). -->
+        <div id="end-day-slot" class="end-day-slot"></div>
         <!-- #endregion [S5] Section Tabs -->
       </div>
       <!-- End of sticky wrapper -->
@@ -274,21 +300,26 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
       -->
 
         <aside class="card side" aria-label="Today's plan">
-          <!-- The days so far as tally marks on the wall, drawn by renderHeader() in js/game.js -->
-          <div id="wall-tally" class="wall-tally"></div>
           <!-- Shown while there's a free bed (renderSide() in js/game.js) -->
           <p id="bed-note" class="bed-note" hidden></p>
           <!-- Who is doing what today, with a warning next to anything that won't work -->
-          <h2 class="eyebrow">Today</h2>
-          <ul id="today-list" class="plan-list"></ul>
+          <!-- Each section folds away: click its heading. -->
+          <details class="side-sec" open>
+            <summary><h2 class="eyebrow">Today</h2></summary>
+            <ul id="today-list" class="plan-list"></ul>
+          </details>
           <hr />
           <!-- What the group will eat and drink at dusk -->
-          <h2 class="eyebrow">At dusk</h2>
-          <div id="dusk-forecast"></div>
+          <details class="side-sec" open>
+            <summary title="Before anything scavengers bring home"><h2 class="eyebrow">At dusk</h2></summary>
+            <div id="dusk-forecast"></div>
+          </details>
           <hr />
           <!-- Night defense against tonight's horde -->
-          <h2 class="eyebrow">Tonight</h2>
-          <div id="tonight" class="tonight"></div>
+          <details class="side-sec" open>
+            <summary><h2 class="eyebrow">Tonight</h2></summary>
+            <div id="tonight" class="tonight"></div>
+          </details>
           <!-- Anything that needs fixing before the day ends -->
           <ul id="warnings" class="warn-list" aria-live="polite"></ul>
           <button
@@ -296,6 +327,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
             type="button"
             id="end-day"
             data-sound="none"
+            title="Tasks resolve at dusk, then the night begins."
           >
             End day</button
           ><!-- Ends the day -->
@@ -338,7 +370,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
         <img
           class="art"
           id="event-art"
-          src="assets/images/png/event_generic.png"
+          src="assets/images/locations/event_generic.png"
           alt=""
         />
         <h2 id="event-title">[Event title]</h2>
@@ -423,12 +455,30 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
         <p class="eyebrow">Needs a builder</p>
         <h2 id="build-title">Who builds this?</h2>
         <p class="small muted" id="build-text"></p>
-        <div class="event-choices" id="build-choices"></div>
+        <!-- Starts the work and goes to the Survivors tab to put someone on Build. -->
+        <button
+          class="btn btn-primary btn-block"
+          type="button"
+          id="build-pick"
+          style="margin-top: 0.75rem"
+        >
+          Pick a survivor
+        </button>
+        <!-- Starts the work with nobody on Build yet, so the player can keep
+             picking builds (they're asked again each time until someone is on Build). -->
+        <button
+          class="btn btn-block"
+          type="button"
+          id="build-later"
+          style="margin-top: 0.5rem"
+        >
+          Keep choosing things to build
+        </button>
         <button
           class="btn btn-quiet btn-block"
           type="button"
           id="build-cancel"
-          style="margin-top: 0.75rem"
+          style="margin-top: 0.5rem"
         >
           Cancel
         </button>
@@ -441,7 +491,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
       Filled in by openBuildConfirm() in js/game.js.
       -->
       <dialog id="build-confirm" aria-labelledby="buildc-title">
-        <p class="eyebrow">Before you build</p>
+        <p class="eyebrow" id="buildc-kicker">Before you build</p>
         <h2 id="buildc-title">Build this?</h2>
         <p class="small muted" id="buildc-effect"></p>
         <ul class="build-facts" id="buildc-facts"></ul>
@@ -480,6 +530,84 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
         </div>
       </dialog>
       <!-- #endregion [S12] End-Day Check Dialog -->
+
+      <!-- #region [S12b] Newcomer Dialog -->
+      <!--
+      ---------- Someone new joined: name them ----------
+      Opens before the report that says they joined. The player names them
+      and picks their portrait and gender; their skill and trait stay as
+      rolled. Filled in by nameNewcomers() in js/game.js [S13].
+      -->
+      <dialog id="recruit-dialog" class="recruit" aria-labelledby="recruit-title">
+        <form id="recruit-form" novalidate>
+          <p class="eyebrow">A new survivor</p>
+          <div class="recruit-head">
+            <img class="avatar portrait" id="recruit-face" src="" alt="" />
+            <div>
+              <h2 id="recruit-title">Someone new</h2>
+              <p class="small muted" id="recruit-where"></p>
+            </div>
+          </div>
+          <div class="recruit-fields">
+            <div class="editor-name">
+              <label class="field-label" for="recruit-name">Name</label>
+              <input
+                type="text"
+                id="recruit-name"
+                maxlength="20"
+                autocomplete="off"
+              />
+            </div>
+            <div class="editor-row">
+              <label class="field-label" for="recruit-gender">Gender</label>
+              <select id="recruit-gender">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+          </div>
+          <p class="small bad-text" id="recruit-error" role="alert"></p>
+          <p class="field-label" id="recruit-portraits-label">Portrait</p>
+          <div
+            class="portrait-options"
+            id="recruit-portraits"
+            role="radiogroup"
+            aria-labelledby="recruit-portraits-label"
+          ></div>
+          <ul class="perk-list small muted" id="recruit-perks"></ul>
+          <p class="small muted recruit-note">
+            Their skill and trait are their own. You'll find out what they're
+            like.
+          </p>
+          <button class="btn btn-primary btn-block" type="submit" id="recruit-done">
+            Welcome them
+          </button>
+        </form>
+      </dialog>
+      <!-- #endregion [S12b] Newcomer Dialog -->
+
+      <!-- #region [S12c] Kick Out / Execute -->
+      <!--
+      ---------- Asks before sending a survivor away or executing them ----------
+      Filled in by openDismiss() in js/game.js [S34b].
+      -->
+      <dialog id="dismiss-dialog" aria-labelledby="dismiss-title">
+        <p class="eyebrow" id="dismiss-kicker">Kick out</p>
+        <h2 id="dismiss-title">Kick them out?</h2>
+        <ul class="warn-list" id="dismiss-text"></ul>
+        <div class="confirm-actions">
+          <button class="btn" type="button" id="dismiss-cancel">Cancel</button>
+          <button
+            class="btn btn-danger"
+            type="button"
+            id="dismiss-go"
+            data-sound="none"
+          >
+            Kick them out
+          </button>
+        </div>
+      </dialog>
+      <!-- #endregion [S12c] Kick Out / Execute -->
 
       <!-- #region [S13] Pause Menu -->
       <!-- 

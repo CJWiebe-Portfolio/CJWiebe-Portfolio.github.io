@@ -16,7 +16,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
 =========================================================
 [S1] Head ........................ meta, title, icon, fonts, CSS, JS
 [S2] Title & Tagline ............. logo, h1, subtitle
-[S3] Main Menu ................... New game, Options, How to play, Credits
+[S3] Main Menu ................... New game, Practice, Options, How to play, Credits
 [S4] Footer ...................... creator credit
   [S5] Social Links .............. GitHub, LinkedIn, Portfolio, Instagram
   [S6] Warning ................... browser-only save notice
@@ -30,11 +30,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- Set the viewport for responsive design -->
-    <link
-      rel="icon"
-      type="image/png"
-      href="assets/icons/anothertally_icon.png"
-    />
+    <link rel="icon" type="image/png" href="assets/icons/game/anothertally_icon.png" />
     <!-- Site icon -->
     <title>Another Tally</title>
     <!-- Site title -->
@@ -69,7 +65,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
           <!-- #region [S2] Title & Tagline -->
           <!-- Title label: the logo and the game's name on one card -->
           <div class="title-brand">
-            <img class="logo" src="assets/icons/anothertally_icon.png" alt="" />
+            <img class="logo" src="assets/icons/game/anothertally_icon.png" alt="" />
             <!-- Site logo (decorative, the title says the name) -->
             <h1 id="game-title">Another Tally</h1>
             <!-- Site title -->
@@ -85,6 +81,9 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
           <nav class="title-nav" aria-label="Main menu">
             <a class="btn btn-primary" data-sound="click" href="new-game.html"
               >Begin the Next Zombie Outbreak!</a
+            >
+            <a class="btn" data-sound="click" href="practice.html"
+              >Practice mini-games</a
             >
             <a class="btn" data-sound="click" href="options.html">Options</a>
             <a class="btn" data-sound="click" href="how-to-play.html"

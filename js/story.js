@@ -12,6 +12,9 @@ and the events can be rewritten without touching the game code.
   - game.js shows the OPENING pop-up when a run starts, picks a NIGHT EVENT
     every night and sometimes a MORNING EVENT, and plays each CHECKPOINT as
     the morning event on its day.
+  - HELP events also land on set days (a newcomer, a lucky find), and a
+    RESCUE takes the morning when a run is going badly (too few people, the
+    group badly hurt, or the stores nearly empty).
   - end.js picks the ENDING that fits how the run went.
 
 All the text below is a first draft. Rewrite it freely.
@@ -24,12 +27,14 @@ Placeholders you can use in any text, choice label or outcome
   {daysLeft}  days left in the run (0 on the last day)
   {alive}     survivors still alive
   {lost}      survivors lost
+  {dead}      who the grave event is for ("Ana" or "Ana and Ben")
+  {patient}   who the Infected card is about
 
 Pictures and sounds that aren't in the game yet:
-Every event and ending picture is now in assets/images/png/. Fallbacks are
+Every event and ending picture is now in assets/images/ (see ART_FOLDERS in common.js). Fallbacks are
 kept in case one goes missing:
   - `art` can be a list of picture names. The first one that exists in
-    assets/images/png/ is shown, so ["event_dog", "suburb"] would show
+    assets/images/ is shown, so ["event_dog", "suburb"] would show
     suburb.png if event_dog.png were ever removed.
   - A sound name that isn't in SOUNDS (common.js) is skipped. The ones these
     events are waiting for are listed, commented out, at the end of the
@@ -43,8 +48,12 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
 [S2] Events: how to write one
   [S3] Night events
   [S4] Morning events
+  [S4c] The grave
+  [S4d] The Infected card
   [S4b] City events
 [S5] Checkpoints
+  [S5b] Help on set days
+  [S5c] Rescues
 [S6] Endings
 [S7] Helpers
 =========================================================
@@ -62,7 +71,7 @@ is one paragraph. Leave `paragraphs` empty to skip the pop-up.
   var intro = {
     kicker: "Day 01 · Before it begins",
     title: "Another Tally",
-    art: "title_screen", // a picture from assets/images/png/
+    art: "title_screen", // a picture from assets/images/
     paragraphs: [
       "You can’t quite recall how many days it has been since it all started. It feels like forever at this point. Weeks, months, years… it doesn’t make any difference now.",
       "It had all originally started so fast, within a matter of days, it all changed. What started as strange news stories that come out about far away foreign countries, quickly became a present reality.",
@@ -92,7 +101,7 @@ give it a new title and change the text.
 Each event has:
   title     shown at the top. Keep every title different.
   text      what the player reads
-  art       a picture name from assets/images/png/ (without .png), or a list
+  art       a picture name from assets/images/ (without .png), or a list
             of names: the first one that exists is shown. Events without art
             show event_generic.
   sounds    played stacked when the event opens. Names are in SOUNDS in
@@ -128,7 +137,8 @@ Each choice has a label, and a kind:
               Skills: Scavenger, Builder, Medic, Fighter, Cook, Hunter,
               Mechanic, Negotiator, Sharpshooter, Survivalist (the other
               skills in common.js do nothing, so no choice should need them)
-  "minigame"  plays a mini-game (game: "Defense", "Lockpick" or "Search")
+  "minigame"  plays a mini-game (game: "Defense", "Lockpick", "Search",
+              "Sneak", "Hotwire", "Radio", "Run", "Watch" or "Fish")
   "cost"      anyone can pick it, if the group can pay the cost
 
 and any of these (all optional). Resources are food, water, materials,
@@ -138,22 +148,36 @@ medicine and ammo.
   gain        resources brought in, e.g. { food: 2 }. A pair of numbers
               rolls between them: { food: [2, 4] } is 2, 3 or 4 food.
   reward      a name from REWARDS in game.js, for supplies worked out there:
-              crate, pantry, soldier, rats, rain, raiders, cart, scrap, deer, tracks
+              crate, pantry, soldier, rats, rain, raiders, cart, scrap, deer,
+              tracks, cache
   fatigue     added to the survivor with the skill
   injure      health the survivor with the skill loses
   hurtOne     health one random survivor at the shelter loses (Cowards are spared)
   healOne     health the most hurt survivor at the shelter gets back
+  sickOne     true: one random survivor at the shelter falls Sick (balance.js [B4b])
+  needsUpgrade  an upgrade id the choice needs, built and working (e.g. "sickBay")
   fatigueAll  added to everyone at the shelter (negative lets them rest)
-  morale      added to everyone (can be negative)
-  recruit     true: a newcomer joins if there's a free bed
+  morale      added to everyone (can be negative). On a harsh choice, Loner
+              and Argumentative survivors don't take a negative morale.
+  tone        "kind" or "harsh": how the choice treats other people (or
+              animals). Kind survivors are glad about kind ones and upset by
+              harsh ones, and the group's reputation goes up or down by 1
+              (balance.js [B3b] morale.reputation). Leave it off for choices
+              that are neither.
+  recruit     true: a newcomer joins if there's a free bed (the player names
+              them and picks their portrait and gender; skill and trait are random)
+  bedroll     true: the newcomer brings their own bedroll, so they can join
+              without a free bed (+1 bed for the rest of the run). Use with recruit.
   unlock      a location id to open on the map, e.g. "military"
+  horde       added to tonight's horde (negative makes it smaller), e.g. -2.
+              Night events only: the horde is rolled fresh every dawn.
   flag        a word remembered for the rest of the run, e.g. "dog".
               Later events, checkpoints and endings can check for it.
   needsFlag   greyed out unless that flag was set earlier
   needsNote   what the grey line says is needed, e.g. "a working radio"
   win         minigame choices only: effects applied if the mini-game is won,
               e.g. { recruit: true } or { gain: { ammo: 2 } }. Any of recruit,
-              unlock, reward, gain and flag.
+              unlock, reward, gain, flag, morale and horde.
   outcome     the line written to the log
   sounds      played stacked when the choice is picked
 */
@@ -163,31 +187,34 @@ medicine and ammo.
   // ---------- Night events ----------
   var nightEvents = [
     {
-      title: "Knocking at the gate",
+      title: "Knocking on the Gate",
       tags: ["survivor"],
       art: "event_gate",
-      text: "Someone is pounding on the gate, begging to be let in. Behind them, shapes shuffle out of the dark.",
+      text: "Late at night, there is suddenly pounding on the gate. A strange is begging to be let in, they need help! Behind them, you hear sounds of the dead shuffling around in the the dark.",
       from: "at the gate",
       sounds: ["knockSoft", ["knockHard", 1500], ["zombieGroan", 2600]],
       choices: [
         {
-          label: "Talk them through it",
+          label: "Let them in, and check them out.",
+          tone: "kind",
           kind: "skill",
           skill: "Medic",
           cost: { medicine: 1 },
           recruit: true,
           outcome:
-            "Your medic checked the stranger for bites and opened the gate.",
+            "As soon as you let them in, your medic quickly checks the stranger over for bites.",
           sounds: ["doorOpen", ["pillCap", 600], ["closeJar", 1400]],
         },
         {
-          label: "Clear the street first",
+          label: "Clear the street behind them.",
+          tone: "kind",
           kind: "minigame",
           game: "Defense",
           win: { recruit: true },
         },
         {
-          label: "Pay them to move on",
+          label:
+            "You can not risk to let in strangers. But you can give them some supplies to help them along.",
           kind: "cost",
           cost: { food: 3 },
           outcome: "You passed food through the gate. They left.",
@@ -196,18 +223,19 @@ medicine and ammo.
       ],
     },
     {
-      title: "A locked supply crate",
+      title: "Locked Chest",
       art: "event_crate",
-      text: "A survivor found a padlocked crate in the alley behind the shelter.",
+      text: "One of your survivors have found a padlocked crate next to camp shelter.",
       sounds: ["rustyMetal"],
       choices: [
         {
-          label: "Pry it open",
+          label: "Pry the lock open.",
           kind: "skill",
           skill: "Builder",
           fatigue: 20,
           reward: "crate",
-          outcome: "Your builder forced the lid off the crate.",
+          outcome:
+            "Thankfully, your builder was able to force the lock off of the crate.",
           sounds: [
             "woodSplitting",
             ["rustyHinges", 500],
@@ -216,20 +244,21 @@ medicine and ammo.
         },
         { label: "Pick the lock", kind: "minigame", game: "Lockpick" },
         {
-          label: "Leave it",
+          label: "Leave the chest alone.",
           kind: "cost",
           cost: {},
           morale: -5,
-          outcome: "You left the crate where it was.",
+          outcome:
+            "It is unlikely that anything good would still be left here. No point wasting energy.",
           sounds: ["footsteps"],
         },
       ],
     },
     {
-      title: "Raid on the walls",
+      title: "A Horde is Bashing Against the Gate",
       tags: ["horde"],
       art: "event_raid",
-      text: "A crowd of the dead presses against the north wall. It will not hold for long.",
+      text: "A crowd of the dead presses against the northern wall. The weight is to much for it to hold, and it will not hold for long.",
       sounds: ["hordeClose", ["zombieAttack", 800], ["knockHard", 1200]],
       choices: [
         {
@@ -238,7 +267,7 @@ medicine and ammo.
           skill: "Fighter",
           fatigue: 30,
           injure: 10,
-          outcome: "Your fighter held the wall until dawn.",
+          outcome: "Lead the fight against the horde to break them up.",
           sounds: [
             "swing",
             ["swing", 450],
@@ -248,10 +277,10 @@ medicine and ammo.
         },
         { label: "Defend the wall", kind: "minigame", game: "Defense" },
         {
-          label: "Fire into the crowd",
+          label: "Fire into the Crowd of Zombies",
           kind: "cost",
           cost: { ammo: 3 },
-          outcome: "The shots scattered the crowd.",
+          outcome: "Start to shoot into the crowd to scatter the horde.",
           sounds: [
             "gunshot",
             ["gunshot", 350],
@@ -262,51 +291,56 @@ medicine and ammo.
       ],
     },
     {
-      title: "A house worth searching",
+      title: "A Untouched Location",
       tags: ["loot"],
       art: "event_house",
-      text: "On the way back, your scavenger spotted a house with the door hanging open. The dead can't be far.",
+      text: "On the way back, your scavenger spotted a location that looks like it has not been touched. However, the dead are not far behind them.",
       needsScavenging: true,
       sounds: ["rustyDoor", ["glassSteps", 900]],
       choices: [
-        { label: "Search it room by room", kind: "minigame", game: "Search" },
         {
-          label: "Let the expert pick the spots",
+          label: "Search the location room-by-room.",
+          kind: "minigame",
+          game: "Search",
+        },
+        {
+          label: "Let the expert hide any hidden caches.",
           kind: "skill",
           skill: "Scavenger",
           fatigue: 20,
           reward: "pantry",
-          outcome:
-            "Your scavenger went straight for the pantry and slipped out quietly.",
+          outcome: "Your scavenger found a hidden location with some supplies.",
           sounds: ["carefulWalking", ["drawer", 700], ["searchDesk", 1400]],
         },
         {
-          label: "Head home before dark",
+          label: "Best to head home.",
           kind: "cost",
           cost: {},
-          outcome: "You left the house alone.",
+          outcome:
+            "This also seems like a perfect spot for an ambush. Perhaps it would be best to leave before you are noticed.",
           sounds: ["footsteps", ["doorClose", 1200]],
         },
       ],
     },
     {
-      title: "A voice on the radio",
+      title: "The Static Turns into Words",
       tags: ["survivor"],
       art: ["event_radio", "school"],
-      text: "The old radio crackles to life. Someone is hiding in the school gym, out of food, asking if anyone can hear them.",
+      text: "The old radio's static suddenly turns into words of someone asking for help. They are hiding in the school gym from a horde that is surrounding them. They no longer have any food and are asking if anyone can hear them.",
       from: "from the school gym",
       needsFreeBed: true,
       sounds: ["radioStatic", "lightSwitch", ["zombieGroan", 1400]],
       choices: [
         {
-          label: "Send your fighter",
+          label: "Send your fighter in case its a trap.",
+          tone: "kind",
           kind: "skill",
           skill: "Fighter",
           fatigue: 30,
           injure: 10,
           recruit: true,
           outcome:
-            "Your fighter cut a path to the school and brought them back.",
+            "Thankfully, your fighter was able to cut through a path of zombies and were able to reach the school and brought the friendly survivor(s) back.",
           sounds: [
             "doorOpen",
             ["swing", 700],
@@ -315,23 +349,26 @@ medicine and ammo.
           ],
         },
         {
-          label: "Cover them as they run",
+          label: "Clear their path with your guns so they can run for it.",
+          tone: "kind",
           kind: "minigame",
           game: "Defense",
-          win: { recruit: true },
+          win: { horde: -2 },
         },
         {
           label: "Turn the radio off",
+          tone: "harsh",
           kind: "cost",
           cost: {},
           morale: -5,
-          outcome: "You turned the radio off. Nobody slept well.",
+          outcome:
+            "You turned the radio off as it was probably a trap. People slept restlessly with guilt.",
           sounds: ["lightSwitch"],
         },
       ],
     },
     {
-      title: "A fallen soldier",
+      title: "A Fallen Soldier",
       tags: ["loot"],
       art: "military_checkpoint",
       text: "Near the checkpoint, your scavenger found a soldier slumped against the fence. A keycard hangs from his belt.",
@@ -340,18 +377,27 @@ medicine and ammo.
       sounds: ["glassSteps", ["rustyMetal", 900]],
       choices: [
         {
-          label: "Let the expert check him",
+          label:
+            "An attention to detail might be best, making sure you search carefully.",
           kind: "skill",
           skill: "Scavenger",
           fatigue: 10,
           reward: "soldier",
           unlock: "military",
           outcome:
-            "Your scavenger took the keycard and everything useful on him.",
+            "Your scavenger found a keycard in a hidden backpack pocket, along with everything useful on him.",
           sounds: ["carefulWalking", ["pillCap", 700], ["reload", 1200]],
         },
         {
-          label: "Grab the keycard and run",
+          label:
+            "The military checkpoint is surrounded by the dead, it might be best to proceed with caution",
+          kind: "minigame",
+          game: "Sneak",
+          win: { reward: "soldier", unlock: "military" },
+        },
+        {
+          label:
+            "It would be best to go as fast as possible, best to just run in quick.",
           kind: "cost",
           cost: {},
           hurtOne: 10,
@@ -360,7 +406,7 @@ medicine and ammo.
           sounds: ["footsteps", ["zombieShout", 500], ["doorClose", 1400]],
         },
         {
-          label: "Leave him be",
+          label: "Best to move on, before someone gets hurt.",
           kind: "cost",
           cost: {},
           outcome: "You left the soldier where he fell.",
@@ -369,13 +415,13 @@ medicine and ammo.
       ],
     },
     {
-      title: "Rats in the stores",
+      title: "Rats in the Stores",
       art: "kitchen",
       text: "Something has been chewing through the food sacks. Droppings everywhere.",
       sounds: ["rats", "rubbish", ["cardboardBox", 700]],
       choices: [
         {
-          label: "Hunt them down",
+          label: "Hunt them down.",
           kind: "skill",
           skill: "Hunter",
           fatigue: 10,
@@ -385,14 +431,15 @@ medicine and ammo.
           sounds: ["swing", ["swing", 400], ["stove", 1200]],
         },
         {
-          label: "Set traps",
+          label: "Set traps.",
           kind: "cost",
           cost: { materials: 2 },
           outcome: "You built traps from scrap. The food is safe.",
           sounds: ["buildingHammering"],
         },
         {
-          label: "Let it be",
+          label:
+            "There is not much you can do about it, its a zombie apocalypse.",
           kind: "cost",
           cost: {},
           lose: { food: 3 },
@@ -402,13 +449,13 @@ medicine and ammo.
       ],
     },
     {
-      title: "A storm rolls in",
+      title: "A Storm Rolls In",
       art: ["event_storm", "watercollector"],
-      text: "Rain hammers the roof and water drips through a dozen cracks. The walls are slick, and the dead are quiet for once.",
+      text: "Suddenly, a giant storm rolls in and rain hammers the roof with water dripping through a dozen cracks in the roof. The walls are slick, and the dead are quiet for once.",
       sounds: ["rain", "pourWater", ["rustyMetal", 800]],
       choices: [
         {
-          label: "Patch the roof",
+          label: "Patch the holes in the roof. While collecting some water.",
           kind: "skill",
           skill: "Builder",
           fatigue: 20,
@@ -416,11 +463,11 @@ medicine and ammo.
           reward: "rain",
           morale: 5,
           outcome:
-            "Your builder patched the roof and rigged it to catch the rain.",
+            "Your builder patched the roof while funneling the water to catch it.",
           sounds: ["buildingHammering", ["pourWater", 900]],
         },
         {
-          label: "Put out every pot and pan",
+          label: "Put out every pot and pan to collect the free water.",
           kind: "cost",
           cost: {},
           reward: "rain",
@@ -429,22 +476,23 @@ medicine and ammo.
           sounds: ["pourWater", ["canDrop", 500]],
         },
         {
-          label: "Sit it out",
+          label: "Sit it out and find a way to stay dry.",
           kind: "cost",
           cost: {},
-          outcome: "You waited out the storm.",
+          outcome:
+            "You waited out the storm, and thankfully did not get that wet.",
           sounds: ["rain"],
         },
       ],
     },
     {
-      title: "Fever in the shelter",
+      title: "Fever in the Shelter",
       art: ["event_fever", "infirmary"],
       text: "One of the group is burning up with fever and can barely stand.",
       sounds: ["cough", "footsteps", ["openJar", 900]],
       choices: [
         {
-          label: "Have the medic treat them",
+          label: "Have the medic treat them.",
           kind: "skill",
           skill: "Medic",
           cost: { medicine: 1 },
@@ -452,24 +500,25 @@ medicine and ammo.
           sounds: ["pillCap", ["pourWater", 600]],
         },
         {
-          label: "Use the medicine",
+          label: "Use some medicine to break the fever.",
           kind: "cost",
           cost: { medicine: 2 },
           outcome: "Two doses of medicine broke the fever.",
           sounds: ["pillCap", ["closeJar", 700]],
         },
         {
-          label: "Let them sweat it out",
+          label: "Let them sweat it out.",
           kind: "cost",
           cost: {},
-          hurtOne: 20,
+          hurtOne: 10,
+          sickOne: true,
           outcome: "You kept them warm and hoped for the best.",
           sounds: ["lightSwitch", ["cough", 800]],
         },
       ],
     },
     {
-      title: "Raiders at the gate",
+      title: "Raiders at the Gate",
       tags: ["raiders"],
       art: ["event_raiders", "event_gate"],
       text: "Three armed strangers stand at the gate. They want food and water, or they'll come in and take it.",
@@ -528,6 +577,7 @@ medicine and ammo.
       choices: [
         {
           label: "Coax it inside",
+          tone: "kind",
           kind: "skill",
           skill: "Hunter",
           fatigue: 10,
@@ -540,6 +590,7 @@ medicine and ammo.
         },
         {
           label: "Toss it some scraps",
+          tone: "kind",
           kind: "cost",
           cost: { food: 1 },
           morale: 5,
@@ -549,6 +600,7 @@ medicine and ammo.
         },
         {
           label: "Chase it off",
+          tone: "harsh",
           kind: "cost",
           cost: {},
           morale: -5,
@@ -651,6 +703,12 @@ medicine and ammo.
           outcome:
             "The lights came on, and so did the dead. They were at the walls within the hour.",
           sounds: ["generator", ["hordeClose", 1500]],
+        },
+        {
+          label: "Wire it up yourself",
+          kind: "minigame",
+          game: "Hotwire",
+          win: { morale: 10 },
         },
         {
           label: "Strip it for parts",
@@ -761,6 +819,7 @@ medicine and ammo.
           kind: "cost",
           cost: {},
           hurtOne: 15,
+          sickOne: true,
           morale: -5,
           outcome:
             "You wrapped it tight and waited. By morning, the fever had spread.",
@@ -841,6 +900,7 @@ medicine and ammo.
       choices: [
         {
           label: "Get everyone talking",
+          tone: "kind",
           kind: "skill",
           skill: "Negotiator",
           morale: 5,
@@ -884,6 +944,12 @@ medicine and ammo.
           sounds: ["carefulWalking", ["swing", 1100], ["zombieDying", 1500]],
         },
         { label: "Fight blind", kind: "minigame", game: "Defense" },
+        {
+          label: "Keep watch through it",
+          kind: "minigame",
+          game: "Watch",
+          win: { horde: -2 },
+        },
         {
           label: "Double the watch",
           kind: "cost",
@@ -975,6 +1041,7 @@ medicine and ammo.
       choices: [
         {
           label: "Talk them through it",
+          tone: "kind",
           kind: "skill",
           skill: "Medic",
           fatigue: 10,
@@ -985,6 +1052,7 @@ medicine and ammo.
         },
         {
           label: "Leave medicine where they can find it",
+          tone: "kind",
           kind: "cost",
           cost: { medicine: 1 },
           gain: { ammo: [1, 2] },
@@ -995,6 +1063,7 @@ medicine and ammo.
         },
         {
           label: "Turn it down",
+          tone: "harsh",
           kind: "cost",
           cost: {},
           morale: -10,
@@ -1122,6 +1191,7 @@ medicine and ammo.
       choices: [
         {
           label: "Invite them to the shelter",
+          tone: "kind",
           kind: "cost",
           cost: { food: 2 },
           recruit: true,
@@ -1180,9 +1250,6 @@ medicine and ammo.
       ],
     },
     {
-      // Playtest request: a cat to find, and a follow-up if you let it in.
-      // Pictures: add event_cat.png (and event_cat_hiss.png) to assets/images/png/;
-      // until then the fallbacks show.
       title: "Something at the window",
       art: ["event_cat", "event_yard"],
       once: true,
@@ -1192,6 +1259,7 @@ medicine and ammo.
       choices: [
         {
           label: "Let it in",
+          tone: "kind",
           kind: "cost",
           cost: { food: 1 },
           morale: 5,
@@ -1251,6 +1319,243 @@ medicine and ammo.
         },
       ],
     },
+
+    // ----- Mini-game events (November 2026): Radio, Run and Watch -----
+    {
+      title: "Morse in the static",
+      tags: ["loot"],
+      art: ["event_morse", "event_radio"],
+      text: "Somewhere between the stations, a steady beeping cuts through the static: the same short message, over and over. Somebody wants it heard.",
+      sounds: ["radioStatic", ["lightSwitch", 1200]],
+      choices: [
+        {
+          label: "Let the mechanic boost the signal",
+          kind: "skill",
+          skill: "Mechanic",
+          fatigue: 20,
+          reward: "cache",
+          outcome:
+            "Your mechanic rigged a longer aerial and wrote down every letter. It led to a supply cache, and the cache was still there.",
+          sounds: [
+            "radioStatic",
+            ["searchToolbox", 900],
+            ["cardboardBox", 2000],
+          ],
+        },
+        {
+          label: "Tune in and decode it",
+          kind: "minigame",
+          game: "Radio",
+          win: { reward: "cache" },
+        },
+        {
+          label: "Switch it off",
+          kind: "cost",
+          cost: {},
+          outcome:
+            "You switched the radio off. The beeping carried on in everyone's heads for a while.",
+          sounds: ["lightSwitch"],
+        },
+      ],
+    },
+    {
+      title: "Cut off on the way home",
+      tags: ["horde"],
+      art: ["event_cut_off", "event_followed"],
+      needsScavenging: true,
+      text: "Your scavenger was two streets from home when the dead came round the corner behind them. There's no hiding now. Someone has the gate open and everyone is shouting.",
+      sounds: ["footsteps", ["zombieShout", 700], ["hordeClose", 1200]],
+      choices: [
+        {
+          label: "Trust their instincts",
+          kind: "skill",
+          skill: "Survivalist",
+          fatigue: 25,
+          outcome:
+            "Your survivalist cut through a back garden, over a shed roof and in through the side gate.",
+          sounds: ["footsteps", ["woodSplitting", 900], ["doorClose", 1600]],
+        },
+        { label: "Run for the gate", kind: "minigame", game: "Run" },
+        {
+          label: "Drop the haul and run",
+          kind: "cost",
+          cost: {},
+          lose: { food: 2, materials: 2 },
+          outcome:
+            "They dropped the bags to run faster. Whatever was in them is lying in the street now.",
+          sounds: ["cardboardBox", ["footsteps", 400], ["doorClose", 1400]],
+        },
+      ],
+    },
+    {
+      title: "Shapes past the fence",
+      tags: ["horde"],
+      art: ["event_shapes", "event_yard", "watchtower"],
+      minDay: 3,
+      text: "Something keeps moving out past the fence line, never in the same place twice. If they're gathering out there, you'd rather count them now than meet them later.",
+      sounds: ["wind", ["zombieGroan", 1500]],
+      choices: [
+        {
+          label: "Have the hunter count them",
+          kind: "skill",
+          skill: "Hunter",
+          fatigue: 20,
+          horde: -2,
+          outcome:
+            "Your hunter watched from the roof and marked every one. The guards knew exactly where to stand.",
+          sounds: ["carefulWalking", ["guardReady", 1200]],
+        },
+        {
+          label: "Keep watch yourself",
+          kind: "minigame",
+          game: "Watch",
+          win: { horde: -3 },
+        },
+        {
+          label: "Turn in early",
+          kind: "cost",
+          cost: {},
+          fatigueAll: -10,
+          horde: 2,
+          outcome: "You let them gather and got some sleep while you could.",
+          sounds: ["lightSwitch"],
+        },
+      ],
+    },
+
+    // ----- Mini-game balance (Nov 2026) -----
+    // Ten events offered Defense but only two offered Lockpick and three
+    // Search, so these give the other two games their share.
+    {
+      title: "A gun safe",
+      tags: ["loot"],
+      art: ["lockpick", "event_crate"],
+      text: "Your scavenger dragged a dented gun safe home on a shopping cart. Something heavy slides around inside when you tip it.",
+      needsScavenging: true,
+      sounds: ["rustyMetal", ["canJiggle", 900]],
+      choices: [
+        {
+          label: "Drill out the hinges",
+          kind: "skill",
+          skill: "Mechanic",
+          fatigue: 20,
+          gain: { ammo: [3, 4] },
+          outcome:
+            "Your mechanic had the door off by midnight: a box of shells and a cleaning kit.",
+          sounds: ["buildingHammering", ["rustyHinges", 900], ["reload", 1600]],
+        },
+        {
+          label: "Crack the dial",
+          kind: "minigame",
+          game: "Lockpick",
+          win: { gain: { ammo: 2 } },
+        },
+        {
+          label: "Use it as a doorstop",
+          kind: "cost",
+          cost: {},
+          outcome: "Nobody could open it. It holds the basement door open now.",
+          sounds: ["cardboardBox"],
+        },
+      ],
+    },
+    {
+      title: "An ambulance at the curb",
+      art: ["hospital", "event_generic"],
+      text: "An ambulance has rolled to a stop against the lamppost outside, back doors locked. The driver is still strapped in, and still moving.",
+      sounds: ["glassSteps", ["zombieGroan", 1100]],
+      choices: [
+        {
+          label: "Pick the back doors",
+          kind: "minigame",
+          game: "Lockpick",
+          win: { gain: { medicine: 1 } },
+        },
+        {
+          label: "Let the medic talk you through the kit",
+          kind: "skill",
+          skill: "Medic",
+          fatigue: 10,
+          gain: { medicine: [2, 3] },
+          outcome:
+            "Your medic knew exactly which locker held the drugs, and which ones weren't worth the weight.",
+          sounds: ["carefulWalking", ["pillCap", 900], ["closeJar", 1500]],
+        },
+        {
+          label: "Smash the window",
+          kind: "cost",
+          cost: {},
+          gain: { medicine: 1 },
+          hurtOne: 10,
+          outcome:
+            "You got a first-aid bag out through the window. The driver got a hand on someone first.",
+          sounds: ["glassBreak", ["zombieAttack", 600]],
+        },
+      ],
+    },
+    {
+      title: "A caved-in corner store",
+      tags: ["loot"],
+      art: ["search", "supermarket"],
+      text: "On the way home your scavenger passed a corner store whose roof has half come down. Under the rubble, the shelves might still hold something.",
+      needsScavenging: true,
+      sounds: ["rubbish", ["carefulWalking", 900]],
+      choices: [
+        { label: "Dig through the rubble", kind: "minigame", game: "Search" },
+        {
+          label: "Shore up the roof first",
+          kind: "skill",
+          skill: "Builder",
+          fatigue: 20,
+          reward: "pantry",
+          outcome:
+            "Your builder propped the beams before anyone went in. The back shelves were untouched.",
+          sounds: ["buildingHammering", ["drawer", 900], ["canJiggle", 1500]],
+        },
+        {
+          label: "Not worth a broken neck",
+          kind: "cost",
+          cost: {},
+          outcome: "You marked it on the map and walked on.",
+          sounds: ["footsteps"],
+        },
+      ],
+    },
+    {
+      title: "The school locker room",
+      needsFrom: "southside",
+      tags: ["loot"],
+      art: ["school", "search"],
+      text: "Your scavenger found the school's locker room barricaded from the inside. Rows of lockers, most of them still shut, and a smell nobody wants to name.",
+      sounds: ["rustyDoor", ["cabinet", 1000]],
+      choices: [
+        {
+          label: "Go locker by locker",
+          kind: "minigame",
+          game: "Search",
+          win: { gain: { medicine: 1 } },
+        },
+        {
+          label: "Let the expert go straight for the coach's office",
+          kind: "skill",
+          skill: "Scavenger",
+          fatigue: 10,
+          gain: { medicine: 1, food: [1, 2] },
+          outcome:
+            "Your scavenger came out of the coach's office with a first-aid box and a crate of protein bars.",
+          sounds: ["carefulWalking", ["searchDesk", 800]],
+        },
+        {
+          label: "Leave the dead in peace",
+          kind: "cost",
+          cost: {},
+          morale: -5,
+          outcome:
+            "Whoever barricaded that door didn't make it. You left them there.",
+          sounds: ["doorClose"],
+        },
+      ],
+    },
   ];
   // #endregion [S3] Night events
 
@@ -1268,6 +1573,7 @@ medicine and ammo.
       choices: [
         {
           label: "Let them in",
+          tone: "kind",
           kind: "cost",
           cost: { food: 1 },
           recruit: true,
@@ -1276,6 +1582,7 @@ medicine and ammo.
         },
         {
           label: "Send them on their way",
+          tone: "harsh",
           kind: "cost",
           cost: {},
           outcome: "You pointed them down the road.",
@@ -1469,6 +1776,7 @@ medicine and ammo.
         },
         {
           label: "Bury him",
+          tone: "kind",
           kind: "cost",
           cost: {},
           morale: 10,
@@ -1562,6 +1870,7 @@ medicine and ammo.
       choices: [
         {
           label: "Let them in",
+          tone: "kind",
           kind: "cost",
           cost: { food: 1 },
           recruit: true,
@@ -1581,6 +1890,7 @@ medicine and ammo.
         },
         {
           label: "Send them on",
+          tone: "harsh",
           kind: "cost",
           cost: {},
           outcome:
@@ -1683,8 +1993,313 @@ medicine and ammo.
         },
       ],
     },
+
+    // ----- Mini-game events (November 2026): Sneak, Hotwire and Fish -----
+    {
+      title: "The corner shop",
+      tags: ["loot"],
+      art: ["event_corner_shop", "supermarket"],
+      text: "Across the street, the corner shop's door is hanging open and the shelves inside aren't empty. Three of the dead stand in the road between you and it, turning slowly, like they're listening.",
+      sounds: ["birds", ["zombieGroan", 1200]],
+      choices: [
+        {
+          label: "Let the expert slip across",
+          kind: "skill",
+          skill: "Scavenger",
+          fatigue: 20,
+          gain: { food: [2, 3], water: [1, 2] },
+          outcome:
+            "Your scavenger crossed between the turns, filled a bag and came back the same way.",
+          sounds: ["carefulWalking", ["canJiggle", 1200], ["doorClose", 2200]],
+        },
+        {
+          label: "Sneak across the street",
+          kind: "minigame",
+          game: "Sneak",
+          win: { gain: { food: [2, 3], water: [1, 2] } },
+        },
+        {
+          label: "Not today",
+          kind: "cost",
+          cost: {},
+          outcome:
+            "You watched the shop from the window all morning. Nobody went in.",
+          sounds: ["footsteps"],
+        },
+      ],
+    },
+    {
+      title: "A van with no keys",
+      tags: ["loot"],
+      art: ["event_van", "event_cart"],
+      text: "A delivery van has rolled to a stop against the lamp post outside, back doors chained shut, keys gone. If it would start, you could back it up to the gate and cut the chain in safety.",
+      sounds: ["rustyMetal", ["carefulWalking", 900]],
+      choices: [
+        {
+          label: "Have the mechanic start it",
+          kind: "skill",
+          skill: "Mechanic",
+          fatigue: 20,
+          gain: { food: [1, 2], water: [1, 2], materials: [1, 2] },
+          outcome:
+            "Your mechanic had the panel off and the engine turning in a minute. The van was half full.",
+          sounds: ["searchToolbox", ["generator", 900], ["cardboardBox", 2200]],
+        },
+        {
+          label: "Hotwire it",
+          kind: "minigame",
+          game: "Hotwire",
+          win: { gain: { food: [1, 2], water: [1, 2], materials: [1, 2] } },
+        },
+        {
+          label: "Cut the chain in the street",
+          kind: "cost",
+          cost: {},
+          hurtOne: 10,
+          gain: { food: 1, materials: 1 },
+          outcome:
+            "The chain took forever. You grabbed what you could before the dead closed in.",
+          sounds: ["rustyMetal", ["zombieAttack", 1500]],
+        },
+      ],
+    },
+    {
+      title: "Fish in the river",
+      art: ["event_river", "event_water"],
+      text: "The river under the bridge is running clear this morning, and something keeps breaking the surface. Someone found an old rod in the shed.",
+      sounds: ["birds", ["pourWater", 900]],
+      choices: [
+        {
+          label: "Send the hunter with a net",
+          kind: "skill",
+          skill: "Hunter",
+          fatigue: 15,
+          gain: { food: [2, 3] },
+          outcome:
+            "Your hunter came back wet to the knees with a net full of fish.",
+          sounds: ["carefulWalking", ["pourWater", 900]],
+        },
+        { label: "Try the rod", kind: "minigame", game: "Fish" },
+        {
+          label: "Leave the river alone",
+          kind: "cost",
+          cost: {},
+          morale: 3,
+          outcome:
+            "You sat on the bridge for a while and watched the water go by.",
+          sounds: ["birds"],
+        },
+      ],
+    },
+
+    // ----- Mini-game balance (Nov 2026): mornings only had one mini-game -----
+    {
+      title: "Keys on the seat",
+      art: ["lockpick", "event_cart"],
+      text: "A hatchback sits outside with its doors locked and the keys on the driver's seat. The back is packed with somebody's whole life.",
+      sounds: ["carefulWalking", ["rustyMetal", 900]],
+      choices: [
+        {
+          label: "Work the lock",
+          kind: "minigame",
+          game: "Lockpick",
+        },
+        {
+          label: "Pop it the proper way",
+          kind: "skill",
+          skill: "Mechanic",
+          fatigue: 10,
+          gain: { food: [1, 2], water: [1, 2] },
+          outcome:
+            "Your mechanic slid a wire down the window and had the door open in a minute.",
+          sounds: ["rustyMetal", ["lockClick", 700], ["cardboardBox", 1300]],
+        },
+        {
+          label: "Smash the window",
+          kind: "cost",
+          cost: {},
+          gain: { food: 1, water: 1 },
+          hurtOne: 10,
+          outcome:
+            "The glass went everywhere and so did the noise. You grabbed a box and ran, but not fast enough.",
+          sounds: ["glassBreak", ["zombieAttack", 800]],
+        },
+      ],
+    },
+    {
+      title: "Water in the basement",
+      art: ["event_water", "search"],
+      text: "Last night's rain flooded the basement next door. Boxes float in the black water, and something else moves under it.",
+      sounds: ["pourWater", ["zombieGroan", 1300]],
+      choices: [
+        {
+          label: "Feel along the shelves",
+          kind: "minigame",
+          game: "Search",
+        },
+        {
+          label: "Wade in like you've done this before",
+          kind: "skill",
+          skill: "Survivalist",
+          fatigue: 15,
+          gain: { water: [2, 3], materials: 1 },
+          outcome:
+            "Your survivalist came up with sealed jugs of water and a coil of good rope.",
+          sounds: ["pourWater", ["carefulWalking", 800]],
+        },
+        {
+          label: "Pump it out for the water",
+          kind: "cost",
+          cost: { materials: 1 },
+          gain: { water: 2 },
+          outcome:
+            "You rigged a hose and a filter sock. It was slow, but it was water.",
+          sounds: ["rustyMetal", ["pourWater", 900]],
+        },
+      ],
+    },
+    {
+      // Pays off for ammo kept back (balance.js [B10b]): a shot means meat,
+      // and a little noise.
+      title: "A deer in the street",
+      art: ["event_deer", "event_yard", "farm"],
+      text: "A deer is picking its way down the middle of the street, thin and unafraid. It's the most food anyone has seen in weeks.",
+      sounds: ["birds", ["footsteps", 800]],
+      choices: [
+        {
+          label: "Let the hunter stalk it",
+          kind: "skill",
+          skill: "Hunter",
+          fatigue: 10,
+          gain: { food: [4, 6] },
+          outcome: "Your hunter got close without a sound. Nobody heard a thing, and there's meat for days.",
+          sounds: ["carefulWalking", ["swing", 1200]],
+        },
+        {
+          label: "Take the shot",
+          kind: "cost",
+          cost: { ammo: 2 },
+          gain: { food: [4, 6] },
+          horde: 2,
+          outcome: "The second shot brought it down. The echo rolled down every street in town.",
+          sounds: ["cock", ["gunshot", 700], ["gunshot", 1300]],
+        },
+        {
+          label: "Watch it go",
+          kind: "cost",
+          cost: {},
+          outcome: "It wandered off toward the park. Somebody said it was nice to see something alive.",
+          sounds: ["birds"],
+        },
+      ],
+    },
   ];
   // #endregion [S4] Morning events
+
+  // #region [S4c] The grave
+  /*
+---------- The grave ----------
+When someone dies, the next morning (unless a checkpoint takes it) is this
+event. `burial: true` buries them: the most rested survivor at the shelter
+digs (a day's work in fatigue) and everyone gains balance.js
+morale.grief.burial. Any other choice leaves the grave undug for good.
+*/
+  var grave = {
+    title: "A grave to dig",
+    time: "morning",
+    grave: true,
+    art: ["event_grave", "event_body"],
+    text: "The ground behind the shelter is hard, and nobody has slept much. {dead} should be buried before the day starts, if anyone can face it.",
+    sounds: ["wind"],
+    choices: [
+      {
+        label: "Bury {dead} properly",
+        tone: "kind",
+        kind: "cost",
+        cost: {},
+        burial: true,
+        outcome:
+          "You dug the grave together and marked it with a board from the wall. Someone said a few words.",
+        sounds: ["shovel", ["shovel", 1400]],
+      },
+      {
+        label: "There's no time for graves",
+        tone: "harsh",
+        kind: "cost",
+        cost: {},
+        morale: -5,
+        outcome:
+          "You covered them with a tarp and got on with the day. Nobody looked out the back window.",
+        sounds: ["doorClose"],
+      },
+    ],
+  };
+  // #endregion [S4c] The grave
+
+  // #region [S4d] The Infected card
+  /*
+---------- The Infected card ----------
+The morning after someone's infected bite shows itself (balance.js [B4b]
+medical.infection), unless a checkpoint or a grave takes the morning. The
+choices: `dose` (one dose of medicine now, on top of its cost), `quarantine`
+(they rest in the Sick Bay until well and can't hurt anyone if they turn),
+`mercy` (they die now, before they can turn) and `castOut` (they leave with 1
+food, and may come back angry that night). Leaving it is fine too: someone on
+Heal can still give them medicine.
+*/
+  var infected = {
+    title: "The bite",
+    time: "morning",
+    infected: true,
+    art: ["event_fever", "infirmary"],
+    text: "{patient} is burning up, and the skin around the bite has gone grey. Everyone knows what it means if nothing is done.",
+    sounds: ["cough", ["footsteps", 700]],
+    choices: [
+      {
+        label: "Give {patient} medicine now",
+        kind: "cost",
+        cost: { medicine: 1 },
+        dose: true,
+        outcome: "You held the cup while {patient} swallowed the pills. The fever eased a little.",
+        sounds: ["pillCap", ["pourWater", 600]],
+      },
+      {
+        label: "Keep {patient} in the Sick Bay",
+        kind: "cost",
+        cost: {},
+        needsUpgrade: "sickBay",
+        quarantine: true,
+        outcome: "You moved {patient} into the Sick Bay and barred the door from the outside, just in case.",
+        sounds: ["rustyDoor", ["lockClick", 900]],
+      },
+      {
+        label: "Watch and wait",
+        kind: "cost",
+        cost: {},
+        outcome: "You let {patient} sleep and kept an eye on them. Someone on Heal could still bring medicine.",
+        sounds: ["cough"],
+      },
+      {
+        label: "End it before {patient} turns",
+        kind: "cost",
+        cost: {},
+        tone: "harsh",
+        mercy: true,
+        outcome: "Nobody wanted to be the one. In the end it was quick, and nobody spoke for a long time after.",
+        sounds: [["gunshot", 600]],
+      },
+      {
+        label: "Make {patient} leave",
+        kind: "cost",
+        cost: {},
+        tone: "harsh",
+        castOut: true,
+        outcome: "You gave {patient} a little food and shut the gate behind them. They didn't look back.",
+        sounds: ["doorOpen", ["footsteps", 500], ["doorClose", 1500]],
+      },
+    ],
+  };
+  // #endregion [S4d] The Infected card
 
   // #region [S4b] City events
   /*
@@ -1928,6 +2543,7 @@ not having the materials that morning) doesn't lose the run its ending.
         },
         {
           label: "Read every page aloud",
+          tone: "kind",
           kind: "cost",
           cost: {},
           morale: 10,
@@ -2016,6 +2632,193 @@ not having the materials that morning) doesn't lose the run its ending.
     },
   ];
   // #endregion [S5] Checkpoints
+
+  // #region [S5b] Help on set days
+  /*
+---------- Help on set days ----------
+Help that always comes, however the run is going: a newcomer early on, a
+lucky find past halfway, and another pair of hands (or a crate for the walls)
+before the horde's last climb. They work like the checkpoints: `days` gives
+the morning for each run length, and they never share a day with one. If a
+checkpoint ever lands on the same day, the checkpoint wins and the help is
+skipped. Every choice helps; the player picks how.
+
+A newcomer here brings a bedroll (`bedroll: true`), so they can join even
+when every bed is taken.
+*/
+  var help = [
+    {
+      title: "Someone in the stairwell",
+      days: { 15: 5, 30: 9, 45: 13 },
+      art: ["event_stranger", "event_gate"],
+      text: "At first light you find someone asleep in the stairwell, a bedroll under their head and a kitchen knife in their hand. They wake with their hands up. They've watched the shelter for days, they say, and you look like people who last.",
+      from: "from the stairwell",
+      sounds: ["footsteps", ["knockSoft", 900]],
+      choices: [
+        {
+          label: "Make room for them",
+          kind: "cost",
+          cost: {},
+          recruit: true,
+          bedroll: true,
+          morale: 5,
+          outcome:
+            "They unrolled their bedroll in the corner and asked what needed doing.",
+          sounds: ["doorOpen", ["footsteps", 500], ["doorClose", 1400]],
+        },
+        {
+          label: "Trade for what they carry",
+          kind: "cost",
+          cost: {},
+          gain: { food: [2, 3], water: [2, 3] },
+          outcome:
+            "They didn't want to stay anywhere long. They left most of their pack behind and wished you luck.",
+          sounds: ["canJiggle", ["footsteps", 700]],
+        },
+      ],
+    },
+    {
+      title: "Keys in the ignition",
+      days: { 15: 9, 30: 17, 45: 26 },
+      art: ["event_cart", "event_crate"],
+      text: "A delivery van sits crooked across the road, keys still in the ignition and the back still full. Nobody has touched it. Nobody alive, anyway.",
+      sounds: ["carefulWalking", ["rustyHinges", 900]],
+      choices: [
+        {
+          label: "Unload the back",
+          kind: "cost",
+          cost: {},
+          gain: { food: [3, 4], water: [3, 4], medicine: 1 },
+          outcome:
+            "Tinned food, bottled water and a first-aid kit. It took four trips.",
+          sounds: ["cardboardBox", ["canJiggle", 800], ["cardboardBox", 1600]],
+        },
+        {
+          label: "Strip it for the walls",
+          kind: "cost",
+          cost: {},
+          gain: { materials: [6, 8] },
+          outcome:
+            "Panels, bolts and a whole axle. The walls are going to love this van.",
+          sounds: ["rustyMetal", ["woodSplitting", 700], ["rustyMetal", 1400]],
+        },
+      ],
+    },
+    {
+      title: "A white shirt on a stick",
+      days: { 15: 12, 30: 25, 45: 38 },
+      art: ["event_deserter", "military_checkpoint"],
+      text: "A soldier is waving a white shirt from the end of the street, a crate of ammunition at their feet. Cut off from the convoy, they say, and done carrying that crate alone.",
+      from: "from the end of the street",
+      sounds: ["footsteps", ["cock", 900]],
+      choices: [
+        {
+          label: "Bring them and the crate in",
+          kind: "cost",
+          cost: {},
+          recruit: true,
+          bedroll: true,
+          gain: { ammo: [2, 3] },
+          outcome:
+            "They dropped the crate by the wall, rolled out a bedroll and took the first watch without being asked.",
+          sounds: ["doorOpen", ["reload", 700], ["doorClose", 1500]],
+        },
+        {
+          label: "Take the crate for the walls",
+          kind: "cost",
+          cost: {},
+          gain: { ammo: [5, 6], materials: [2, 3] },
+          outcome:
+            "They left you the crate and the lid off a jeep and kept walking.",
+          sounds: ["cardboardBox", ["reload", 800]],
+        },
+      ],
+    },
+  ];
+  // #endregion [S5b] Help on set days
+
+  // #region [S5c] Rescues
+  /*
+---------- Rescues ----------
+Second chances. When a run is going badly, one of these takes the morning
+instead of a random morning event. How often, and what counts as going badly,
+is in balance.js [B11] (events.rescue). `trouble` says which one fits:
+  few      the group is down to a few survivors
+  hurt     the group's health is low
+  hungry   food and water are nearly gone
+If there's more than one kind of trouble, the first in that order is used.
+*/
+  var rescues = [
+    {
+      trouble: "few",
+      title: "Someone saw your smoke",
+      art: ["event_stranger", "event_gate"],
+      text: "Someone with a hunting rifle is waiting outside the gate when you open it. They've been alone since the start, they say. They saw your smoke and figured anyone still cooking was worth meeting.",
+      from: "after seeing your smoke",
+      sounds: ["knockSoft", ["cock", 900]],
+      choices: [
+        {
+          label: "Let them in",
+          kind: "cost",
+          cost: {},
+          recruit: true,
+          bedroll: true,
+          morale: 10,
+          outcome:
+            "They brought their own bedroll and a dry sense of humour. The shelter felt less empty.",
+          sounds: ["doorOpen", ["footsteps", 500], ["doorClose", 1400]],
+        },
+      ],
+    },
+    {
+      trouble: "hurt",
+      title: "A medic passing through",
+      art: ["infirmary", "event_wound"],
+      text: "A man with a red cross taped to his sleeve knocks at dawn. He's walking to the coast and won't stay, but he's seen how you're all moving and he has an hour to spare.",
+      sounds: ["knockSoft", ["pillCap", 1200]],
+      choices: [
+        {
+          label: "Let him patch everyone up",
+          kind: "cost",
+          cost: {},
+          healOne: 40,
+          fatigueAll: -15,
+          outcome:
+            "He cleaned every wound, stitched the worst one and made everyone lie down for the morning.",
+          sounds: ["healing", ["closeJar", 1200]],
+        },
+        {
+          label: "Ask for his spare supplies",
+          kind: "cost",
+          cost: {},
+          gain: { medicine: [3, 4] },
+          outcome:
+            "He emptied half his bag onto the table and told you how to use all of it.",
+          sounds: ["pillCap", ["openJar", 800]],
+        },
+      ],
+    },
+    {
+      trouble: "hungry",
+      title: "A parcel over the wall",
+      art: ["event_crate", "event_cans"],
+      text: "Something thumps into the yard before dawn: a bundle wrapped in a tarp, tied with wire. A note on top reads: 'From the crew on the hill. We remember being hungry.'",
+      sounds: ["cardboardBox", ["footsteps", 900]],
+      choices: [
+        {
+          label: "Open it",
+          kind: "cost",
+          cost: {},
+          gain: { food: [4, 5], water: [4, 5] },
+          morale: 5,
+          outcome:
+            "Tins, oats and four big jugs of water. Someone out there is still decent.",
+          sounds: ["canJiggle", ["pourWater", 800]],
+        },
+      ],
+    },
+  ];
+  // #endregion [S5c] Rescues
 
   // #region [S6] Endings
   /*
@@ -2142,6 +2945,31 @@ Used by game.js and end.js. Nothing to edit here for the story itself.
     return null;
   }
 
+  // The help event set for this day of the run, or null (see [S5b]). Like
+  // the checkpoints, they are morning events; a checkpoint on the same day wins.
+  function helpFor(day, length) {
+    if (checkpointFor(day, length)) return null;
+    for (var i = 0; i < help.length; i++) {
+      if (checkpointDay(help[i], length) === day) {
+        return Object.assign({ time: "morning", help: true }, help[i]);
+      }
+    }
+    return null;
+  }
+
+  // The rescue for a kind of trouble ("few", "hurt" or "hungry"), or null (see [S5c]).
+  function rescueFor(trouble) {
+    for (var i = 0; i < rescues.length; i++) {
+      if (rescues[i].trouble === trouble) {
+        return Object.assign(
+          { time: "morning", help: true, rescue: true },
+          rescues[i],
+        );
+      }
+    }
+    return null;
+  }
+
   // The first ending whose `when` fits the result.
   function pickEnding(r) {
     var run = Object.assign({ flags: {} }, r);
@@ -2163,10 +2991,16 @@ Used by game.js and end.js. Nothing to edit here for the story itself.
     intro: intro,
     events: events,
     cityEvents: cityEvents,
+    grave: grave,
+    infected: infected,
     checkpoints: checkpoints,
+    help: help,
+    rescues: rescues,
     endings: endings,
     checkpointDay: checkpointDay,
     checkpointFor: checkpointFor,
+    helpFor: helpFor,
+    rescueFor: rescueFor,
     pickEnding: pickEnding,
     fill: fill,
   };

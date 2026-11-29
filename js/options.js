@@ -91,6 +91,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     s.textSpeed = Number(form.elements.textSpeed.value);
     s.highContrast = form.elements.highContrast.checked;
     s.reduceMotion = form.elements.reduceMotion.checked;
+    s.tutorial = form.elements.tutorial.checked;
     s.sound = form.elements.sound.checked;
     VOLUMES.forEach(function (k) {
       s[k] = Number(form.elements[k].value);
@@ -127,6 +128,23 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     fill(AT.reset());
     msg.textContent = "Options reset to defaults.";
   });
+
+  // "Show all tips again": forgets which tips were seen (js/tutorial.js)
+  // and turns the tips back on.
+  document
+    .getElementById("tutorial-replay")
+    .addEventListener("click", function () {
+      try {
+        localStorage.removeItem("anotherTally.tutorialSeen");
+      } catch (e) {
+        // storage blocked
+      }
+      var s = AT.load();
+      s.tutorial = true;
+      AT.save(s);
+      fill(s);
+      msg.textContent = "Tips are on, and every tip will show again.";
+    });
 
   fill(AT.load());
   // #endregion [S5] Reset & Start-up

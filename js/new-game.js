@@ -10,8 +10,9 @@ DESCRIPTION:
 This is the new game screen JavaScript file for Another Tally.
 It contains the logic for setting up a new game and creating the starting
 survivors. Each survivor starts random, as before; the player can then change
-their portrait, name, voice, skill and trait, roll that one survivor again, or
-roll the whole group.
+their portrait, name, gender (which is also their voice in the game), skill
+and trait, roll that one survivor again, or roll the whole group. Newcomers
+found during a run get the same portrait, name and gender choices in game.js.
 =========================================================
 TABLE OF CONTENTS
 Ctrl+F a tag such as "[S3]" to jump to that section.
@@ -81,7 +82,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     "The County Museum",
   ];
 
-  // Portrait numbers (assets/images/png/survivor-N.png), shared through common.js.
+  // Portrait numbers (assets/images/people/survivor-N.png), shared through common.js.
   var AVATARS = AT.AVATARS;
   // #endregion [S1] Survivor & Shelter Data
 
@@ -178,7 +179,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
       n +
       "</legend>" +
       '<div class="editor-head">' +
-      '<img class="avatar portrait" src="assets/images/png/survivor-' +
+      '<img class="avatar portrait" src="assets/images/people/survivor-' +
       s.avatar +
       '.png" alt="">' +
       '<div class="editor-name">' +
@@ -218,7 +219,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
           '"' +
           (s.avatar === a ? " checked" : "") +
           (taken ? " disabled" : "") +
-          '><img src="assets/images/png/survivor-' +
+          '><img src="assets/images/people/survivor-' +
           a +
           '.png" alt="Portrait ' +
           a +
@@ -273,7 +274,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
       "</select></div>" +
       '<div><label class="field-label" for="voice-' +
       i +
-      '">Voice</label>' +
+      '">Gender</label>' +
       '<select id="voice-' +
       i +
       '" data-i="' +
@@ -412,6 +413,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
           skill: s.skill,
           trait: s.trait,
           avatar: s.avatar,
+          gender: s.voice, // also the voice of their grunts and cries in the game
           voice: s.voice,
         };
       }),
