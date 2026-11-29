@@ -3495,8 +3495,8 @@ so they always agree with each other.
     // sorted, End day is greyed out (it still opens the check, so the day
     // can always be ended anyway).
     var warnings = planWarnings();
-    // In the header only two lines fit: with more than two, the first shows
-    // and the rest fold into a "+N more" line (css hides .extra up there).
+    // In the footer only two lines fit: with more than two, the first shows
+    // and the rest fold into a "+N more" line (css hides .extra down there).
     $("warnings").innerHTML =
       warnings
         .map(function (w, i) {
@@ -6676,27 +6676,34 @@ left without enough beds.
 */
   // End day checks the plan first. If anything won't work, it lists the
   // problems and lets the player go back or end the day anyway.
-  // End day, and the warnings to its left, live in the header on wide
-  // screens, and in the Today panel on small ones (where css/mobile.css
-  // floats End day at the bottom of the screen above the Today sheet).
+  // On wide screens the resources, the warnings and End day live in the
+  // footer bar fixed to the bottom of the screen (resources on the left,
+  // End day on the right). On small ones the resources go back to the top
+  // bar and End day to the Today panel (where css/mobile.css floats it at
+  // the bottom of the screen above the Today sheet).
   var endDayHome = $("end-day").parentNode;
   var endDayNext = $("end-day").nextSibling;
   var warnNext = $("warnings").nextSibling;
+  var resHome = $("resources").parentNode;
+  var resNext = $("resources").nextSibling;
   var wideScreen = window.matchMedia("(min-width: 961px)");
-  function moveEndDay() {
+  function moveToFooter() {
     var btn = $("end-day"),
-      warns = $("warnings");
+      warns = $("warnings"),
+      res = $("resources");
     if (wideScreen.matches) {
-      $("end-day-slot").appendChild(warns);
-      $("end-day-slot").appendChild(btn);
+      $("footer-res").appendChild(res);
+      $("footer-end").appendChild(warns);
+      $("footer-end").appendChild(btn);
     } else {
+      resHome.insertBefore(res, resNext);
       endDayHome.insertBefore(warns, warnNext);
       endDayHome.insertBefore(btn, endDayNext);
     }
-    document.documentElement.classList.toggle("end-day-in-header", wideScreen.matches);
+    document.documentElement.classList.toggle("game-footer-on", wideScreen.matches);
   }
-  moveEndDay();
-  if (wideScreen.addEventListener) wideScreen.addEventListener("change", moveEndDay);
+  moveToFooter();
+  if (wideScreen.addEventListener) wideScreen.addEventListener("change", moveToFooter);
 
   $("end-day").addEventListener("click", function () {
     // Heads-ups (soft warnings) don't stop the day.
@@ -9829,6 +9836,17 @@ when it has something to say:
         gameHeader.offsetHeight + "px",
       );
     }).observe(gameHeader);
+  }
+  // The same for the footer bar on wide screens, so the page leaves room
+  // for it at the bottom (see --footer-h in style.css).
+  var gameFooter = $("game-footer");
+  if (gameFooter && window.ResizeObserver) {
+    new ResizeObserver(function () {
+      document.documentElement.style.setProperty(
+        "--footer-h",
+        gameFooter.offsetHeight + "px",
+      );
+    }).observe(gameFooter);
   }
 
   // ?debug mode (js/debug.js): the debug panel can look at the run, change

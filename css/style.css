@@ -180,6 +180,7 @@ same six roles so they can be swapped one-for-one:
   --phase-fade: 0.6s; /* How long the colours take to change between phases */
   --content-max: 1400px; /* Widest the in-game content gets */
   --header-h: 0px; /* Height of the sticky game header, set by js/game.js */
+  --footer-h: 0px; /* Height of the footer bar on wide screens, set by js/game.js */
   font-size: 16px;
   /* #endregion 1g. Typography and shape */
 
@@ -1837,8 +1838,9 @@ fieldset.setup-step > legend.step-title + * {
 }
 
 /* Medium screens: drop the words, keep icon + number (still read aloud).
-   From 1450px down, so the top bar (with the tally marks) stays on one line. */
-@media (max-width: 1450px) {
+   From 1200px down, so the footer bar stays on one line (and below 961px,
+   where the resources are back in the top bar). */
+@media (max-width: 1200px) {
   .resources .res-label {
     position: absolute;
     width: 1px;
@@ -1982,16 +1984,47 @@ fieldset.setup-step > legend.step-title + * {
   margin-top: 0.5rem;
   text-align: center;
 }
-/* Wide screens: End day sits at the right end of the tab row, in the header. */
-.end-day-slot:empty {
+/* Wide screens (961px and up): a footer bar fixed to the bottom of the
+   screen, with the resources on the left and the warnings and End day on
+   the right (moveToFooter() in js/game.js). Its side padding lines it up
+   with the content above, like the header. Hidden on smaller screens. */
+.game-footer {
   display: none;
 }
-.end-day-slot {
-  position: absolute;
-  right: var(--gutter, 1rem);
-  bottom: 0.45rem;
-  /* Leaves the tabs on the left alone. */
-  left: calc(var(--gutter, 1rem) + 29rem);
+html.game-footer-on .game-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.75rem var(--gutter) calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  border-top: 2px solid var(--ink);
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.08);
+  transition: background-color var(--phase-fade);
+  --gutter: max(1rem, calc((100% - var(--content-max)) / 2 + 1rem));
+}
+.footer-res .resources {
+  margin: 0;
+  flex-wrap: nowrap;
+}
+/* Leaves room under the page, the sticky Today panel and the pop-up
+   messages so the footer never covers them. */
+html.game-footer-on .game-layout {
+  padding-bottom: calc(var(--footer-h) + 1.5rem);
+}
+html.game-footer-on .toast {
+  bottom: calc(var(--footer-h) + 1rem);
+}
+html.game-footer-on .atdbg-badge {
+  bottom: calc(var(--footer-h) + 8px);
+}
+.footer-end {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -1999,17 +2032,17 @@ fieldset.setup-step > legend.step-title + * {
 }
 /* The warnings, left of End day: one line each, shortened to fit (the full
    text is in the tooltip and in the End day check). */
-.end-day-slot .warn-list {
+.footer-end .warn-list {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
   min-width: 0;
   margin: 0;
 }
-.end-day-slot .warn-list:empty {
+.footer-end .warn-list:empty {
   display: none;
 }
-.end-day-slot .warn-list li {
+.footer-end .warn-list li {
   display: flex;
   align-items: baseline;
   gap: 0.4rem;
@@ -2018,37 +2051,42 @@ fieldset.setup-step > legend.step-title + * {
   font-size: 0.78rem;
   line-height: 1.3;
 }
-.end-day-slot .warn-list li + li {
+.footer-end .warn-list li + li {
   margin-top: 0;
 }
-/* Only two lines fit in the header: the extras fold into "+N more". */
-.end-day-slot .warn-list li.extra,
+/* Only two lines fit in the footer: the extras fold into "+N more". */
+.footer-end .warn-list li.extra,
 .side .warn-list li.warn-more {
   display: none;
 }
-.end-day-slot .warn-list li > span {
+.footer-end .warn-list li > span {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.end-day-slot .warn-list li .link-btn {
+.footer-end .warn-list li .link-btn {
   display: inline;
   flex-shrink: 0;
   margin-top: 0;
   white-space: nowrap;
 }
-.end-day-slot #end-day {
+.footer-end #end-day {
   width: auto;
   min-height: 2.6rem;
-  padding: 0.35rem 1.25rem;
+  padding: 0.35rem 1.5rem;
   font-size: 1rem;
   white-space: nowrap;
 }
-/* The hint under End day isn't needed once the button is in the header
+/* The hint under End day isn't needed once the button is in the footer
    (it's the button's tooltip instead). */
-html.end-day-in-header .side .end-hint {
+html.game-footer-on .side .end-hint {
   display: none;
+}
+/* With the resources gone from the top bar, Tips, Mute and Menu keep to
+   its right end on their own. */
+html.game-footer-on #tutorial-btn {
+  margin-left: auto;
 }
 /* Small screens: the panel follows the content, and End day floats at
    the bottom of the screen so it is always one tap away. */
@@ -4438,9 +4476,9 @@ details.log-day li.good {
   color: var(--muted);
 }
 /* Mid-size windows: the top bar would wrap onto a second line with the
-   tally in it, so the game's name steps aside (the resource names go from
-   1450px, see the Medium screens rule above). */
-@media (max-width: 1360px) {
+   tally in it, so the game's name steps aside. (Above 960px the resources
+   are in the footer, which leaves room for the name down to 1100px.) */
+@media (max-width: 1100px) {
   .topbar .brand span {
     display: none;
   }

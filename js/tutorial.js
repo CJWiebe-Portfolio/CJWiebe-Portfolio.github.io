@@ -133,7 +133,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
         target: "#resources",
         title: "Your our supplies",
         text:
-          "In this top bar  you will see your Food, Water, Materials, Medicine and Ammo. " +
+          "In this bar you will see your Food, Water, Materials, Medicine and Ammo. " +
           "These are your bases basic resources, you will need to try to balance all of them to increase your chance of surviving. " +
           "Each tile will turn amber when supplies get low, and will turn red at zero. " +
           "Everyday at dusk all your survivors will automatically <strong>eat food</strong> and <strong>drink water</strong>. " +

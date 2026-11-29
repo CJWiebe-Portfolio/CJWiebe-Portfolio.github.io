@@ -17,10 +17,12 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
 [S1] Head ........................ meta, title, icon, fonts, CSS, JS
 [S2] No-Run Screen ............... shown when no game is loaded
 [S3] In-Progress Game ............ everything in #game
-  [S4] Top Bar ................... day, phase, resources, Tips, Mute, Pause
+  [S4] Top Bar ................... day, phase, tally, Tips, Mute, Pause
+                                   (and resources on phones and small windows)
   [S5] Section Tabs .............. Base, Survivors, Map, Trade, Log
   [S6] Tab Panels ................ filled in by game.js
   [S7] Today Sidebar ............. plan, dusk, tonight, End day
+  [S7b] Game Footer .............. resources, warnings, End day (wide screens)
   [S8a] Story Dialog ............. opening plot, before day 1 (text in js/story.js)
   [S8] Event Dialog .............. night/morning events and story checkpoints
   [S9] Report Dialog ............. dusk/dawn reports
@@ -242,10 +244,6 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
             Log<span class="tab-badge" id="badge-log" hidden></span></button
           ><!-- Brings players to the Log section -->
         </nav>
-        <!-- On wide screens End day sits here, at the right end of the tab row;
-             on phones and small windows it moves back to the Today panel, where
-             it floats at the bottom of the screen (moveEndDay() in js/game.js). -->
-        <div id="end-day-slot" class="end-day-slot"></div>
         <!-- #endregion [S5] Section Tabs -->
       </div>
       <!-- End of sticky wrapper -->
@@ -337,6 +335,20 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
         </aside>
         <!-- #endregion [S7] Today Sidebar -->
       </div>
+
+      <!-- #region [S7b] Game Footer -->
+      <!-- 
+      ---------- Bar fixed to the bottom of the screen (wide screens) ----------
+      From 961px wide, the resources move down here on the left, and the
+      warnings and End day on the right (moveToFooter() in js/game.js).
+      On phones and small windows they stay in the top bar and the Today
+      panel, and the footer is hidden.
+      -->
+      <footer id="game-footer" class="game-footer" aria-label="Supplies and end of day">
+        <div id="footer-res" class="footer-res"></div>
+        <div id="footer-end" class="footer-end"></div>
+      </footer>
+      <!-- #endregion [S7b] Game Footer -->
 
       <!-- #region [S8a] Story Dialog -->
       <!-- 

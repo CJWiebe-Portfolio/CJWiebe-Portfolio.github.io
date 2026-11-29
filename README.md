@@ -85,7 +85,7 @@ VS Code's Live Server extension works too. Note that refreshing the game page en
 | 2   | `options.html`     | Difficulty, game length, mini-games, seed, text size, text speed, high contrast, reduce motion, sound and volume for each kind of sound |
 | 3   | `how-to-play.html` | Goal, turn order, resources, tasks, scavenging, new survivors, events, night raids, difficulty, skills and traits, mini-games, controls |
 | 4   | `new-game.html`    | Shelter name, difficulty, length, 3 starting survivors (random or edited: portrait, name, skill, trait, gender)                         |
-| 5   | `game.html`        | The game: top bar, 5 tabs (Base, Survivors, Map, Trade, Log), side panel, and pop-ups for reports, events, mini-games and pause         |
+| 5   | `game.html`        | The game: top bar, footer bar (resources and End day, wide screens), 5 tabs (Base, Survivors, Map, Trade, Log), side panel, and pop-ups for reports, events, mini-games and pause         |
 | 6   | `end.html`         | Run summary; Play again or Back to title                                                                                                |
 | 7   | `credits.html`     | Credits, assets, contact, accessibility notes                                                                                           |
 | 8   | `practice.html`    | Practice mini-games: play any of the ten on any difficulty, outside a run (from the title screen)                                       |
