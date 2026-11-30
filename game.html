@@ -252,6 +252,20 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
       ---------- Various Tabs that allow navigation between sections ----------
       -->
 
+      <!-- #region [S7b] Game Footer -->
+      <!-- 
+      ---------- Bar fixed to the bottom of the screen (wide screens) ----------
+      From 961px wide (and 501px tall), the resources move down here on the left, and the
+      warnings and End day on the right (moveToFooter() in js/game.js).
+      On phones and small windows they stay in the top bar and the Today
+      panel, and the footer is hidden.
+      -->
+      <footer id="game-footer" class="game-footer" aria-label="Supplies and end of day">
+        <div id="footer-res" class="footer-res"></div>
+        <div id="footer-end" class="footer-end"></div>
+      </footer>
+      <!-- #endregion [S7b] Game Footer -->
+
       <div class="game-layout">
         <!-- #region [S6] Tab Panels -->
         <main>
@@ -335,20 +349,6 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
         </aside>
         <!-- #endregion [S7] Today Sidebar -->
       </div>
-
-      <!-- #region [S7b] Game Footer -->
-      <!-- 
-      ---------- Bar fixed to the bottom of the screen (wide screens) ----------
-      From 961px wide, the resources move down here on the left, and the
-      warnings and End day on the right (moveToFooter() in js/game.js).
-      On phones and small windows they stay in the top bar and the Today
-      panel, and the footer is hidden.
-      -->
-      <footer id="game-footer" class="game-footer" aria-label="Supplies and end of day">
-        <div id="footer-res" class="footer-res"></div>
-        <div id="footer-end" class="footer-end"></div>
-      </footer>
-      <!-- #endregion [S7b] Game Footer -->
 
       <!-- #region [S8a] Story Dialog -->
       <!-- 

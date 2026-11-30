@@ -180,7 +180,7 @@ same six roles so they can be swapped one-for-one:
   --phase-fade: 0.6s; /* How long the colours take to change between phases */
   --content-max: 1400px; /* Widest the in-game content gets */
   --header-h: 0px; /* Height of the sticky game header, set by js/game.js */
-  --footer-h: 0px; /* Height of the footer bar on wide screens, set by js/game.js */
+  --footer-h: 4.5rem; /* Height of the footer bar on wide screens, set by js/game.js (this is the fallback) */
   font-size: 16px;
   /* #endregion 1g. Typography and shape */
 
@@ -1984,7 +1984,7 @@ fieldset.setup-step > legend.step-title + * {
   margin-top: 0.5rem;
   text-align: center;
 }
-/* Wide screens (961px and up): a footer bar fixed to the bottom of the
+/* Wide screens (961px and up, 501px tall and up): a footer bar fixed to the bottom of the
    screen, with the resources on the left and the warnings and End day on
    the right (moveToFooter() in js/game.js). Its side padding lines it up
    with the content above, like the header. Hidden on smaller screens. */
@@ -2015,6 +2015,16 @@ html.game-footer-on .game-footer {
    messages so the footer never covers them. */
 html.game-footer-on .game-layout {
   padding-bottom: calc(var(--footer-h) + 1.5rem);
+}
+/* Scrolling into view (keyboard focus, the tutorial) stops above the footer. */
+html.game-footer-on {
+  scroll-padding-bottom: calc(var(--footer-h) + 1rem);
+}
+/* The sticky Today panel fits between the header and the footer, and
+   scrolls inside itself when it is taller than that. */
+html.game-footer-on .side {
+  max-height: calc(100vh - var(--header-h) - var(--footer-h) - 2rem);
+  overflow-y: auto;
 }
 html.game-footer-on .toast {
   bottom: calc(var(--footer-h) + 1rem);

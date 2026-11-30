@@ -53,7 +53,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     Defense: { src: "assets/images/minigames/defense.png" },
     Lockpick: { src: "assets/images/minigames/lockpick.png" },
     Search: { src: "assets/images/minigames/search.png" },
-    Tally: { src: "assets/icons/items/tally_board.png" },
+    Tally: { src: "assets/images/minigames/tally_board.png" },
     Sneak: { src: "assets/images/events/event_followed.png", crop: true },
     Hotwire: { src: "assets/images/events/event_generator.png", crop: true },
     Radio: { src: "assets/images/events/event_radio.png", crop: true },

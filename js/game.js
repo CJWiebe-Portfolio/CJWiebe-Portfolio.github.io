@@ -6371,7 +6371,7 @@ left without enough beds.
     // Each side has a picture on top: your backpack over your stores, the
     // trader over theirs.
     var yourHead =
-      '<div class="trade-who"><img class="avatar portrait" src="assets/icons/items/tool_backpack.png" alt=""><div><h3>Your stores</h3>' +
+      '<div class="trade-who"><img class="avatar portrait" src="assets/images/minigames/tool_backpack.png" alt=""><div><h3>Your stores</h3>' +
       '<p class="small muted">What ' +
       esc(state.shelter) +
       " can spare.</p></div></div>";
@@ -6686,7 +6686,9 @@ left without enough beds.
   var warnNext = $("warnings").nextSibling;
   var resHome = $("resources").parentNode;
   var resNext = $("resources").nextSibling;
-  var wideScreen = window.matchMedia("(min-width: 961px)");
+  // Not on short screens (a phone or small tablet on its side), where a
+  // second bar would leave almost no room for the game.
+  var wideScreen = window.matchMedia("(min-width: 961px) and (min-height: 501px)");
   function moveToFooter() {
     var btn = $("end-day"),
       warns = $("warnings"),
