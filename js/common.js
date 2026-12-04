@@ -222,14 +222,17 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
   var ART_FOLDERS = {
     events: [
       "event_alarm", "event_birds", "event_bloated", "event_body",
-      "event_broadcast", "event_cans", "event_cart", "event_crate",
-      "event_deserter", "event_dog", "event_farmhouse_smoke", "event_fever",
-      "event_fire", "event_flare", "event_fog", "event_followed", "event_frost",
-      "event_gate", "event_generator", "event_good_dog", "event_guitar",
-      "event_house", "event_last_page", "event_letters", "event_mushrooms",
-      "event_notebook", "event_pharmacy", "event_quiet", "event_radio",
-      "event_raid", "event_raiders", "event_roof", "event_storm", "event_stranger",
-      "event_thief", "event_tracks", "event_trader_night", "event_wall",
+      "event_broadcast", "event_cans", "event_cart", "event_cat",
+      "event_cat_hiss", "event_corner_shop", "event_crate", "event_cut_off",
+      "event_deer", "event_deserter", "event_dog", "event_fallen_soldier",
+      "event_farmhouse_smoke", "event_fever", "event_fire", "event_flare",
+      "event_fog", "event_followed", "event_frost", "event_gate",
+      "event_generator", "event_good_dog", "event_grave", "event_guitar",
+      "event_house", "event_last_page", "event_letters", "event_morse",
+      "event_mushrooms", "event_notebook", "event_pharmacy", "event_quiet",
+      "event_radio", "event_raid", "event_raiders", "event_river", "event_roof",
+      "event_shapes", "event_storm", "event_stranger", "event_thief",
+      "event_tracks", "event_trader_night", "event_van", "event_wall",
       "event_water", "event_wound", "event_yard",
     ],
     game: [
@@ -249,7 +252,8 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
       "waterworks",
     ],
     minigames: [
-      "defense", "lockpick", "search",
+      "defense", "fish", "hotwire", "lockpick", "radio", "run", "search",
+      "sneak", "tally_board", "tool_backpack", "watch",
     ],
     people: [
       "survivor-1", "survivor-10", "survivor-11", "survivor-12", "survivor-13",

@@ -47,19 +47,18 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
   };
   var NAMES = AT.minigames.names;
 
-  // Each game's picture. The six newer games borrow event pictures until
-  // they have their own (the same ones how-to-play.html uses).
+  // Each game's picture (assets/images/minigames/, the same ones how-to-play.html uses).
   var ART = {
     Defense: { src: "assets/images/minigames/defense.png" },
     Lockpick: { src: "assets/images/minigames/lockpick.png" },
     Search: { src: "assets/images/minigames/search.png" },
     Tally: { src: "assets/images/minigames/tally_board.png" },
-    Sneak: { src: "assets/images/events/event_followed.png", crop: true },
-    Hotwire: { src: "assets/images/events/event_generator.png", crop: true },
-    Radio: { src: "assets/images/events/event_radio.png", crop: true },
-    Run: { src: "assets/images/events/event_alarm.png", crop: true },
-    Watch: { src: "assets/images/events/event_fog.png", crop: true },
-    Fish: { src: "assets/images/events/event_water.png", crop: true },
+    Sneak: { src: "assets/images/minigames/sneak.png" },
+    Hotwire: { src: "assets/images/minigames/hotwire.png" },
+    Radio: { src: "assets/images/minigames/radio.png" },
+    Run: { src: "assets/images/minigames/run.png" },
+    Watch: { src: "assets/images/minigames/watch.png" },
+    Fish: { src: "assets/images/minigames/fish.png" },
   };
 
   // How many times each game was played and won on this visit.

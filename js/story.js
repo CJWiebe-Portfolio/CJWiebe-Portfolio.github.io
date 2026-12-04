@@ -370,7 +370,7 @@ medicine and ammo.
     {
       title: "A Fallen Soldier",
       tags: ["loot"],
-      art: "military_checkpoint",
+      art: ["event_fallen_soldier", "military_checkpoint"],
       text: "Near the checkpoint, your scavenger found a soldier slumped against the fence. A keycard hangs from his belt.",
       needsScavenging: true,
       needsLocked: "military",
