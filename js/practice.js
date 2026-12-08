@@ -61,6 +61,21 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     Fish: { src: "assets/images/minigames/fish.png" },
   };
 
+  // A one-line summary for each card (the same as how-to-play.html). The full
+  // instructions show in the frame when the game opens.
+  var BLURBS = {
+    Defense: "Click the zombies before they reach the wall. Missing costs nothing.",
+    Lockpick: "Find the pins' secret order before time runs out.",
+    Search: "Search a room like Minesweeper. Find supplies, avoid zombies.",
+    Tally: "Stop the sweeping blade over the marked spot. Three tries.",
+    Sneak: "Cross a street of the dead without being seen.",
+    Hotwire: "Turn wire tiles to join the battery to the motor.",
+    Radio: "Tune out the static, then decode the Morse.",
+    Run: "Jump, duck or shove past everything in your way.",
+    Watch: "Spot the shapes moving in the dark.",
+    Fish: "Hook the fish, then keep the marker in the green.",
+  };
+
   // How many times each game was played and won on this visit.
   var tally = {};
   NAMES.forEach(function (n) {
@@ -135,15 +150,28 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
           ? '<img class="mg-card-art' + (art.crop ? " mg-card-art-crop" : "") + '" src="' + art.src + '" alt="" loading="lazy">'
           : "") +
         "<h3>" + esc(name) + "</h3>" +
-        '<p class="small muted">' + esc(AT.minigames.descriptions[name] || "") + "</p>" +
+        '<p class="small muted">' + esc(BLURBS[name] || AT.minigames.descriptions[name] || "") + "</p>" +
         '<div class="practice-card-foot">' +
-        '<span class="chip plain">' +
+        '<span class="chip ' + (t.played ? (t.won ? "good" : "bad") : "plain") + '">' +
         (t.played ? t.won + " of " + t.played + " won" : "Not played yet") +
         "</span>" +
         '<button class="btn btn-primary btn-sm" type="button" data-play="' + name + '" data-sound="click">Play<span class="visually-hidden"> ' + esc(name) + " on " + d + "</span></button>" +
         "</div></article>"
       );
     }).join("");
+    totals();
+  }
+  // The line under "Results this visit": games played and won in total.
+  function totals() {
+    var played = 0,
+      won = 0;
+    NAMES.forEach(function (n) {
+      played += tally[n].played;
+      won += tally[n].won;
+    });
+    $("practice-totals").textContent = played
+      ? played + " played · " + won + " won (" + Math.round((won / played) * 100) + "%)"
+      : "";
   }
   $("practice-grid").addEventListener("click", function (e) {
     var b = e.target.closest("[data-play]");

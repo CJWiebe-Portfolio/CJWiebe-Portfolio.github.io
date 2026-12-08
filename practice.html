@@ -19,10 +19,10 @@ Ctrl+F a tag such as "[S3]" to jump to that section.
 Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
 =========================================================
 [S1] Head ........................ meta, title, icon, fonts, CSS, JS
-[S2] Page Header ................. back button, h1
-[S3] Settings .................... difficulty, wall level, tally marks, run length, chase
+[S2] Page Header ................. back button, h1, intro, social links
+[S3] Settings .................... sticky sidebar: difficulty, then each game's own settings
 [S4] Mini-game Cards ............. filled in by js/practice.js
-[S5] Results ..................... this visit's results
+[S5] Results ..................... this visit's results and totals
 [S6] Mini-game Dialog ............ the same frame the game screen uses
 =========================================================
 -->
@@ -63,86 +63,171 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
   <!-- #endregion [S1] Head -->
 
   <body>
-    <main class="page">
+    <main class="page practice-page">
       <!-- #region [S2] Page Header -->
       <header class="page-head">
         <a class="btn btn-sm" href="index.html" data-back>← Back</a>
         <div>
           <h1>Practice mini-games</h1>
-          <p class="muted small">
+          <p class="page-sub">
             Play any mini-game as often as you like. Nothing here counts
             toward a run.
           </p>
         </div>
+        <!-- #region [S3] Social Links -->
+        <!-- Links to the creator's profiles. They open in a new tab so this page stays open. -->
+        <nav class="social-links" aria-label="Cygnus J. Wiebe online">
+          <a
+            class="btn btn-sm social social-github"
+            href="https://github.com/CJWiebe-Portfolio"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHub<span class="visually-hidden"> (opens in a new tab)</span></a
+          >
+          <a
+            class="btn btn-sm social social-linkedin"
+            href="https://www.linkedin.com/in/cygnus-j-wiebe"
+            target="_blank"
+            rel="noopener noreferrer"
+            >LinkedIn<span class="visually-hidden">
+              (opens in a new tab)</span
+            ></a
+          >
+          <a
+            class="btn btn-sm social social-portfolio"
+            href="https://projects.cjpwiebe-portfolio.ca/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Portfolio website<span class="visually-hidden">
+              (opens in a new tab)</span
+            ></a
+          >
+          <a
+            class="btn btn-sm social social-instagram"
+            href="https://www.instagram.com/c.j.wiebe/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Instagram<span class="visually-hidden">
+              (opens in a new tab)</span
+            ></a
+          >
+        </nav>
+        <!-- #endregion [S3] Social Links -->
       </header>
       <!-- #endregion [S2] Page Header -->
 
-      <!-- #region [S3] Settings -->
-      <!-- The settings a mini-game takes from a run, picked by hand here. -->
-      <section class="card practice-settings" aria-labelledby="practice-set-h">
-        <h2 id="practice-set-h" class="eyebrow">Settings</h2>
-        <fieldset class="practice-field">
-          <legend>Difficulty</legend>
-          <div class="choices">
-            <label class="choice"
-              ><input type="radio" name="difficulty" value="easy" /> Easy</label
+      <div class="practice-layout">
+        <!-- #region [S3] Settings -->
+        <!-- The settings a mini-game takes from a run, picked by hand here.
+             A sidebar that stays on screen while you scroll (on phones it
+             sits above the games). js/practice.js reads these by id. -->
+        <aside class="card practice-settings" aria-labelledby="practice-set-h">
+          <h2 id="practice-set-h">Settings</h2>
+
+          <div class="practice-block">
+            <p class="setting-name" id="practice-diff-l">Difficulty</p>
+            <div
+              class="segmented"
+              role="radiogroup"
+              aria-labelledby="practice-diff-l"
             >
-            <label class="choice"
-              ><input type="radio" name="difficulty" value="normal" />
-              Normal</label
-            >
-            <label class="choice"
-              ><input type="radio" name="difficulty" value="hard" /> Hard</label
-            >
+              <label class="seg"
+                ><input class="visually-hidden" type="radio" name="difficulty" value="easy" /><span
+                  >Easy</span
+                ></label
+              >
+              <label class="seg"
+                ><input class="visually-hidden" type="radio" name="difficulty" value="normal" /><span
+                  >Normal</span
+                ></label
+              >
+              <label class="seg"
+                ><input class="visually-hidden" type="radio" name="difficulty" value="hard" /><span
+                  >Hard</span
+                ></label
+              >
+            </div>
+            <p class="setting-desc">Used by every game.</p>
           </div>
-        </fieldset>
-        <div class="practice-extras">
-          <label class="practice-field"
-            ><span>Wall level <span class="muted small">(Defense)</span></span>
-            <select id="practice-wall"></select
-          ></label>
-          <label class="practice-field"
-            ><span>Run length <span class="muted small">(Tally)</span></span>
-            <select id="practice-length">
-              <option value="15">15 days</option>
-              <option value="30">30 days</option>
-              <option value="45">45 days</option>
-            </select></label
-          >
-          <label class="practice-field"
-            ><span>Day <span class="muted small">(Tally)</span></span>
-            <input type="number" id="practice-day" min="1" max="45" value="1"
-          /></label>
-          <label class="practice-field practice-check"
-            ><input type="checkbox" id="practice-chase" />
-            <span>Run starts as a chase <span class="muted small">(after a lost Search)</span></span></label
-          >
-        </div>
-        <p class="small muted" id="practice-tally-note" aria-live="polite"></p>
-      </section>
-      <!-- #endregion [S3] Settings -->
 
-      <!-- #region [S4] Mini-game Cards -->
-      <section aria-labelledby="practice-games-h">
-        <h2 id="practice-games-h" class="visually-hidden">Mini-games</h2>
-        <div class="grid-3 practice-grid" id="practice-grid"></div>
-      </section>
-      <!-- #endregion [S4] Mini-game Cards -->
+          <div class="practice-block">
+            <p class="practice-for">Defense</p>
+            <label class="practice-field"
+              ><span>Wall level</span> <select id="practice-wall"></select
+            ></label>
+          </div>
 
-      <!-- #region [S5] Results -->
-      <section class="card practice-results" aria-labelledby="practice-res-h">
-        <div class="section-head">
-          <h2 id="practice-res-h" class="eyebrow">Results this visit</h2>
-          <button class="btn btn-sm" type="button" id="practice-clear" hidden>
-            Clear
-          </button>
+          <div class="practice-block">
+            <p class="practice-for">Tally</p>
+            <div class="practice-pair">
+              <label class="practice-field"
+                ><span>Run length</span>
+                <select id="practice-length">
+                  <option value="15">15 days</option>
+                  <option value="30">30 days</option>
+                  <option value="45">45 days</option>
+                </select></label
+              >
+              <label class="practice-field"
+                ><span>Day</span>
+                <input type="number" id="practice-day" min="1" max="45" value="1"
+              /></label>
+            </div>
+            <p class="setting-desc" id="practice-tally-note" aria-live="polite"></p>
+          </div>
+
+          <div class="practice-block">
+            <p class="practice-for">Run</p>
+            <label class="practice-switch">
+              <span class="setting-text">
+                <span class="practice-switch-name" id="practice-chase-l"
+                  >Start as a chase</span
+                >
+                <span class="setting-desc" id="practice-chase-d"
+                  >As it does after a lost Search.</span
+                >
+              </span>
+              <span class="switch">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  id="practice-chase"
+                  aria-labelledby="practice-chase-l"
+                  aria-describedby="practice-chase-d"
+                /><span class="switch-track" aria-hidden="true"></span>
+              </span>
+            </label>
+          </div>
+        </aside>
+        <!-- #endregion [S3] Settings -->
+
+        <div class="practice-main">
+          <!-- #region [S4] Mini-game Cards -->
+          <section aria-labelledby="practice-games-h">
+            <h2 id="practice-games-h" class="visually-hidden">Mini-games</h2>
+            <div class="practice-grid" id="practice-grid"></div>
+          </section>
+          <!-- #endregion [S4] Mini-game Cards -->
+
+          <!-- #region [S5] Results -->
+          <section class="card practice-results" aria-labelledby="practice-res-h">
+            <div class="section-head">
+              <div>
+                <h2 id="practice-res-h">Results this visit</h2>
+                <p class="small muted" id="practice-totals" aria-live="polite"></p>
+              </div>
+              <button class="btn btn-sm" type="button" id="practice-clear" hidden>
+                Clear
+              </button>
+            </div>
+            <p class="small muted" id="practice-empty">
+              Nothing played yet. Results stay until you leave this page.
+            </p>
+            <ol class="practice-log" id="practice-log"></ol>
+          </section>
+          <!-- #endregion [S5] Results -->
         </div>
-        <p class="small muted" id="practice-empty">
-          Nothing played yet. Results stay until you leave this page.
-        </p>
-        <ol class="practice-log" id="practice-log"></ol>
-      </section>
-      <!-- #endregion [S5] Results -->
+      </div>
     </main>
 
     <!-- #region [S6] Mini-game Dialog -->

@@ -7,8 +7,10 @@ DATE: December 2026
 COURSE: INFS 634 - McGill University
 =========================================================
 DESCRIPTION:
-This is the options page for Another Tally. 
-It allows the player to customize various settings for the game.
+This is the options page for Another Tally.
+It lets the player customise the game. Every setting is one row: its name
+and a short description on the left, its control on the right. Changes
+save straight away (js/options.js), and the bar at the bottom says so.
 =========================================================
 TABLE OF CONTENTS
 Ctrl+F a tag such as "[S3]" to jump to that section.
@@ -17,18 +19,19 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
 [S1] Head ........................ meta, title, icon, fonts, CSS, JS
 [S2] Page Header ................. back button, h1
   [S3] Social Links .............. GitHub, LinkedIn, Portfolio, Instagram
-[S4] Gameplay .................... gameplay settings card
+[S4] New Games ................... defaults for the New Game page
   [S5] Difficulty ................ Easy / Normal / Hard
   [S6] Game Length ............... 15 / 30 / 45 days
-  [S7] Mini-games ................ play or auto-resolve
-  [S8] Seed ...................... optional world seed
-  [S8a] Tutorial Tips ............ on/off, show all tips again
+  [S7] Seed ...................... optional world seed
+[S8] Gameplay .................... while you play
+  [S8a] Mini-games ............... play, skip the tally, skip all
+  [S8b] Tutorial Tips ............ on/off, show all tips again
 [S9] Display & Accessibility ..... display settings card
   [S10] Text Size ................ Small / Medium / Large
-  [S11] Text Speed ............... slider
-  [S12] Contrast & Motion ........ checkboxes
-[S13] Sound ...................... sound on/off, volume
-[S14] Saved Message & Buttons .... status, Reset, Done
+  [S11] Text Speed ............... slider and preview
+  [S12] Contrast & Motion ........ switches
+[S13] Sound ...................... sound on/off, volume mix
+[S14] Saved Message & Buttons .... sticky bar: status, Reset, Done
 =========================================================
 -->
 
@@ -60,11 +63,14 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
   <!-- #endregion [S1] Head -->
 
   <body>
-    <main class="page">
+    <main class="page page-narrow options-page">
       <!-- #region [S2] Page Header -->
       <header class="page-head">
         <a class="btn btn-sm" href="index.html" data-back>← Back</a>
-        <h1>Options</h1>
+        <div>
+          <h1>Options</h1>
+          <p class="page-sub">Changes save as soon as you make them.</p>
+        </div>
         <!-- #region [S3] Social Links -->
         <nav class="social-links" aria-label="Cygnus J. Wiebe online">
           <a
@@ -107,327 +113,360 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
       <!-- Header for the page that displays the title and back button -->
       <!-- #endregion [S2] Page Header -->
 
-      <form id="options-form" class="options-grid" novalidate>
-        <div>
-          <!-- #region [S4] Gameplay -->
-          <section class="card" aria-labelledby="gameplay-h">
-            <!-- Options for gameplay settings -->
-            <h2 id="gameplay-h" class="eyebrow panel-title">Gameplay</h2>
-
-            <!-- #region [S5] Difficulty -->
-            <fieldset>
-              <!-- Allows the user to select a difficulty level -->
-              <legend>Change the Game Difficulty</legend>
-              <p class="small muted" style="margin-top: 0.4rem">
-                Change the difficulty level of the game which effects stats
-                within the game; such as mini-games, damages, resource
-                requirements and expenditures.
-                <br /><br />
-              </p>
-              <div class="choices">
-                <label class="choice"
-                  ><input type="radio" name="difficulty" value="easy" /> Easy
-                  (Story-focused)</label
-                >
-                <label class="choice"
-                  ><input type="radio" name="difficulty" value="normal" />
-                  Normal (Recommended)</label
-                >
-                <label class="choice"
-                  ><input type="radio" name="difficulty" value="hard" /> Hard
-                  (Realism)</label
-                >
-              </div>
-            </fieldset>
-            <!-- #endregion [S5] Difficulty -->
-
-            <!-- #region [S6] Game Length -->
-            <fieldset>
-              <!-- Options for change in game length -->
-              <legend>Game length</legend>
-              <p class="small muted" style="margin-top: 0.4rem">
-                Change the game length to increase the total amount of days a
-                run has. The longer a run will give the horde more nights to
-                grow, and give you more nights to run out of supplies. The story
-                will continue to play scripted events regardless of the game
-                length.
-                <br /><br />
-              </p>
-              <div class="choices">
-                <label class="choice"
-                  ><input type="radio" name="length" value="15" /> 15 days
-                  (Story-focused)</label
-                >
-                <label class="choice"
-                  ><input type="radio" name="length" value="30" /> 30 days
-                  (Recommended)</label
-                >
-                <label class="choice"
-                  ><input type="radio" name="length" value="45" /> 45 days
-                  (Realism)</label
-                >
-              </div>
-            </fieldset>
-            <!-- #endregion [S6] Game Length -->
-
-            <!-- #region [S7] Mini-games -->
-            <fieldset>
-              <!-- Selection for mini-games, with options for playing or auto-resolving -->
-              <legend>Mini-games</legend>
-              <p class="small muted" style="margin-top: 0.4rem">
-                If this option is activated you will not be prompted to play the
-                mini-games.
-                <br /><br />
-              </p>
-              <div class="choices">
-                <label class="choice"
-                  ><input type="radio" name="minigames" value="play" />Manually
-                  play Mini-games (Recommended)</label
-                >
-                <label class="choice"
-                  ><input type="radio" name="minigames" value="tally" /> Play
-                  mini-games, but skip the dawn tally</label
-                >
-                <label class="choice"
-                  ><input type="radio" name="minigames" value="auto" />
-                  Auto-resolve Mini-games</label
-                >
-              </div>
-            </fieldset>
-            <!-- #endregion [S7] Mini-games -->
-
-            <!-- #region [S8] Seed -->
-            <label class="field-label" for="seed">Seed (optional)</label>
-            <!-- Allows the user to specify a seed for reproducible gameplay -->
-            <p class="small muted" style="margin-top: 0.4rem">
-              Write a game-seed to generate the same game world each time,
-              allowing for events to repeat in the same order. Or, leave blank
-              for a random seed each game.
-              <br /><br />
+      <form id="options-form" class="settings" novalidate>
+        <!-- #region [S4] New Games -->
+        <!-- The choices the New Game page starts with. They can still be changed there. -->
+        <section class="card settings-group" aria-labelledby="newgame-h">
+          <div class="settings-group-head">
+            <h2 id="newgame-h">New games</h2>
+            <p class="small muted">
+              What the New Game page starts with. You can still change them
+              there before each run.
             </p>
-            <input
-              type="text"
-              id="seed"
-              name="seed"
-              placeholder="Random"
-              autocomplete="off"
-            />
-            <!-- #endregion [S8] Seed -->
+          </div>
 
-            <!-- #region [S8a] Tutorial Tips -->
-            <!-- Turns the tips in the game on or off (js/tutorial.js). The ?
-                 button in the game's top bar does the same thing. -->
-            <div style="margin-top: 1.25rem">
-              <label class="check"
-                ><input type="checkbox" name="tutorial" /> Tutorial tips
-                (Recommended for a first run)</label
-              >
-              <p class="small muted" style="margin-top: 0.4rem">
-                Day 1 of your first run is a guided walkthrough, and short tips
-                explain each part of the game the first time you see it. Each
-                tip shows once; the button below brings them all back (including
-                the walkthrough, on your next run).
+          <!-- #region [S5] Difficulty -->
+          <div class="setting">
+            <div class="setting-text">
+              <p class="setting-name" id="difficulty-l">Difficulty</p>
+              <p class="setting-desc" id="difficulty-d">
+                Changes starting supplies, scavenging, trader prices and how
+                big the horde gets. Normal is recommended.
+                <a href="how-to-play.html#difficulty">Compare them</a>
               </p>
-              <button class="btn btn-sm" type="button" id="tutorial-replay">
-                Show all tips again
-              </button>
             </div>
-            <!-- #endregion [S8a] Tutorial Tips -->
-          </section>
-          <!-- #endregion [S4] Gameplay -->
-        </div>
+            <div class="setting-control">
+              <div class="segmented" role="radiogroup" aria-labelledby="difficulty-l" aria-describedby="difficulty-d">
+                <label class="seg"><input class="visually-hidden" type="radio" name="difficulty" value="easy" /><span>Easy</span></label>
+                <label class="seg"><input class="visually-hidden" type="radio" name="difficulty" value="normal" /><span>Normal</span></label>
+                <label class="seg"><input class="visually-hidden" type="radio" name="difficulty" value="hard" /><span>Hard</span></label>
+              </div>
+            </div>
+          </div>
+          <!-- #endregion [S5] Difficulty -->
+
+          <!-- #region [S6] Game Length -->
+          <div class="setting">
+            <div class="setting-text">
+              <p class="setting-name" id="length-l">Game length</p>
+              <p class="setting-desc" id="length-d">
+                Longer runs give the horde more nights to grow and you more
+                nights to run out of supplies. The story plays either way. 30
+                days is recommended.
+              </p>
+            </div>
+            <div class="setting-control">
+              <div class="segmented" role="radiogroup" aria-labelledby="length-l" aria-describedby="length-d">
+                <label class="seg"><input class="visually-hidden" type="radio" name="length" value="15" /><span>15 days</span></label>
+                <label class="seg"><input class="visually-hidden" type="radio" name="length" value="30" /><span>30 days</span></label>
+                <label class="seg"><input class="visually-hidden" type="radio" name="length" value="45" /><span>45 days</span></label>
+              </div>
+            </div>
+          </div>
+          <!-- #endregion [S6] Game Length -->
+
+          <!-- #region [S7] Seed -->
+          <div class="setting">
+            <div class="setting-text">
+              <label class="setting-name" for="seed">Seed (optional)</label>
+              <p class="setting-desc" id="seed-d">
+                The same seed builds the same world, with events in the same
+                order. Leave it blank for a new world every run.
+              </p>
+            </div>
+            <div class="setting-control">
+              <input
+                type="text"
+                id="seed"
+                name="seed"
+                placeholder="Random"
+                autocomplete="off"
+                aria-describedby="seed-d"
+              />
+            </div>
+          </div>
+          <!-- #endregion [S7] Seed -->
+        </section>
+        <!-- #endregion [S4] New Games -->
+
+        <!-- #region [S8] Gameplay -->
+        <section class="card settings-group" aria-labelledby="gameplay-h">
+          <div class="settings-group-head">
+            <h2 id="gameplay-h">Gameplay</h2>
+          </div>
+
+          <!-- #region [S8a] Mini-games -->
+          <div class="setting">
+            <div class="setting-text">
+              <p class="setting-name" id="minigames-l">Mini-games</p>
+              <p class="setting-desc" id="minigames-d">
+                A skipped mini-game rolls its result instead, so it can still
+                go either way.
+              </p>
+            </div>
+            <div class="setting-control">
+              <div class="segmented" role="radiogroup" aria-labelledby="minigames-l" aria-describedby="minigames-d">
+                <label class="seg"><input class="visually-hidden" type="radio" name="minigames" value="play" /><span>Play all</span></label>
+                <label class="seg"><input class="visually-hidden" type="radio" name="minigames" value="tally" /><span>Skip dawn tally</span></label>
+                <label class="seg"><input class="visually-hidden" type="radio" name="minigames" value="auto" /><span>Skip all</span></label>
+              </div>
+            </div>
+          </div>
+          <!-- #endregion [S8a] Mini-games -->
+
+          <!-- #region [S8b] Tutorial Tips -->
+          <!-- Turns the tips in the game on or off (js/tutorial.js). The ?
+               button in the game's top bar does the same thing. -->
+            <label class="setting setting-switch">
+              <span class="setting-text">
+                <span class="setting-name" id="tutorial-l">Tutorial tips</span>
+                <span class="setting-desc" id="tutorial-d">Day 1 of your first run is a guided walkthrough, and short tips explain each part of the game the first time you see it. Recommended for a first run.</span>
+              </span>
+              <span class="switch">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  name="tutorial"
+                  aria-labelledby="tutorial-l"
+                  aria-describedby="tutorial-d"
+                /><span class="switch-track" aria-hidden="true"></span>
+              </span>
+            </label>
+          <div class="setting-extra">
+            <button class="btn btn-sm" type="button" id="tutorial-replay">
+              Show all tips again
+            </button>
+            <span class="small muted"
+              >Each tip shows once. This brings them all back, and the
+              walkthrough on your next run.</span
+            >
+          </div>
+          <!-- #endregion [S8b] Tutorial Tips -->
+        </section>
+        <!-- #endregion [S8] Gameplay -->
 
         <!-- #region [S9] Display & Accessibility -->
-        <section class="card" aria-labelledby="display-h">
-          <!-- Allows the user to specify display and accessibility preferences -->
-          <h2 id="display-h" class="eyebrow panel-title">
-            Display and accessibility
-          </h2>
+        <section class="card settings-group" aria-labelledby="display-h">
+          <div class="settings-group-head">
+            <h2 id="display-h">Display and accessibility</h2>
+          </div>
 
           <!-- #region [S10] Text Size -->
-          <fieldset>
-            <!-- Allows the user to specify text size -->
-            <legend>Text size</legend>
-            <p class="small muted" style="margin-top: 0.4rem">
-              Change the size of the text displayed in the game. A larger text
-              size may be easier to read, while a smaller text size may allow
-              more information to fit on the screen.
-              <br /><br />
-            </p>
-            <div class="choices">
-              <label class="choice"
-                ><input type="radio" name="textSize" value="small" />
-                Small</label
-              >
-              <label class="choice"
-                ><input type="radio" name="textSize" value="medium" /> Medium
-                (Recommended)</label
-              >
-              <label class="choice"
-                ><input type="radio" name="textSize" value="large" />
-                Large</label
-              >
+          <div class="setting">
+            <div class="setting-text">
+              <p class="setting-name" id="textSize-l">Text size</p>
+              <p class="setting-desc" id="textSize-d">
+                Larger is easier to read; smaller fits more on screen.
+              </p>
             </div>
-          </fieldset>
+            <div class="setting-control">
+              <div class="segmented" role="radiogroup" aria-labelledby="textSize-l" aria-describedby="textSize-d">
+                <label class="seg"><input class="visually-hidden" type="radio" name="textSize" value="small" /><span>Small</span></label>
+                <label class="seg"><input class="visually-hidden" type="radio" name="textSize" value="medium" /><span>Medium</span></label>
+                <label class="seg"><input class="visually-hidden" type="radio" name="textSize" value="large" /><span>Large</span></label>
+              </div>
+            </div>
+          </div>
           <!-- #endregion [S10] Text Size -->
 
           <!-- #region [S11] Text Speed -->
-          <label class="field-label" for="textSpeed">Text speed</label>
-          <!-- Allows the user to specify text speed -->
-          <p class="small muted" style="margin-top: 0.4rem">
-            Adjust the speed at which text is displayed in the game. A higher
-            value will make the text appear faster, while a lower value will
-            slow it down.
-            <br /><br />
-          </p>
-          <input
-            type="range"
-            id="textSpeed"
-            name="textSpeed"
-            min="0"
-            max="100"
-            step="10"
-          />
+          <!-- The preview types a line at the chosen speed (AT.typeText in common.js). -->
+          <div class="setting setting-wide">
+            <div class="setting-text">
+              <label class="setting-name" for="textSpeed">Text speed</label>
+              <p class="setting-desc" id="textSpeed-d">
+                How fast story text types out. All the way right shows it at
+                once. You can always click text to show the rest.
+              </p>
+            </div>
+            <div class="setting-control speed-control">
+              <span class="small muted" aria-hidden="true">Slow</span>
+              <input
+                type="range"
+                id="textSpeed"
+                name="textSpeed"
+                min="0"
+                max="100"
+                step="10"
+                aria-describedby="textSpeed-d"
+              />
+              <span class="small muted" aria-hidden="true">Instant</span>
+            </div>
+            <div class="speed-preview">
+              <p id="speed-sample" class="speed-sample">
+                The fence held another night. Somebody carves the next mark.
+              </p>
+              <button class="btn btn-sm" type="button" id="speed-try">
+                Preview
+              </button>
+            </div>
+          </div>
           <!-- #endregion [S11] Text Speed -->
 
           <!-- #region [S12] Contrast & Motion -->
-          <div style="margin-top: 1.25rem">
-            <!-- Allows the user to turn on/off high-contrast theme -->
-            <label class="check"
-              ><input type="checkbox" name="highContrast" /> High-contrast
-              theme</label
-            >
-            <!-- Allows the user to turn on/off reduced motion of animations -->
-            <label class="check"
-              ><input type="checkbox" name="reduceMotion" /> Reduce
-              motion</label
-            >
-          </div>
+            <label class="setting setting-switch">
+              <span class="setting-text">
+                <span class="setting-name" id="highContrast-l">High-contrast theme</span>
+                <span class="setting-desc" id="highContrast-d">Stronger colours and borders, easier to read.</span>
+              </span>
+              <span class="switch">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  name="highContrast"
+                  aria-labelledby="highContrast-l"
+                  aria-describedby="highContrast-d"
+                /><span class="switch-track" aria-hidden="true"></span>
+              </span>
+            </label>
+            <label class="setting setting-switch">
+              <span class="setting-text">
+                <span class="setting-name" id="reduceMotion-l">Reduce motion</span>
+                <span class="setting-desc" id="reduceMotion-d">Turns off animations, and story text appears at once.</span>
+              </span>
+              <span class="switch">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  name="reduceMotion"
+                  aria-labelledby="reduceMotion-l"
+                  aria-describedby="reduceMotion-d"
+                /><span class="switch-track" aria-hidden="true"></span>
+              </span>
+            </label>
           <!-- #endregion [S12] Contrast & Motion -->
         </section>
         <!-- #endregion [S9] Display & Accessibility -->
 
         <!-- #region [S13] Sound -->
-        <section class="card" aria-labelledby="sound-h">
-          <!-- Turns all the game's audio on or off, sets the main volume, and
-               sets each kind of sound on top of it (see SOUND_GROUPS in common.js) -->
-          <h2 id="sound-h" class="eyebrow panel-title">Sound</h2>
-          <label class="check"
-            ><input type="checkbox" name="sound" /> All Another Tally Audio
-            (Recommended)</label
-          >
-          <p class="small muted" style="margin-top: 0.4rem">
-            The main volume sets how loud everything is. The sliders under it
-            set each kind of sound on top of that, so you can turn the music
-            down and keep the zombies loud. Letting go of a slider plays a
-            sample so you can hear it; the music just changes.
-            <br /><br />
-          </p>
-          <div class="volume-row">
-            <label class="field-label" for="volume">Main volume</label>
-            <output for="volume" data-for="volume"></output>
+        <!-- Turns all the game's audio on or off, sets the main volume, and
+             sets each kind of sound on top of it (see SOUND_GROUPS in common.js) -->
+        <section class="card settings-group" aria-labelledby="sound-h">
+          <div class="settings-group-head">
+            <h2 id="sound-h">Sound</h2>
           </div>
-          <input
-            type="range"
-            id="volume"
-            name="volume"
-            min="0"
-            max="100"
-            step="5"
-          />
-          <div class="volume-row">
-            <label class="field-label" for="musicVolume">Music</label>
-            <output for="musicVolume" data-for="musicVolume"></output>
+            <label class="setting setting-switch">
+              <span class="setting-text">
+                <span class="setting-name" id="sound-l">All game audio</span>
+                <span class="setting-desc" id="sound-d">Turns every sound on or off.</span>
+              </span>
+              <span class="switch">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  name="sound"
+                  aria-labelledby="sound-l"
+                  aria-describedby="sound-d"
+                /><span class="switch-track" aria-hidden="true"></span>
+              </span>
+            </label>
+          <div class="mix" role="group" aria-labelledby="mix-l" aria-describedby="mix-d">
+            <p class="setting-name" id="mix-l">Volume mix</p>
+            <p class="setting-desc" id="mix-d">
+              The main volume sets how loud everything is; the rest set each
+              kind of sound on top of it. Letting go of a slider plays a
+              sample.
+            </p>
+            <div class="mix-rows">
+              <div class="mix-row mix-main">
+                <label class="mix-label" for="volume">Main volume</label>
+                <input
+                  type="range"
+                  id="volume"
+                  name="volume"
+                  min="0"
+                  max="100"
+                  step="5"
+                />
+                <output for="volume" data-for="volume"></output>
+              </div>
+              <div class="mix-row">
+                <label class="mix-label" for="musicVolume">Music</label>
+                <input
+                  type="range"
+                  id="musicVolume"
+                  name="musicVolume"
+                  min="0"
+                  max="100"
+                  step="5"
+                />
+                <output for="musicVolume" data-for="musicVolume"></output>
+              </div>
+              <div class="mix-row">
+                <label class="mix-label" for="ambienceVolume">Ambience</label>
+                <input
+                  type="range"
+                  id="ambienceVolume"
+                  name="ambienceVolume"
+                  min="0"
+                  max="100"
+                  step="5"
+                  data-sample="rooster"
+                />
+                <output for="ambienceVolume" data-for="ambienceVolume"></output>
+              </div>
+              <div class="mix-row">
+                <label class="mix-label" for="zombieVolume">Zombies</label>
+                <input
+                  type="range"
+                  id="zombieVolume"
+                  name="zombieVolume"
+                  min="0"
+                  max="100"
+                  step="5"
+                  data-sample="zombieGroan"
+                />
+                <output for="zombieVolume" data-for="zombieVolume"></output>
+              </div>
+              <div class="mix-row">
+                <label class="mix-label" for="effectsVolume">Sound effects</label>
+                <input
+                  type="range"
+                  id="effectsVolume"
+                  name="effectsVolume"
+                  min="0"
+                  max="100"
+                  step="5"
+                  data-sample="doorOpen"
+                />
+                <output for="effectsVolume" data-for="effectsVolume"></output>
+              </div>
+              <div class="mix-row">
+                <label class="mix-label" for="voicesVolume">Voices</label>
+                <input
+                  type="range"
+                  id="voicesVolume"
+                  name="voicesVolume"
+                  min="0"
+                  max="100"
+                  step="5"
+                  data-sample="hurtMale"
+                />
+                <output for="voicesVolume" data-for="voicesVolume"></output>
+              </div>
+              <div class="mix-row">
+                <label class="mix-label" for="interfaceVolume">Menus and typing</label>
+                <input
+                  type="range"
+                  id="interfaceVolume"
+                  name="interfaceVolume"
+                  min="0"
+                  max="100"
+                  step="5"
+                  data-sample="click"
+                />
+                <output for="interfaceVolume" data-for="interfaceVolume"></output>
+              </div>
+            </div>
           </div>
-          <input
-            type="range"
-            id="musicVolume"
-            name="musicVolume"
-            min="0"
-            max="100"
-            step="5"
-          />
-          <div class="volume-row">
-            <label class="field-label" for="ambienceVolume">Ambience</label>
-            <output for="ambienceVolume" data-for="ambienceVolume"></output>
-          </div>
-          <input
-            type="range"
-            id="ambienceVolume"
-            name="ambienceVolume"
-            min="0"
-            max="100"
-            step="5"
-            data-sample="rooster"
-          />
-          <div class="volume-row">
-            <label class="field-label" for="zombieVolume">Zombies</label>
-            <output for="zombieVolume" data-for="zombieVolume"></output>
-          </div>
-          <input
-            type="range"
-            id="zombieVolume"
-            name="zombieVolume"
-            min="0"
-            max="100"
-            step="5"
-            data-sample="zombieGroan"
-          />
-          <div class="volume-row">
-            <label class="field-label" for="effectsVolume">Sound effects</label>
-            <output for="effectsVolume" data-for="effectsVolume"></output>
-          </div>
-          <input
-            type="range"
-            id="effectsVolume"
-            name="effectsVolume"
-            min="0"
-            max="100"
-            step="5"
-            data-sample="doorOpen"
-          />
-          <div class="volume-row">
-            <label class="field-label" for="voicesVolume">Voices</label>
-            <output for="voicesVolume" data-for="voicesVolume"></output>
-          </div>
-          <input
-            type="range"
-            id="voicesVolume"
-            name="voicesVolume"
-            min="0"
-            max="100"
-            step="5"
-            data-sample="hurtMale"
-          />
-          <div class="volume-row">
-            <label class="field-label" for="interfaceVolume"
-              >Menus and typing</label
-            >
-            <output for="interfaceVolume" data-for="interfaceVolume"></output>
-          </div>
-          <input
-            type="range"
-            id="interfaceVolume"
-            name="interfaceVolume"
-            min="0"
-            max="100"
-            step="5"
-            data-sample="click"
-          />
         </section>
         <!-- #endregion [S13] Sound -->
       </form>
 
       <!-- #region [S14] Saved Message & Buttons -->
-      <p
-        id="saved-msg"
-        class="small muted"
-        role="status"
-        aria-live="polite"
-        style="margin-top: 1rem"
-      ></p>
-
-      <div class="page-actions">
+      <!-- Stays at the bottom of the screen, so "Saved" is always in view. -->
+      <div class="page-actions settings-bar">
+        <p id="saved-msg" class="small muted" role="status" aria-live="polite"></p>
         <button class="btn btn-quiet" type="button" id="reset">
           Reset to defaults
         </button>

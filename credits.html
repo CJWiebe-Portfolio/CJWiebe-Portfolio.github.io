@@ -7,22 +7,26 @@ DATE: December 14th, 2026
 COURSE: INFS 634 - McGill University
 =========================================================
 DESCRIPTION:
-This is the credits page for Another Tally. 
-It lists the contributors and resources used in the game.
+This is the credits page for Another Tally.
+It lists the contributors and resources used in the game, in cards styled
+like the rest of the site (section 8g of css/style.css). The sections run
+from who made it, to what it's made with, to the full list of references.
 =========================================================
 TABLE OF CONTENTS
 Ctrl+F a tag such as "[S3]" to jump to that section.
 Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
 =========================================================
 [S1] Head ........................ meta, title, icon, fonts, CSS, JS
-[S2] Page Header ................. back button, h1
+[S2] Page Header ................. back button, h1, intro
   [S3] Social Links .............. GitHub, LinkedIn, Portfolio, Instagram
 [S4] Made By ..................... creator, course, date
 [S5] Built With .................. HTML/CSS/JS, GitHub Pages
 [S6] Fonts & Assets .............. font licence, icons, sounds
-[S7] References .................. sound-effect citations
+[S9] Game Testers ................ crediting the playtesters
 [S8] Accessibility ............... accessibility statement
-[S9] Back to Title ............... bottom button
+[S10] AI Use Disclosure .......... disclosure of AI-assisted work
+[S7] References .................. sound-effect citations (fold-outs)
+[S11] Back to Title .............. bottom bar
 =========================================================
 -->
 
@@ -47,16 +51,20 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
       href="assets/icons/game/anothertally_icon.png"
     />
     <script src="js/common.js"></script>
-    <script src="js/mobile.js"></script></head
-  ><!-- Link to the common JavaScript files, css, fonts and other resources, site Icon, etc...-->
+    <script src="js/mobile.js"></script>
+  </head>
+  <!-- Link to the common JavaScript files, css, fonts and other resources, site Icon, etc...-->
   <!-- #endregion [S1] Head -->
 
   <body>
-    <main class="page">
+    <main class="page page-narrow credits-page">
       <!-- #region [S2] Page Header -->
       <header class="page-head">
         <a class="btn btn-sm" href="index.html" data-back>← Back</a>
-        <h1>Credits</h1>
+        <div>
+          <h1>Credits</h1>
+          <p class="page-sub">The people, tools and sounds behind Another Tally.</p>
+        </div>
         <!-- #region [S3] Social Links -->
         <!-- Links to the creator's profiles. They open in a new tab so this page stays open. -->
         <nav class="social-links" aria-label="Cygnus J. Wiebe online">
@@ -101,738 +109,536 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
       <!-- #endregion [S2] Page Header -->
 
       <!-- #region [S4] Made By -->
-      <!-- Section describing the creator information -->
-      <section class="card" aria-labelledby="refs-h" style="margin-top: 1rem">
-        <h2 id="made-h" class="eyebrow">Made by</h2>
-        <p style="font-size: 1.25rem; font-weight: 700; margin: 0.4rem 0">
-          Cygnus J. Wiebe
-        </p>
-        <p class="muted small" style="margin-top: 0.4rem">
-          This is the final project for INFS 634: Web System Design &amp;
-          Management<br /><br /><b>December 14th, 2026</b><br /><br />
-          McGill University, School of Information Studies
-        </p>
+      <!-- Who made the game, for which course, and when -->
+      <section class="card credits-hero" aria-labelledby="made-h">
+        <img
+          class="credits-icon"
+          src="assets/icons/game/anothertally_icon.png"
+          alt=""
+          width="96"
+          height="96"
+        />
+        <div>
+          <h2 id="made-h" class="eyebrow">Made by</h2>
+          <p class="credits-name">Cygnus J. Wiebe</p>
+          <dl class="credits-facts">
+            <dt>Course</dt>
+            <dd>INFS 634: Web System Design &amp; Management</dd>
+            <dt>School</dt>
+            <dd>McGill University, School of Information Studies</dd>
+            <dt>Submitted</dt>
+            <dd><time datetime="2026-12-14">December 14, 2026</time></dd>
+          </dl>
+          <p class="credits-thanks">
+            Thank you to my professor for the opportunity to create this
+            project.
+          </p>
+        </div>
       </section>
       <!-- #endregion [S4] Made By -->
-      <!-- #region [S5] Built With -->
-      <!-- Section describing the technologies used -->
-      <section class="card" aria-labelledby="refs-h" style="margin-top: 1rem">
-        <h2 id="built-h" class="eyebrow">Built with</h2>
-        <p style="margin-top: 0.4rem">HTML, CSS and JavaScript</p>
-        <p class="muted small" style="margin-top: 0.4rem">
-          Hosted on GitHub Pages
+
+      <div class="credits-grid">
+        <!-- #region [S5] Built With -->
+        <!-- The technologies used -->
+        <section class="card credits-card" aria-labelledby="built-h">
+          <h2 id="built-h">Built with</h2>
+          <ul class="tech-list">
+            <li><strong>HTML</strong><span>Page structure and content</span></li>
+            <li><strong>CSS</strong><span>Layout, theme and mobile design</span></li>
+            <li>
+              <strong>JavaScript</strong
+              ><span>Game logic, mini-games and sound</span>
+            </li>
+          </ul>
+          <p class="small muted">
+            Hosted on
+            <a
+              href="https://pages.github.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub Pages<span class="visually-hidden"> (opens in a new tab)</span></a
+            >. No frameworks or libraries, just plain HTML, CSS and JavaScript.
+          </p>
+        </section>
+        <!-- #endregion [S5] Built With -->
+
+        <!-- #region [S6] Fonts & Assets -->
+        <!-- The fonts, pictures and sounds used -->
+        <section class="card credits-card" aria-labelledby="assets-h">
+          <h2 id="assets-h">Fonts and assets</h2>
+          <ul class="asset-list">
+            <li>
+              <span class="asset-kind">Fonts</span>
+              Licensed under the SIL Open Font License, via Google Fonts.
+            </li>
+            <li>
+              <span class="asset-kind">Icons and pictures</span>
+              Created by <strong>Cygnus J. Wiebe</strong>.
+            </li>
+            <li>
+              <span class="asset-kind">Sound and music</span>
+              Royalty-free, from Freesound and Pixabay (see
+              <a href="#refs-h">References</a>).
+            </li>
+          </ul>
+        </section>
+        <!-- #endregion [S6] Fonts & Assets -->
+      </div>
+
+      <!-- #region [S9] Game Testers -->
+      <!-- Crediting the playtesters -->
+      <section class="card credits-card" aria-labelledby="testers-h">
+        <h2 id="testers-h">Playtesters</h2>
+        <p>
+          A special thanks to all of the people who supported the development
+          of this game through their feedback and testing.
         </p>
-      </section>
-      <!-- #endregion [S5] Built With -->
-
-      <!-- #region [S6] Fonts & Assets -->
-      <section class="card" aria-labelledby="refs-h" style="margin-top: 1rem">
-        <!-- Section describing the fonts and assets used -->
-        <h2 id="assets-h" class="eyebrow">Fonts and assets</h2>
-        <ul style="margin: 0.4rem 0 0; padding-left: 1.1rem">
-          <li>
-            The fonts that were used in this project are licensed under the SIL
-            Open Font License, via Google Fonts
-          </li>
-          <li>
-            The icons and pictures used in the project were created by
-            <b>Cygnus J. Wiebe</b>.
-          </li>
-          <li>
-            The sound effects and music used in the project were royalty-free
-            from Freesound and Pixabay.
-          </li>
+        <ul class="tester-list">
+          <li>SokaScience</li>
+          <li>Megitus</li>
+          <li>Otaku Shelf</li>
         </ul>
       </section>
-      <!-- #endregion [S6] Fonts & Assets -->
+      <!-- #endregion [S9] Game Testers -->
 
-      <!-- #region [S7] References -->
-      <section class="card" aria-labelledby="refs-h" style="margin-top: 1rem">
-        <!-- Section listing the references (Chicago bibliography style, hanging indent) -->
-        <h2 id="refs-h" class="eyebrow">References</h2>
-        <ul
-          class="references"
-          style="list-style: none; margin: 0.4rem 0 0; padding-left: 1.5rem"
-        >
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            “Download Free Media from OxidVideos | Pixabay.” Accessed November
-            17, 2026.
-            <a
-              href="https://pixabay.com/users/oxidvideos-37598254/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://pixabay.com/users/oxidvideos-37598254/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “AM Tuning.Wav by NobodyYouKnowOf.” Accessed November 25,
-            2026.
-            <a
-              href="https://freesound.org/people/NobodyYouKnowOf/sounds/261873/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/NobodyYouKnowOf/sounds/261873/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Arcade Button 1 Click Sound.Mp3 by Orginaljun.” Accessed
-            November 16, 2026.
-            <a
-              href="https://freesound.org/people/orginaljun/sounds/157871/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/orginaljun/sounds/157871/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Cricket Fly.Aif by le_abbaye_Noirlac.” Accessed November
-            25, 2026.
-            <a
-              href="https://freesound.org/people/le_abbaye_Noirlac/sounds/129342/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/le_abbaye_Noirlac/sounds/129342/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Crows Flying and Cawing over Their Nests by
-            Etienne.Leplumey.” Accessed November 25, 2026.
-            <a
-              href="https://freesound.org/people/etienne.leplumey/sounds/534322/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/etienne.leplumey/sounds/534322/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Dog Singing during the Night (Brazil) by Felix.Blume.”
-            Accessed November 25, 2026.
-            <a
-              href="https://freesound.org/people/felix.blume/sounds/463694/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/felix.blume/sounds/463694/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Door Knock 1 by Blou27.” Accessed November 16, 2026.
-            <a
-              href="https://freesound.org/people/blou27/sounds/841281/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/blou27/sounds/841281/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Draggingfeet.Wav by BiancaDrey.” Accessed November 25,
-            2026.
-            <a
-              href="https://freesound.org/people/BiancaDrey/sounds/543565/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/BiancaDrey/sounds/543565/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Eating a Cracker.Mp3 by Thedust82.” Accessed November
-            25, 2026.
-            <a
-              href="https://freesound.org/people/Thedust82/sounds/215639/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/Thedust82/sounds/215639/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “FISHING REEL_Heavy Fishing Reel Sound Effect (SFX).Wav
-            by GuntherDorksen.” Accessed November 25, 2026.
-            <a
-              href="https://freesound.org/people/GuntherDorksen/sounds/328060/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/GuntherDorksen/sounds/328060/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Footsteps Running Buzzing Light Alley Park Calm Night
-            Edlarez Vsnr.Wav by Visionear.” Accessed November 25, 2026.
-            <a
-              href="https://freesound.org/people/visionear/sounds/573320/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/visionear/sounds/573320/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Grandfather Clock Tick in Case 1.Wav by Urbaneguerilla.”
-            Accessed November 25, 2026.
-            <a
-              href="https://freesound.org/people/urbaneguerilla/sounds/161443/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/urbaneguerilla/sounds/161443/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Gun (Pistol) Shot by Synth2.” Accessed November 16,
-            2026.
-            <a
-              href="https://freesound.org/people/synth2/sounds/844540/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/synth2/sounds/844540/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Heavy Breathing.Wav by Jacdutoit.” Accessed November 25,
-            2026.
-            <a
-              href="https://freesound.org/people/Jacdutoit/sounds/366937/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/Jacdutoit/sounds/366937/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “High Performance Car Engine Turning over Won’t Start.Mp3
-            by Mrrap4food.” Accessed November 25, 2026.
-            <a
-              href="https://freesound.org/people/mrrap4food/sounds/618984/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/mrrap4food/sounds/618984/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Horde of Dragonkin or Zombies by SnowFightStudios.”
-            Accessed November 16, 2026.
-            <a
-              href="https://freesound.org/people/SnowFightStudios/sounds/669845/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/SnowFightStudios/sounds/669845/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Man Crying and Whimmering by Qubodup.” Accessed November
-            25, 2026.
-            <a
-              href="https://freesound.org/people/qubodup/sounds/200428/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/qubodup/sounds/200428/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Morse on HAM Radio 170805.Wav by Klankbeeld.” Accessed
-            November 25, 2026.
-            <a
-              href="https://freesound.org/people/klankbeeld/sounds/554164/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/klankbeeld/sounds/554164/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Poor Transmission by Tim.Kahn.” Accessed November 25,
-            2026.
-            <a
-              href="https://freesound.org/people/tim.kahn/sounds/730577/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/tim.kahn/sounds/730577/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Searching through Desk Drawer.Mp3 by Hank_richard.”
-            Accessed November 16, 2026.
-            <a
-              href="https://freesound.org/people/hank_richard/sounds/179669/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/hank_richard/sounds/179669/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Sniper Scope Zoom in by Supakid13.” Accessed November
-            25, 2026.
-            <a
-              href="https://freesound.org/people/Supakid13/sounds/210018/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/Supakid13/sounds/210018/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Snore_okm2_t3.Flac by Ermine.” Accessed November 25,
-            2026.
-            <a
-              href="https://freesound.org/people/ermine/sounds/27405/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/ermine/sounds/27405/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Splash-Eau-Goudron1.Wav by Rombart.” Accessed November
-            25, 2026.
-            <a
-              href="https://freesound.org/people/rombart/sounds/186748/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/rombart/sounds/186748/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Thunder 07 by Emulius.” Accessed November 25, 2026.
-            <a
-              href="https://freesound.org/people/Emulius/sounds/744722/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/Emulius/sounds/744722/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Woman Crying by Aarrnnoo.” Accessed November 25, 2026.
-            <a
-              href="https://freesound.org/people/aarrnnoo/sounds/516194/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/aarrnnoo/sounds/516194/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “WOODBrk_Twig Snap_ODIMog_OWISFX by OMogadime.” Accessed
-            November 25, 2026.
-            <a
-              href="https://freesound.org/people/OMogadime/sounds/766760/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/OMogadime/sounds/766760/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Writing Quickly - Pencil by Valerie-Vivegnis.” Accessed
-            November 25, 2026.
-            <a
-              href="https://freesound.org/people/Valerie-Vivegnis/sounds/843924/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/Valerie-Vivegnis/sounds/843924/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Writing Quickly - Pencil on Wall by Valerie-Vivegnis.”
-            Accessed November 25, 2026.
-            <a
-              href="https://freesound.org/people/Valerie-Vivegnis/sounds/843923/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/Valerie-Vivegnis/sounds/843923/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            Freesound. “Zombie Noises.Mp3 by SnowFightStudios.” Accessed
-            November 16, 2026.
-            <a
-              href="https://freesound.org/people/SnowFightStudios/sounds/643790/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://freesound.org/people/SnowFightStudios/sounds/643790/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            “Hammering_Wood by Freesound_community | Royalty-Free Sound
-            Effects.” Accessed November 17, 2026.
-            <a
-              href="https://pixabay.com/sound-effects/film-special-effects-hammering-wood-87457/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://pixabay.com/sound-effects/film-special-effects-hammering-wood-87457/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            “Hello by Amlxp | Royalty-Free Sound Effects.” Accessed November 17,
-            2026.
-            <a
-              href="https://pixabay.com/sound-effects/people-hello-278029/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://pixabay.com/sound-effects/people-hello-278029/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            “Intense Door Knocking by Universfield | Royalty-Free Sound
-            Effects.” Accessed November 17, 2026.
-            <a
-              href="https://pixabay.com/sound-effects/film-special-effects-intense-door-knocking-637240/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://pixabay.com/sound-effects/film-special-effects-intense-door-knocking-637240/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-          <li
-            style="
-              text-indent: -1.5rem;
-              margin-bottom: 0.5rem;
-              overflow-wrap: anywhere;
-            "
-          >
-            “Rooster Crowing in the Morning by OxidVideos | Royalty-Free Sound
-            Effects.” Accessed November 17, 2026.
-            <a
-              href="https://pixabay.com/sound-effects/nature-rooster-crowing-in-the-morning-513410/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >https://pixabay.com/sound-effects/nature-rooster-crowing-in-the-morning-513410/<span
-                class="visually-hidden"
-              >
-                (opens in a new tab)</span
-              ></a
-            >.
-          </li>
-        </ul>
-      </section>
-      <!-- #endregion [S7] References -->
       <!-- #region [S8] Accessibility -->
-      <section class="card" aria-labelledby="a11y-h" style="margin-top: 1rem">
-        <!-- Section on the accessibility features -->
-        <h2 id="a11y-h" class="eyebrow">Accessibility</h2>
-        <p style="margin-top: 0.4rem">
-          This game was designed with accessibility in mind. It is fully
-          playable with a keyboard, and the color scheme is designed to be
-          readable for users with color blindness. The game also includes text
-          descriptions for all images and icons, and the font size can be
-          adjusted for better readability.
+      <!-- The accessibility statement, and the settings that back it up -->
+      <section class="card credits-card" aria-labelledby="a11y-h">
+        <h2 id="a11y-h">Accessibility</h2>
+        <p>
+          Another Tally was designed to be playable by as many people as
+          possible, following the Web Content Accessibility Guidelines (WCAG)
+          2.1 where possible. It is fully playable with a keyboard, and the
+          color scheme is designed to be readable for users with color
+          blindness. The game also includes text descriptions for all images
+          and icons, and the font size can be adjusted for better readability.
+          The main game is turn-based, so players can take as long as they need
+          on each decision.
         </p>
+        <p class="small muted">In <a href="options.html">Options</a>:</p>
+        <ul class="tag-list">
+          <li>Text size</li>
+          <li>Text speed</li>
+          <li>High-contrast theme</li>
+          <li>Reduce motion</li>
+          <li>Skip mini-games</li>
+          <li>Volume for each kind of sound</li>
+        </ul>
       </section>
       <!-- #endregion [S8] Accessibility -->
 
-      <!-- #region [S9] Back to Title -->
-      <div class="page-actions" style="justify-content: flex-start">
+      <!-- #region [S10] AI Use Disclosure -->
+      <!-- Disclosing the use of AI tools in this project -->
+      <section class="card credits-card" aria-labelledby="ai-h">
+        <h2 id="ai-h">AI use disclosure</h2>
+        <p>
+          This project was made with help from <strong>Claude Code</strong>, an
+          AI assistant made by Anthropic.
+        </p>
+        <div class="ai-split">
+          <div class="ai-box ai-assisted">
+            <h3>AI-assisted</h3>
+            <p class="small muted">
+              Writing and debugging parts of the JavaScript. JavaScript runs the
+              game's functionality and is the language I am least familiar with.
+            </p>
+          </div>
+          <div class="ai-box ai-mine">
+            <h3>By Cygnus J. Wiebe</h3>
+            <ul class="small muted">
+              <li>All HTML and CSS, and most of the JavaScript</li>
+              <li>The game concept and design decisions</li>
+              <li>Playtesting and final choices</li>
+            </ul>
+          </div>
+        </div>
+        <p class="ai-note small">
+          All AI-assisted code was fully reviewed, tested and edited before use
+          to make sure it met the project requirements. I take full
+          responsibility for the final project.
+        </p>
+      </section>
+      <!-- #endregion [S10] AI Use Disclosure -->
+
+      <!-- #region [S7] References -->
+      <!-- The references (Chicago bibliography style), grouped by source site.
+           Each site folds open. -->
+      <section class="card credits-card" aria-labelledby="refs-h">
+        <h2 id="refs-h">References</h2>
+        <p class="small muted">
+          33 sources from two free sound-effect libraries.
+        </p>
+
+        <!-- Freesound -->
+        <details class="ref-group">
+          <summary>
+            <span id="freesound-h" class="ref-site">Freesound</span>
+            <span class="ref-count">28 sources</span>
+          </summary>
+          <p class="small muted">
+            Sound effects from
+            <a href="https://freesound.org/" target="_blank" rel="noopener noreferrer"
+              >freesound.org<span class="visually-hidden"> (opens in a new tab)</span></a
+            >
+          </p>
+          <ul class="ref-list" aria-labelledby="freesound-h">
+            <li>
+              <span class="ref-text">Freesound. “AM Tuning.Wav by NobodyYouKnowOf.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/NobodyYouKnowOf/sounds/261873/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/NobodyYouKnowOf/sounds/261873<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Arcade Button 1 Click Sound.Mp3 by Orginaljun.” Accessed November 16, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/orginaljun/sounds/157871/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/orginaljun/sounds/157871<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Cricket Fly.Aif by le_abbaye_Noirlac.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/le_abbaye_Noirlac/sounds/129342/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/le_abbaye_Noirlac/sounds/129342<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Crows Flying and Cawing over Their Nests by Etienne.Leplumey.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/etienne.leplumey/sounds/534322/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/etienne.leplumey/sounds/534322<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Dog Singing during the Night (Brazil) by Felix.Blume.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/felix.blume/sounds/463694/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/felix.blume/sounds/463694<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Door Knock 1 by Blou27.” Accessed November 16, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/blou27/sounds/841281/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/blou27/sounds/841281<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Draggingfeet.Wav by BiancaDrey.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/BiancaDrey/sounds/543565/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/BiancaDrey/sounds/543565<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Eating a Cracker.Mp3 by Thedust82.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/Thedust82/sounds/215639/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/Thedust82/sounds/215639<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “FISHING REEL_Heavy Fishing Reel Sound Effect (SFX).Wav by GuntherDorksen.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/GuntherDorksen/sounds/328060/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/GuntherDorksen/sounds/328060<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Footsteps Running Buzzing Light Alley Park Calm Night Edlarez Vsnr.Wav by Visionear.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/visionear/sounds/573320/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/visionear/sounds/573320<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Grandfather Clock Tick in Case 1.Wav by Urbaneguerilla.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/urbaneguerilla/sounds/161443/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/urbaneguerilla/sounds/161443<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Gun (Pistol) Shot by Synth2.” Accessed November 16, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/synth2/sounds/844540/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/synth2/sounds/844540<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Heavy Breathing.Wav by Jacdutoit.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/Jacdutoit/sounds/366937/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/Jacdutoit/sounds/366937<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “High Performance Car Engine Turning over Won’t Start.Mp3 by Mrrap4food.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/mrrap4food/sounds/618984/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/mrrap4food/sounds/618984<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Horde of Dragonkin or Zombies by SnowFightStudios.” Accessed November 16, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/SnowFightStudios/sounds/669845/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/SnowFightStudios/sounds/669845<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Man Crying and Whimmering by Qubodup.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/qubodup/sounds/200428/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/qubodup/sounds/200428<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Morse on HAM Radio 170805.Wav by Klankbeeld.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/klankbeeld/sounds/554164/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/klankbeeld/sounds/554164<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Poor Transmission by Tim.Kahn.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/tim.kahn/sounds/730577/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/tim.kahn/sounds/730577<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Searching through Desk Drawer.Mp3 by Hank_richard.” Accessed November 16, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/hank_richard/sounds/179669/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/hank_richard/sounds/179669<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Sniper Scope Zoom in by Supakid13.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/Supakid13/sounds/210018/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/Supakid13/sounds/210018<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Snore_okm2_t3.Flac by Ermine.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/ermine/sounds/27405/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/ermine/sounds/27405<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Splash-Eau-Goudron1.Wav by Rombart.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/rombart/sounds/186748/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/rombart/sounds/186748<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Thunder 07 by Emulius.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/Emulius/sounds/744722/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/Emulius/sounds/744722<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Woman Crying by Aarrnnoo.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/aarrnnoo/sounds/516194/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/aarrnnoo/sounds/516194<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “WOODBrk_Twig Snap_ODIMog_OWISFX by OMogadime.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/OMogadime/sounds/766760/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/OMogadime/sounds/766760<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Writing Quickly - Pencil by Valerie-Vivegnis.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/Valerie-Vivegnis/sounds/843924/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/Valerie-Vivegnis/sounds/843924<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Writing Quickly - Pencil on Wall by Valerie-Vivegnis.” Accessed November 25, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/Valerie-Vivegnis/sounds/843923/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/Valerie-Vivegnis/sounds/843923<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">Freesound. “Zombie Noises.Mp3 by SnowFightStudios.” Accessed November 16, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://freesound.org/people/SnowFightStudios/sounds/643790/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >freesound.org/people/SnowFightStudios/sounds/643790<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+          </ul>
+        </details>
+
+        <!-- Pixabay -->
+        <details class="ref-group">
+          <summary>
+            <span id="pixabay-h" class="ref-site">Pixabay</span>
+            <span class="ref-count">5 sources</span>
+          </summary>
+          <p class="small muted">
+            Sound effects from
+            <a href="https://pixabay.com/" target="_blank" rel="noopener noreferrer"
+              >pixabay.com<span class="visually-hidden"> (opens in a new tab)</span></a
+            >
+          </p>
+          <ul class="ref-list" aria-labelledby="pixabay-h">
+            <li>
+              <span class="ref-text">“Download Free Media from OxidVideos | Pixabay.” Accessed November 17, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://pixabay.com/users/oxidvideos-37598254/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >pixabay.com/users/oxidvideos-37598254<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">“Hammering_Wood by Freesound_community | Royalty-Free Sound Effects.” Accessed November 17, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://pixabay.com/sound-effects/film-special-effects-hammering-wood-87457/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >pixabay.com/sound-effects/film-special-effects-hammering-wood-87457<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">“Hello by Amlxp | Royalty-Free Sound Effects.” Accessed November 17, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://pixabay.com/sound-effects/people-hello-278029/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >pixabay.com/sound-effects/people-hello-278029<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">“Intense Door Knocking by Universfield | Royalty-Free Sound Effects.” Accessed November 17, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://pixabay.com/sound-effects/film-special-effects-intense-door-knocking-637240/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >pixabay.com/sound-effects/film-special-effects-intense-door-knocking-637240<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+            <li>
+              <span class="ref-text">“Rooster Crowing in the Morning by OxidVideos | Royalty-Free Sound Effects.” Accessed November 17, 2026.</span>
+              <a
+                class="ref-link small"
+                href="https://pixabay.com/sound-effects/nature-rooster-crowing-in-the-morning-513410/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >pixabay.com/sound-effects/nature-rooster-crowing-in-the-morning-513410<span class="visually-hidden"> (opens in a new tab)</span></a
+              >
+            </li>
+          </ul>
+        </details>
+      </section>
+      <!-- #endregion [S7] References -->
+
+      <!-- #region [S11] Back to Title -->
+      <div class="page-actions credits-bar">
+        <a class="btn btn-quiet" href="#made-h">↑ Back to the top</a>
         <a class="btn btn-primary" href="index.html">Back to title</a>
       </div>
-      <!-- #endregion [S9] Back to Title -->
+      <!-- #endregion [S11] Back to Title -->
     </main>
   </body>
 </html>

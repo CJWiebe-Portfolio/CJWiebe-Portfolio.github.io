@@ -22,7 +22,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
 [S5] Step 2: Difficulty .......... Easy / Normal / Hard cards
 [S6] Step 3: Game Length ......... 15 / 30 / 45 days
 [S7] Step 4: Survivors ........... survivor list, reroll
-[S8] Form Buttons ................ Quit, How to play, Start game
+[S8] Form Buttons ................ sticky bar: summary, How to play, Quit, Start
 =========================================================
 -->
 
@@ -59,6 +59,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
         <a class="btn btn-sm" href="index.html" data-back>← Back</a>
         <div>
           <h1>New game</h1>
+          <p class="page-sub">Four quick choices, then your first dawn.</p>
         </div>
         <!-- #region [S3] Social Links -->
         <nav class="social-links" aria-label="Cygnus J. Wiebe online">
@@ -124,44 +125,138 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
         <!-- #endregion [S4] Step 1: Shelter Name -->
 
         <!-- #region [S5] Step 2: Difficulty -->
-        <!-- Step 2: difficulty -->
+        <!-- Step 2: difficulty. The numbers on each card come from js/balance.js
+             (data-bal), so they always match the game. -->
         <fieldset class="card setup-step">
           <legend class="step-title">
             <span class="step-num" aria-hidden="true">2</span> Difficulty
           </legend>
-          <!-- Allows the player to select the difficulty level, this affects the game's challenge -->
-          <div class="grid-3">
-            <label class="choice-card">
+          <div class="grid-3 diff-grid">
+            <label class="choice-card diff-card diff-easy">
               <span class="title"
                 ><input type="radio" name="difficulty" value="easy" />
                 Easy</span
               >
-              <p>
-                In this mode, you start with more supplies and face fewer night
-                raids. Making it easier to survive the zombie apocalypse.
-              </p>
+              <p>A gentler start, with more to work with.</p>
+              <dl class="diff-stats">
+                <div>
+                  <dt>Starting supplies</dt>
+                  <dd>
+                    <span data-bal="start.resources.easy.food">0</span> food ·
+                    <span data-bal="start.resources.easy.water">0</span> water ·
+                    <span data-bal="start.resources.easy.materials">0</span>
+                    materials
+                  </dd>
+                </div>
+                <div>
+                  <dt>Last night's horde</dt>
+                  <dd>about <span data-bal="difficulty.easy.lastNight">0</span></dd>
+                </div>
+                <div>
+                  <dt>Starving or thirsty</dt>
+                  <dd>
+                    −<span data-bal="difficulty.easy.starveDmg">0</span> health a
+                    day
+                  </dd>
+                </div>
+                <div>
+                  <dt>Trader prices</dt>
+                  <dd>
+                    <span
+                      data-bal="difficulty.easy.tradeMarkup"
+                      data-bal-as="pctOver"
+                      >0%</span
+                    >
+                    extra
+                  </dd>
+                </div>
+              </dl>
             </label>
-            <label class="choice-card">
+            <label class="choice-card diff-card diff-normal">
               <span class="title"
-                ><input type="radio" name="difficulty" value="normal" /> Normal
-                (Recommended)</span
+                ><input type="radio" name="difficulty" value="normal" />
+                Normal <span class="rec-tag">Recommended</span></span
               >
-              <p>
-                In this mode, you have a balanced experience with a reasonable
-                number of supplies and night raids.
-              </p>
+              <p>The challenge the game is built around.</p>
+              <dl class="diff-stats">
+                <div>
+                  <dt>Starting supplies</dt>
+                  <dd>
+                    <span data-bal="start.resources.normal.food">0</span> food ·
+                    <span data-bal="start.resources.normal.water">0</span> water ·
+                    <span data-bal="start.resources.normal.materials">0</span>
+                    materials
+                  </dd>
+                </div>
+                <div>
+                  <dt>Last night's horde</dt>
+                  <dd>about <span data-bal="difficulty.normal.lastNight">0</span></dd>
+                </div>
+                <div>
+                  <dt>Starving or thirsty</dt>
+                  <dd>
+                    −<span data-bal="difficulty.normal.starveDmg">0</span> health a
+                    day
+                  </dd>
+                </div>
+                <div>
+                  <dt>Trader prices</dt>
+                  <dd>
+                    <span
+                      data-bal="difficulty.normal.tradeMarkup"
+                      data-bal-as="pctOver"
+                      >0%</span
+                    >
+                    extra
+                  </dd>
+                </div>
+              </dl>
             </label>
-            <label class="choice-card">
+            <label class="choice-card diff-card diff-hard">
               <span class="title"
                 ><input type="radio" name="difficulty" value="hard" />
                 Hard</span
               >
-              <p>
-                In this mode, you face scarce supplies and stronger raids every
-                night.
-              </p>
+              <p>Scarce supplies and a hungrier horde.</p>
+              <dl class="diff-stats">
+                <div>
+                  <dt>Starting supplies</dt>
+                  <dd>
+                    <span data-bal="start.resources.hard.food">0</span> food ·
+                    <span data-bal="start.resources.hard.water">0</span> water ·
+                    <span data-bal="start.resources.hard.materials">0</span>
+                    materials
+                  </dd>
+                </div>
+                <div>
+                  <dt>Last night's horde</dt>
+                  <dd>about <span data-bal="difficulty.hard.lastNight">0</span></dd>
+                </div>
+                <div>
+                  <dt>Starving or thirsty</dt>
+                  <dd>
+                    −<span data-bal="difficulty.hard.starveDmg">0</span> health a
+                    day
+                  </dd>
+                </div>
+                <div>
+                  <dt>Trader prices</dt>
+                  <dd>
+                    <span
+                      data-bal="difficulty.hard.tradeMarkup"
+                      data-bal-as="pctOver"
+                      >0%</span
+                    >
+                    extra
+                  </dd>
+                </div>
+              </dl>
             </label>
           </div>
+          <p class="small muted field-hint">
+            Scavenging hauls and danger change too.
+            <a href="how-to-play.html#difficulty">Compare everything</a>
+          </p>
         </fieldset>
         <!-- #endregion [S5] Step 2: Difficulty -->
 
@@ -171,19 +266,33 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
           <legend class="step-title">
             <span class="step-num" aria-hidden="true">3</span> Game length
           </legend>
-          <!-- Allows the player to select the game length -->
-          <div class="choices">
-            <label class="choice"
-              ><input type="radio" name="length" value="15" /> 15 days</label
-            >
-            <label class="choice"
-              ><input type="radio" name="length" value="30" /> 30 days
-              (Recommended)</label
-            >
-            <label class="choice"
-              ><input type="radio" name="length" value="45" /> 45 days</label
-            >
+          <div class="grid-3 length-grid">
+            <label class="choice-card length-card">
+              <span class="title"
+                ><input type="radio" name="length" value="15" /> 15
+                days</span
+              >
+              <p>A quick run. The horde has fewer nights to grow.</p>
+            </label>
+            <label class="choice-card length-card">
+              <span class="title"
+                ><input type="radio" name="length" value="30" /> 30
+                days <span class="rec-tag">Recommended</span></span
+              >
+              <p>The story at its intended pace.</p>
+            </label>
+            <label class="choice-card length-card">
+              <span class="title"
+                ><input type="radio" name="length" value="45" /> 45
+                days</span
+              >
+              <p>A long haul: more nights for supplies to run out.</p>
+            </label>
           </div>
+          <p class="small muted field-hint">
+            The story's events play whatever the length. Your usual difficulty
+            and length can be set in <a href="options.html">Options</a>.
+          </p>
         </fieldset>
         <!-- #endregion [S6] Step 3: Game Length -->
 
@@ -221,17 +330,13 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
         <!-- #endregion [S7] Step 4: Survivors -->
 
         <!-- #region [S8] Form Buttons -->
+        <!-- Stays at the bottom of the screen. The summary on the left is kept
+             up to date by js/new-game.js ([S9]). -->
         <div class="page-actions setup-actions">
-          <!-- Allows players to cancel or start the game -->
-          <button class="btn btn-primary btn-block">Start game</button>
-
-          <a class="btn btn-quiet btn-block" href="how-to-play.html">
-            How to play
-          </a>
-
-          <a class="btn btn-danger btn-block" href="index.html">
-            Quit to title
-          </a>
+          <p id="setup-summary" class="setup-summary small" aria-live="off"></p>
+          <a class="btn btn-quiet" href="how-to-play.html">How to play</a>
+          <a class="btn btn-quiet setup-quit" href="index.html">Quit to title</a>
+          <button class="btn btn-primary">Start game</button>
         </div>
         <!-- #endregion [S8] Form Buttons -->
       </form>

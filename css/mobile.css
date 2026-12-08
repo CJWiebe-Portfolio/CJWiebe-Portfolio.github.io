@@ -912,6 +912,9 @@ line of the game. Mini-games didn't fit, so Start was off the bottom.
   html .setup-actions .btn-primary {
     order: 0; /* Start stays on the right, as on desktop */
   }
+  html .setup-summary {
+    display: none;
+  }
 }
 /* #endregion M10. Phone on its side */
 
@@ -939,6 +942,10 @@ M11. OTHER PAGES
   .setup-actions .btn:not(.btn-primary) {
     min-height: 2.5rem;
     font-size: 0.9rem;
+  }
+  /* The run summary doesn't fit beside the buttons on a phone. */
+  .setup-summary {
+    display: none;
   }
 
   /* ---------- How to Play ----------

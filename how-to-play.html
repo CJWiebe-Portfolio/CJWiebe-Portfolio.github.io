@@ -7,30 +7,46 @@ DATE: December 2026
 COURSE: INFS 634 - McGill University
 =========================================================
 DESCRIPTION:
-This is the how-to-play page for Another Tally. 
-It explains the rules and mechanics of the game.
+This is the how-to-play page for Another Tally.
+It explains the rules and mechanics of the game, starting with a short
+Quick start and then going deeper, grouped the way a run unfolds:
+the basics, your survivors, your base, the city, and reference tables.
+
+Every number wrapped in data-bal (or data-bal-effect / data-bal-cost) is
+filled in from js/balance.js when the page loads, so the page always
+matches the game. The number already in the HTML is only a fallback.
 =========================================================
 TABLE OF CONTENTS
 Ctrl+F a tag such as "[S3]" to jump to that section.
 Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
 =========================================================
 [S1] Head ........................ meta, title, icon, fonts, CSS, JS
-[S2] Page Header ................. back button, h1
+[S2] Page Header ................. back button, h1, intro
   [S3] Social Links .............. GitHub, LinkedIn, Portfolio, Instagram
-[S4] On This Page ................ sticky sidebar links
-[S5] Goal ........................ #goal
-[S6] Turns: Day & Night .......... #day-night
-[S7] Resources ................... #resources
-[S8] Survivors & Base ............ #survivors
-[S9] Scavenging .................. #scavenging
-[S10] New Survivors .............. #newcomers
-[S11] Events ..................... #events
-[S12] Night Raids ................ #night-raids
-[S13] Trading .................... #trading
-[S14] Difficulty ................. #difficulty
-[S15] Skills & Traits ............ #skills
-[S16] Mini-games ................. #mini-games
-[S17] Controls ................... #controls
+[S4] On This Page ................ sticky sidebar links, grouped
+--- The basics ---
+[S5] Quick Start ................. #quick-start
+[S6] Winning and Losing .......... #goal
+[S7] How a Day Works ............. #day-night
+[S8] Resources ................... #resources
+--- Your survivors ---
+[S9] Daily Tasks ................. #survivors
+[S10] Morale ..................... #morale
+[S11] Wounds, Bites, Sickness .... #conditions
+[S12] New Survivors .............. #newcomers
+--- Your base ---
+[S13] Building the Base .......... #base
+[S14] Upgrade List ............... #upgrades
+[S15] Night Raids ................ #night-raids
+--- The city ---
+[S16] Scavenging ................. #scavenging
+[S17] Events ..................... #events
+[S18] Trading .................... #trading
+--- Reference ---
+[S19] Difficulty ................. #difficulty
+[S20] Skills & Traits ............ #skills
+[S21] Mini-games ................. #mini-games
+[S22] Controls ................... #controls
 =========================================================
 -->
 
@@ -41,6 +57,10 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>How to play — Another Tally</title>
+    <meta
+      name="description"
+      content="How to play Another Tally: keep your survivors fed, rested and behind the walls until the last tally mark."
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -58,12 +78,14 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     <script src="js/balance.js"></script>
     <script src="js/mobile.js"></script>
     <script src="js/debug.js" defer></script>
+    <script src="js/how-to-play.js" defer></script>
   </head>
   <!-- Link to the common JavaScript files, css, fonts and other resources, site Icon, etc...-->
   <!-- #endregion [S1] Head -->
 
   <body>
-    <main class="page">
+    <a class="skip-link" href="#htp-content">Skip to the guide</a>
+    <main class="page htp-page">
       <!-- #region [S2] Page Header -->
       <header class="page-head">
         <a class="btn btn-sm" data-sound="click" href="index.html" data-back
@@ -114,494 +136,593 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
 
       <div class="htp">
         <!-- #region [S4] On This Page -->
+        <!-- Sidebar that sticks to the left of the page while you scroll.
+             js/how-to-play.js marks the section you're reading with aria-current.
+             On phones it turns into a scrolling bar of links along the top. -->
         <nav class="card htp-nav" aria-label="On this page">
-          <a href="#goal">Goal</a>
-          <a href="#day-night">Day and night</a>
+          <p class="htp-nav-group">The basics</p>
+          <a href="#quick-start">Quick start</a>
+          <a href="#goal">Winning and losing</a>
+          <a href="#day-night">How a day works</a>
           <a href="#resources">Resources</a>
-          <a href="#survivors">Survivors and base</a>
-          <a href="#scavenging">Scavenging</a>
+          <p class="htp-nav-group">Your survivors</p>
+          <a href="#survivors">Daily tasks</a>
+          <a href="#morale">Morale</a>
+          <a href="#conditions">Wounds and sickness</a>
           <a href="#newcomers">New survivors</a>
-          <a href="#events">Events</a>
+          <p class="htp-nav-group">Your base</p>
+          <a href="#base">Building</a>
+          <a href="#upgrades">Upgrade list</a>
           <a href="#night-raids">Night raids</a>
+          <p class="htp-nav-group">The city</p>
+          <a href="#scavenging">Scavenging</a>
+          <a href="#events">Events</a>
           <a href="#trading">Trading</a>
+          <p class="htp-nav-group">Reference</p>
           <a href="#difficulty">Difficulty</a>
           <a href="#skills">Skills and traits</a>
           <a href="#mini-games">Mini-games</a>
           <a href="#controls">Controls</a>
         </nav>
-        <!-- Sidebar navigation for the page that sticks the the left of the page, even on scroll -->
         <!-- #endregion [S4] On This Page -->
 
-        <div>
-          <!-- #region [S5] Goal -->
-          <section id="goal" aria-labelledby="goal-h">
-            <!-- Explain the goal of the game -->
-            <h2 id="goal-h">What is the goal of Another Tally?</h2>
-            <p>
-              The goal of Another Tally is to lead a group of survivors through
-              a zombie apocalypse. You must manage resources, make strategic
-              decisions, and keep your survivors alive as long as possible.
-              Survive until the end to win the game, but can you make it that
-              far?
+        <div class="htp-body" id="htp-content">
+          <!-- ===================== THE BASICS ===================== -->
+          <p class="eyebrow htp-part">Part 1 · The basics</p>
+
+          <!-- #region [S5] Quick Start -->
+          <section id="quick-start" aria-labelledby="quick-start-h">
+            <!-- The five things a first-time player needs, before any detail -->
+            <h2 id="quick-start-h">Quick start</h2>
+            <p class="htp-lead">
+              Lead a small group of survivors through the zombie apocalypse,
+              one day at a time. New here? These five rules are enough for your
+              first run. Everything below goes into more detail.
             </p>
-            <p>
-              You lose when no one is left. Survivors die when their health
-              reaches 0, from hunger, thirst, injuries on scavenging trips, or
-              the horde breaking through at night. Additionally, a survivor
-              whose morale falls to breaking point may give up and walk out.
-            </p>
-            <p>
-              Please note that Another Tally is a turn-based game, and each turn
-              represents a day in the life of your survivors. You will need to
-              be carefully plan your actions and make the most of each day to
-              ensure the survival of your group.
-            </p>
-            <p>
-              Please note,
-              <u>the game only exists in the current browser tab's memory.</u>
-              If you refresh the page, close the tab, or open the game in a new
-              tab, your current run will be lost. Make sure to finish your run
-              before doing any of these actions!
+            <ol class="quick-list">
+              <li class="card">
+                <h3>Give everyone a job</h3>
+                <p>
+                  Each day, pick one task for every survivor on the Survivors
+                  tab: scavenge, build, guard, rest and more.
+                </p>
+              </li>
+              <li class="card">
+                <h3>Water first, then food</h3>
+                <p>
+                  At dusk everyone drinks
+                  <span data-bal="survivors.drinks">1</span> water and eats
+                  <span data-bal="survivors.eats">1</span> food. Running out of
+                  water hurts right away.
+                </p>
+              </li>
+              <li class="card">
+                <h3>Build walls early</h3>
+                <p>
+                  You start with nothing built. The horde grows every night, so
+                  Scrap Barricades and guards come first.
+                </p>
+              </li>
+              <li class="card">
+                <h3>Let people rest</h3>
+                <p>
+                  Every task except Rest is tiring. At
+                  <span data-bal="survivors.tired">80</span> fatigue a survivor
+                  can't scavenge, guard or build.
+                </p>
+              </li>
+              <li class="card">
+                <h3>Keep spirits up</h3>
+                <p>
+                  Low morale makes people weaker. At breaking point they may
+                  walk out. Rest, Talk and hot meals help.
+                </p>
+              </li>
+            </ol>
+            <p class="callout callout-warn">
+              <strong>Your run lives in this browser tab.</strong> Refreshing,
+              closing the tab or opening the game in a new tab ends your run.
+              There's no saving yet.
             </p>
           </section>
-          <!-- #endregion [S5] Goal -->
+          <!-- #endregion [S5] Quick Start -->
 
-          <!-- #region [S6] Turns: Day & Night -->
+          <!-- #region [S6] Winning and Losing -->
+          <section id="goal" aria-labelledby="goal-h">
+            <!-- Explain the goal of the game -->
+            <h2 id="goal-h">Winning and losing</h2>
+            <div class="win-lose">
+              <div class="card win-lose-card win">
+                <h3>You win</h3>
+                <p>
+                  if anyone is still standing after the last night. You choose
+                  how long the run is (15, 30 or 45 days) on the New Game page.
+                </p>
+              </div>
+              <div class="card win-lose-card lose">
+                <h3>You lose</h3>
+                <p>when no one is left. Survivors are lost when they:</p>
+                <ul class="tight-list">
+                  <li>reach 0 health from hunger, thirst or wounds,</li>
+                  <li>get hurt on a scavenging trip or when the horde breaks in,</li>
+                  <li>or lose all hope and walk out.</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+          <!-- #endregion [S6] Winning and Losing -->
+
+          <!-- #region [S7] How a Day Works -->
           <section id="day-night" aria-labelledby="day-night-h">
-            <!-- Explain the day and night cycles in the game -->
-            <h2 id="day-night-h">Turns in the game.</h2>
-            <ol class="steps" style="list-style: none; padding: 0; margin: 0">
+            <!-- Explain the day and night cycle: one turn is one day -->
+            <h2 id="day-night-h">How a day works</h2>
+            <p>
+              Each turn is one day, and every day runs through the same four
+              steps. You only make choices at Dawn, Day and Night; Dusk happens
+              on its own.
+            </p>
+            <ol class="steps cycle">
               <li class="card" data-phase="dawn">
-                <h3>The Dawn Report</h3>
-                <p class="small muted" style="margin-top: 0.4rem">
-                  In this window, you'll see the results of the previous night's
-                  events. Then you carve the new day's tally mark on the wall
-                  (the Tally mini-game). Some mornings, something happens before
-                  the day starts and you'll have an additional choice to make.
+                <span class="step-tag">1 · Dawn</span>
+                <h3>The Dawn report</h3>
+                <p>
+                  See what happened overnight, then carve the day's tally mark
+                  on the wall. Some mornings bring an extra choice.
                 </p>
               </li>
               <li class="card" data-phase="day">
-                <h3>Day</h3>
-                <p class="small muted" style="margin-top: 0.4rem">
-                  During the day, you pick a task for every survivor (each day
-                  starts with none picked, unless you ticked Repeat), manage
-                  resources, and make strategic decisions to keep your group
-                  alive.
+                <span class="step-tag">2 · Day</span>
+                <h3>Plan the day</h3>
+                <p>
+                  Give every survivor a task, build, trade and check the map.
+                  Then press End day.
                 </p>
               </li>
               <li class="card" data-phase="dusk">
-                <h3>Dusk</h3>
-                <p class="small muted" style="margin-top: 0.4rem">
-                  At dusk, scavengers come home with what they found (unless
-                  they're on a 2-day trip), the base produces food and water,
-                  construction moves forward, and the group eats and drinks.
-                  Going without food or water hurts.
+                <span class="step-tag">3 · Dusk</span>
+                <h3>Work is done</h3>
+                <p>
+                  Scavengers come home, the base makes food and water, building
+                  moves forward, and everyone eats and drinks.
                 </p>
               </li>
               <li class="card" data-phase="night">
-                <h3>Night</h3>
-                <p class="small muted" style="margin-top: 0.4rem">
-                  Every night brings an event you must answer. Then the horde
-                  attacks the walls, and your night defense decides whether they
-                  hold.
+                <span class="step-tag">4 · Night</span>
+                <h3>Event and raid</h3>
+                <p>
+                  Answer the night's event. Then the horde hits the walls, and
+                  your night defense decides whether they hold.
                 </p>
               </li>
             </ol>
           </section>
-          <!-- #endregion [S6] Turns: Day & Night -->
+          <!-- #endregion [S7] How a Day Works -->
 
-          <!-- #region [S7] Resources -->
+          <!-- #region [S8] Resources -->
           <section id="resources" aria-labelledby="resources-h">
-            <!-- Explain the resources in the game -->
+            <!-- Explain the five resources -->
             <h2 id="resources-h">Resources</h2>
+            <p>
+              Your stores sit at the top of the game screen. Each resource has
+              one main job.
+            </p>
+            <img
+              class="howto-art howto-banner"
+              src="assets/images/howto/howto_needs.png"
+              alt="Each resource and its job: food for hunger, water for thirst, materials for construction, medicine for healing, ammo for defence."
+            />
             <ul class="resource-list">
-              <li class="card">
-                <img
-                  src="assets/icons/resources/food.png"
-                  alt=""
-                  width="28"
-                  height="28"
-                /><span
-                  ><strong>Food</strong><br /><span
-                    class="small muted"
-                    style="margin-top: 0.4rem"
-                  >
-                    Each survivor eats
-                    <span data-bal="survivors.eats">1</span> food at dusk. Short
-                    rations raise everyone's hunger (the shorter you are, the
-                    more) and lower morale. At
-                    <span data-bal="survivors.starvingAt">80</span> hunger,
-                    survivors start losing health every day. Kitchen and garden
-                    upgrades make 2 or 3 food a day each, and big stockpiles
-                    spoil without a Root Cellar.</span
-                  ></span
-                >
-              </li>
               <li class="card">
                 <img
                   src="assets/icons/resources/water.png"
                   alt=""
-                  width="28"
-                  height="28"
-                /><span
-                  ><strong>Water</strong><br /><span
-                    class="small muted"
-                    style="margin-top: 0.4rem"
-                  >
+                  width="36"
+                  height="36"
+                />
+                <div>
+                  <h3>Water</h3>
+                  <p class="res-short">The most urgent resource.</p>
+                  <p class="small muted">
                     Each survivor drinks
-                    <span data-bal="survivors.drinks">1</span> water at dusk.
-                    Running short costs health right away, shared across the
-                    group: the shorter you are, the more everyone loses. Water
-                    is the most urgent resource. Water supply upgrades gather 1
-                    to 3 water a day each.</span
-                  ></span
-                >
+                    <span data-bal="survivors.drinks">1</span> at dusk. Coming
+                    up short costs everyone health right away; the shorter you
+                    are, the more it hurts. Water supply upgrades gather 1 to 3
+                    a day each.
+                  </p>
+                </div>
+              </li>
+              <li class="card">
+                <img
+                  src="assets/icons/resources/food.png"
+                  alt=""
+                  width="36"
+                  height="36"
+                />
+                <div>
+                  <h3>Food</h3>
+                  <p class="res-short">Keeps hunger down.</p>
+                  <p class="small muted">
+                    Each survivor eats
+                    <span data-bal="survivors.eats">1</span> at dusk. Short
+                    rations raise hunger and lower morale. At
+                    <span data-bal="survivors.starvingAt">80</span> hunger,
+                    people lose health every day. Big stockpiles spoil without
+                    a Root Cellar.
+                  </p>
+                </div>
               </li>
               <li class="card">
                 <img
                   src="assets/icons/resources/materials.png"
                   alt=""
-                  width="28"
-                  height="28"
-                /><span
-                  ><strong>Materials</strong><br /><span
-                    class="small muted"
-                    style="margin-top: 0.4rem"
-                  >
-                    Building facility upgrades costs materials. Nothing is built
-                    at the start, and a Workshop makes every build cheaper. A
-                    Reloading Bench turns them into ammo.</span
-                  ></span
-                >
+                  width="36"
+                  height="36"
+                />
+                <div>
+                  <h3>Materials</h3>
+                  <p class="res-short">Pays for every upgrade.</p>
+                  <p class="small muted">
+                    Nothing is built at the start. A Workshop makes every build
+                    cheaper, and a Reloading Bench turns materials into ammo.
+                  </p>
+                </div>
               </li>
               <li class="card">
                 <img
                   src="assets/icons/resources/medicine.png"
                   alt=""
-                  width="28"
-                  height="28"
-                /><span
-                  ><strong>Medicine</strong><br /><span
-                    class="small muted"
-                    style="margin-top: 0.4rem"
-                  >
-                    Medicine cures sickness and infected bites, and is a big
-                    heal (+<span data-bal="medical.heal.medicine">30</span>
-                    health). Someone on Heal can also dress wounds for free,
-                    which helps far less. An injured survivor who keeps working
-                    without being treated loses
-                    <span data-bal="survivors.woundWorsen">5</span> health at
-                    dusk as the wound gets worse. An Herb Garden grows a
-                    little.</span
-                  ></span
-                >
+                  width="36"
+                  height="36"
+                />
+                <div>
+                  <h3>Medicine</h3>
+                  <p class="res-short">Cures sickness and bites.</p>
+                  <p class="small muted">
+                    A dose is a big heal
+                    (+<span data-bal="medical.heal.medicine">30</span> health)
+                    and the only cure for an infected bite. An Herb Garden grows
+                    a little.
+                  </p>
+                </div>
               </li>
               <li class="card">
                 <img
                   src="assets/icons/resources/ammo.png"
                   alt=""
-                  width="28"
-                  height="28"
-                /><span
-                  ><strong>Ammo</strong><br /><span
-                    class="small muted"
-                    style="margin-top: 0.4rem"
-                  >
-                    Each guard has a fire order: Hold fire, Conserve (<span
-                      data-bal="ammo.orders.conserve"
-                      >1</span
-                    >
-                    round) or Open fire (<span data-bal="ammo.orders.open"
-                      >3</span
-                    >
-                    rounds). Every round ordered is fired and used up, needed or
-                    not, and adds
-                    <span data-bal="ammo.perRound">3</span> defense. Gunfire is
-                    loud: each round draws about one more of the dead the next
-                    night, fading after that. Nobody on Guard means nobody fires
-                    it.</span
-                  ></span
-                >
+                  width="36"
+                  height="36"
+                />
+                <div>
+                  <h3>Ammo</h3>
+                  <p class="res-short">Extra night defense, but loud.</p>
+                  <p class="small muted">
+                    Only guards fire it. Each round adds
+                    <span data-bal="ammo.perRound">3</span> defense, but draws
+                    about one more of the dead the next night. See
+                    <a href="#night-raids">Night raids</a>.
+                  </p>
+                </div>
               </li>
             </ul>
           </section>
-          <!-- #endregion [S7] Resources -->
+          <!-- #endregion [S8] Resources -->
 
-          <img
-            class="howto-art"
-            src="assets/images/howto/howto-survivor_menu.png"
-            alt="Survivor needs and the facilities that meet them: hunger, the kitchen; thirst, the water collector; fatigue, the beds; health, the infirmary; safety, the walls."
-          />
+          <!-- ===================== YOUR SURVIVORS ===================== -->
+          <p class="eyebrow htp-part">Part 2 · Your survivors</p>
 
-          <!-- #region [S8] Survivors & Base -->
+          <!-- #region [S9] Daily Tasks -->
           <section id="survivors" aria-labelledby="survivors-h">
-            <!-- The Survivors and Base Section -->
-            <h2 id="survivors-h">Survivors and base</h2>
+            <!-- What a survivor is, and the tasks you can give them -->
+            <h2 id="survivors-h">Daily tasks</h2>
             <p>
-              Each survivor has health, hunger, fatigue and morale, plus one
-              skill and one trait. Every day, give each survivor one task on the
-              Survivors tab. Each morning starts with no tasks picked: tick
-              <strong>Repeat</strong> on a survivor's card to keep their task
-              (and destination) for the next day too, or use
-              <strong>Same as yesterday</strong> at the top of the tab. Anyone
-              still without a task when you end the day rests.
+              Every survivor has four bars (health, fed, rested and morale),
+              plus one skill and one trait. On the Survivors tab every bar reads
+              "full is good", and turns amber, then red, as it runs low.
             </p>
-            <p>
-              Your three starting survivors are rolled at random on the New Game
-              page. Keep them, roll again, or change a survivor's portrait,
-              name, skill, trait and gender.
-            </p>
-            <p>
-              Sometimes a survivor has to go. At the bottom of each survivor's
-              card you can <strong>kick them out</strong> or
-              <strong>execute</strong> them (never your last survivor, and not
-              while they're away on a trip). Someone kicked out comes back that
-              night to get even: they steal supplies, hurt someone or wreck an
-              upgrade, unless a rested guard on watch runs them off first, and
-              everyone else loses
-              <span data-bal="survivors.dismiss.kickMorale">5</span> morale. An
-              execution ends it there, but everyone else loses
-              <span data-bal="survivors.dismiss.executeMorale">25</span> morale,
-              and anyone already close to the edge may walk out.
-            </p>
-            <p>
-              On the Survivors tab every bar reads "full is good": hunger shows
-              as <strong>Fed</strong> and fatigue as <strong>Rested</strong>.
-              Bars turn amber, then red, as they run low. Under each survivor's
-              task, a line says what that task will do today, and the Today
-              panel flags anything that won't work before you end the day.
-            </p>
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Task</th>
-                  <th scope="col">What it does</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Rest</td>
-                  <td>
-                    Lowers fatigue by
-                    <span data-bal="facilities.base.rest">25</span>, raises
-                    morale by
-                    <span data-bal="facilities.base.restMorale">3</span> and
-                    heals
-                    <span data-bal="facilities.base.restHeal">5</span> health.
-                    Beds upgrades recover more, and an Infirmary heals more.
-                  </td>
-                </tr>
-                <tr>
-                  <td>Scavenge</td>
-                  <td>
-                    Brings back supplies from a place you pick on the survivor's
-                    card or on the Map tab. Tiring and sometimes dangerous.
-                  </td>
-                </tr>
-                <tr>
-                  <td>Build</td>
-                  <td>
-                    Works on upgrades. Each rested builder does
-                    <span data-bal="tasks.buildPerBuilder">1</span> day of work
-                    at dusk, shared out oldest job first, so more builders
-                    finish more (and finish sooner).
-                  </td>
-                </tr>
-                <tr>
-                  <td>Guard</td>
-                  <td>
-                    Adds night defense hand-to-hand, and fires ammo on their
-                    fire order (picked on the card): Hold fire is quiet,
-                    Conserve fires
-                    <span data-bal="ammo.orders.conserve">1</span> round and
-                    Open fire <span data-bal="ammo.orders.open">3</span>. If the
-                    horde breaks in, guards holding fire are first in the way.
-                    Some survivors are better at it than others.
-                  </td>
-                </tr>
-                <tr>
-                  <td>Cook</td>
-                  <td>
-                    Cooks a hot meal: if there's food for everyone, the whole
-                    group gets +<span data-bal="tasks.cookMorale">4</span>
-                    morale at dusk. One cook is enough. Some survivors stretch
-                    the food further, too.
-                  </td>
-                </tr>
-                <tr>
-                  <td>Talk</td>
-                  <td>
-                    Spends the day with someone at the shelter (pick who on the
-                    survivor's card, or let them find whoever needs it most).
-                    The partner gets +<span data-bal="morale.talk.partner"
-                      >8</span
-                    >
-                    morale and the talker +<span data-bal="morale.talk.self"
-                      >2</span
-                    >. Some people are better at it than others.
-                  </td>
-                </tr>
-                <tr>
-                  <td>Heal</td>
-                  <td>
-                    Treats one person (pick who on the card, or let them see to
-                    whoever needs it most: an infected bite first, then
-                    bleeding, then sickness, then the most hurt). Wound care is
-                    free: +<span data-bal="medical.heal.woundCare">5</span>
-                    health, more in trained hands, and it stops bleeding.
-                    Medicine uses 1: +<span data-bal="medical.heal.medicine"
-                      >30</span
-                    >
-                    health, it cures sickness and it's a dose for an infected
-                    bite. By default they only use medicine on infections and
-                    sickness; the card lets you change that. A Field Hospital
-                    treats two people, and a second healer treats someone else.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
             <img
               class="howto-art"
-              src="assets/images/howto/howto-base.png"
-              alt="Survivor needs and the facilities that meet them: hunger, the kitchen; thirst, the water collector; fatigue, the beds; health, the infirmary; safety, the walls."
+              src="assets/images/howto/howto-survivor_menu.png"
+              alt="The Survivors tab: three survivor cards, each with a portrait, skill and trait, health, fed, rested and morale bars, and a row of task buttons."
             />
+            <p>
+              Each morning starts with no tasks picked. Anyone still without a
+              task when you end the day rests. A line under each survivor's task
+              says what it will do today, and the Today panel warns you about
+              anything that won't work.
+            </p>
+            <p class="callout callout-tip">
+              <strong>Save clicks:</strong> tick <strong>Repeat</strong> on a
+              survivor's card to keep their task for tomorrow too, or press
+              <strong>Same as yesterday</strong> at the top of the tab.
+            </p>
+
+            <ul class="task-grid">
+              <li class="card task-card">
+                <h3>Rest</h3>
+                <p class="small">
+                  −<span data-bal="facilities.base.rest">25</span> fatigue,
+                  +<span data-bal="facilities.base.restMorale">3</span> morale
+                  and +<span data-bal="facilities.base.restHeal">5</span>
+                  health. Beds upgrades recover more; an Infirmary heals more.
+                </p>
+              </li>
+              <li class="card task-card">
+                <h3>Scavenge</h3>
+                <p class="small">
+                  Brings back supplies from a place you pick on the card or on
+                  the Map tab. Tiring and sometimes dangerous.
+                </p>
+              </li>
+              <li class="card task-card">
+                <h3>Build</h3>
+                <p class="small">
+                  Each rested builder does
+                  <span data-bal="tasks.buildPerBuilder">1</span> day of work on
+                  upgrades at dusk. More builders finish sooner.
+                </p>
+              </li>
+              <li class="card task-card">
+                <h3>Guard</h3>
+                <p class="small">
+                  Adds night defense by hand, and fires ammo on their fire
+                  order. If the horde breaks in, guards holding fire are first in
+                  the way.
+                </p>
+              </li>
+              <li class="card task-card">
+                <h3>Cook</h3>
+                <p class="small">
+                  If there's food for everyone, the whole group gets
+                  +<span data-bal="tasks.cookMorale">4</span> morale at dusk.
+                  One cook is enough.
+                </p>
+              </li>
+              <li class="card task-card">
+                <h3>Talk</h3>
+                <p class="small">
+                  Spend the day with someone at the shelter. They get
+                  +<span data-bal="morale.talk.partner">8</span> morale, the
+                  talker +<span data-bal="morale.talk.self">2</span>.
+                </p>
+              </li>
+              <li class="card task-card">
+                <h3>Heal</h3>
+                <p class="small">
+                  Treats one person: free wound care
+                  (+<span data-bal="medical.heal.woundCare">5</span> health,
+                  stops bleeding) or a dose of medicine
+                  (+<span data-bal="medical.heal.medicine">30</span>, cures
+                  sickness and bites).
+                </p>
+              </li>
+            </ul>
+
+            <details class="card htp-more">
+              <summary>More about Guard and Heal</summary>
+              <p>
+                <strong>Guard fire orders.</strong> Pick one on the guard's
+                card: <em>Hold fire</em> is quiet, <em>Conserve</em> fires
+                <span data-bal="ammo.orders.conserve">1</span> round and
+                <em>Open fire</em> fires
+                <span data-bal="ammo.orders.open">3</span>. Some survivors are
+                better guards than others.
+              </p>
+              <p>
+                <strong>Who a healer treats.</strong> Pick someone on the card,
+                or let them see to whoever needs it most: an infected bite
+                first, then bleeding, then sickness, then the most hurt. By
+                default they only spend medicine on infections and sickness; the
+                card lets you change that. A Field Hospital lets one healer
+                treat two people, and a second healer treats someone else.
+              </p>
+              <p>
+                <strong>Talk</strong> partners can be picked on the card too.
+                Some people are better at it than others.
+              </p>
+            </details>
+
+            <h3 class="htp-sub" id="fatigue-h">Fatigue and hunger</h3>
             <p>
               Every task except Rest adds fatigue. A survivor at
               <span data-bal="survivors.tired">80</span> fatigue or more is too
-              tired to scavenge, guard or build, so plan rest days.
+              tired to scavenge, guard or build, so plan rest days. A full meal
+              only takes <span data-bal="survivors.fed">10</span> hunger off, so
+              a few short days take a while to recover from.
             </p>
-            <h3 id="morale-h">Morale</h3>
+
+            <h3 class="htp-sub" id="dismiss-h">Sending someone away</h3>
             <p>
-              The days wear on everyone. Each dusk, everyone at the shelter
-              loses <span data-bal="morale.wear.easy">1</span> /
-              <span data-bal="morale.wear.normal">2</span> /
-              <span data-bal="morale.wear.hard">3</span> morale (Easy / Normal /
-              Hard), <span data-bal="morale.hungry">3</span> more while they're
-              hungry (<span data-bal="morale.hungryAt">60</span> hunger or
-              more), <span data-bal="morale.hurt">2</span> more while they're
-              injured, <span data-bal="morale.exhausted">2</span> more while
-              they're exhausted (<span data-bal="morale.exhaustedAt">80</span>
-              fatigue or more) and <span data-bal="morale.crowded">2</span> more
-              when there are more people than beds. Resting, Talk, a hot meal, a
-              clean tally mark, good events, newcomers and some facilities give
-              it back. Moods also spread: each dusk, everyone's morale moves a
-              little toward the group's average.
+              At the bottom of each survivor's card you can
+              <strong>kick them out</strong> or <strong>execute</strong> them
+              (never your last survivor, and not while they're away on a trip).
             </p>
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Morale</th>
-                  <th scope="col">What it means</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    <strong>Inspired</strong>
-                    (<span data-bal="morale.inspired.from">75</span> or more)
-                  </td>
-                  <td>
-                    Finds <span data-bal="morale.inspired.find">1</span> more
-                    when scavenging, adds
-                    <span data-bal="morale.inspired.guard">3</span> more defense
-                    on Guard, and every task is a little less tiring.
-                  </td>
-                </tr>
-                <tr>
-                  <td><strong>Steady</strong></td>
-                  <td>Nothing special.</td>
-                </tr>
-                <tr>
-                  <td>
-                    <strong>Shaken</strong> (under
-                    <span data-bal="morale.shaken.below">40</span>)
-                  </td>
-                  <td>
-                    Finds <span data-bal="morale.shaken.find">1</span> less when
-                    scavenging and adds
-                    <span data-bal="morale.shaken.guard">3</span> less defense
-                    on Guard.
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <strong>Breaking</strong> (under
-                    <span data-bal="morale.breaking.below">15</span>)
-                  </td>
-                  <td>
-                    As shaken, and they won't scavenge or guard. You get a day's
-                    warning. After that, each dusk at the shelter there's a
-                    <span
-                      data-bal="morale.breaking.desert.normal"
-                      data-bal-as="pct"
-                      >35%</span
-                    >
-                    chance (<span
-                      data-bal="morale.breaking.desert.hard"
-                      data-bal-as="pct"
-                      >50%</span
-                    >
-                    on Hard) they walk out, taking a little food or ammo with
-                    them.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="compare-2">
+              <div class="card">
+                <h4>Kick out</h4>
+                <p class="small">
+                  Everyone else loses
+                  <span data-bal="survivors.dismiss.kickMorale">5</span>
+                  morale. They come back that night to get even: they steal
+                  supplies, hurt someone or wreck an upgrade, unless a rested
+                  guard runs them off first.
+                </p>
+              </div>
+              <div class="card">
+                <h4>Execute</h4>
+                <p class="small">
+                  It ends there, but everyone else loses
+                  <span data-bal="survivors.dismiss.executeMorale">25</span>
+                  morale, and anyone already close to the edge may walk out.
+                </p>
+              </div>
+            </div>
+          </section>
+          <!-- #endregion [S9] Daily Tasks -->
+
+          <!-- #region [S10] Morale -->
+          <section id="morale" aria-labelledby="morale-h">
+            <!-- How morale goes down, comes back, and what each mood band does -->
+            <h2 id="morale-h">Morale</h2>
             <p>
-              A death hits everyone, newcomers a little less and the friend who
+              Morale is how much fight someone has left. It sets their mood,
+              and their mood changes how well they work.
+            </p>
+            <ol class="mood-scale" aria-label="Morale bands, from lowest to highest">
+              <li class="mood mood-breaking">
+                <strong>Breaking</strong>
+                <span class="mood-range"
+                  >under <span data-bal="morale.breaking.below">15</span></span
+                >
+                <span class="small"
+                  >As Shaken, and won't scavenge or guard. May walk out.</span
+                >
+              </li>
+              <li class="mood mood-shaken">
+                <strong>Shaken</strong>
+                <span class="mood-range"
+                  >under <span data-bal="morale.shaken.below">40</span></span
+                >
+                <span class="small"
+                  >Finds <span data-bal="morale.shaken.find">1</span> less,
+                  <span data-bal="morale.shaken.guard">3</span> less
+                  defense.</span
+                >
+              </li>
+              <li class="mood mood-steady">
+                <strong>Steady</strong>
+                <span class="mood-range">in between</span>
+                <span class="small">Nothing special.</span>
+              </li>
+              <li class="mood mood-inspired">
+                <strong>Inspired</strong>
+                <span class="mood-range"
+                  ><span data-bal="morale.inspired.from">75</span> or more</span
+                >
+                <span class="small"
+                  >Finds <span data-bal="morale.inspired.find">1</span> more,
+                  <span data-bal="morale.inspired.guard">3</span> more defense,
+                  tasks are less tiring.</span
+                >
+              </li>
+            </ol>
+
+            <div class="compare-2">
+              <div class="card">
+                <h4>What drains it, each dusk</h4>
+                <ul class="tight-list small">
+                  <li>
+                    The days wear on everyone:
+                    −<span data-bal="morale.wear.easy">1</span> /
+                    <span data-bal="morale.wear.normal">2</span> /
+                    <span data-bal="morale.wear.hard">3</span> (Easy / Normal /
+                    Hard)
+                  </li>
+                  <li>
+                    Hungry (<span data-bal="morale.hungryAt">60</span>+ hunger):
+                    −<span data-bal="morale.hungry">3</span>
+                  </li>
+                  <li>Injured: −<span data-bal="morale.hurt">2</span></li>
+                  <li>
+                    Exhausted (<span data-bal="morale.exhaustedAt">80</span>+
+                    fatigue): −<span data-bal="morale.exhausted">2</span>
+                  </li>
+                  <li>
+                    More people than beds:
+                    −<span data-bal="morale.crowded">2</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="card">
+                <h4>What brings it back</h4>
+                <ul class="tight-list small">
+                  <li>Rest and Talk</li>
+                  <li>A hot meal from a Cook</li>
+                  <li>A clean tally mark at dawn</li>
+                  <li>Good events and kind choices</li>
+                  <li>Newcomers joining</li>
+                  <li>Some facilities, like a Common Room</li>
+                </ul>
+              </div>
+            </div>
+            <p>
+              Moods spread: each dusk, everyone's morale moves a little toward
+              the group's average.
+            </p>
+            <p class="callout callout-warn">
+              <strong>Breaking point:</strong> you get one day's warning. After
+              that, each dusk at the shelter there's a
+              <span
+                data-bal="morale.breaking.desert.normal"
+                data-bal-as="pct"
+                >35%</span
+              >
+              chance
+              (<span data-bal="morale.breaking.desert.hard" data-bal-as="pct"
+                >50%</span
+              >
+              on Hard) they walk out, taking a little food or ammo with them.
+            </p>
+
+            <h3 class="htp-sub">Grief</h3>
+            <p>
+              A death hits everyone: newcomers a little less, and the friend who
               was closest to them (the one they spent the most days talking or
               scavenging with) twice as hard. The next morning you can bury
-              them, which costs someone a day's digging and gives everyone
+              them: it costs someone a day's digging and gives everyone
               +<span data-bal="morale.grief.burial">5</span> morale.
             </p>
+
+            <h3 class="htp-sub">Reputation</h3>
             <p>
               Some event choices are kind (taking people in, helping strangers
               and animals) and some are harsh (turning them away). The group
-              remembers. Kind-hearted survivors care about it most, and word
-              gets around: a group known for helping gets newcomers who arrive
-              hopeful, and one known for turning people away meets fewer of them
-              and pays traders more.
+              remembers, and kind-hearted survivors care most. Word gets around,
+              too: a group known for helping meets newcomers who arrive hopeful;
+              one known for turning people away meets fewer of them and pays
+              traders more.
             </p>
+          </section>
+          <!-- #endregion [S10] Morale -->
+
+          <!-- #region [S11] Wounds, Bites and Sickness -->
+          <section id="conditions" aria-labelledby="conditions-h">
+            <!-- The three conditions a survivor can have, as cards -->
+            <h2 id="conditions-h">Wounds, bites and sickness</h2>
             <p>
-              A full meal only takes
-              <span data-bal="survivors.fed">10</span> hunger off, so a few
-              short days take a while to recover from.
-            </p>
-            <h3 id="conditions-h">Wounds, bites and sickness</h3>
-            <p>
-              Besides their health, a survivor can be bleeding, infected or
+              Besides losing health, a survivor can be bleeding, infected or
               sick. It shows on their card, and someone on Heal deals with it.
+              An injured survivor who keeps working without treatment loses
+              <span data-bal="survivors.woundWorsen">5</span> health at dusk as
+              the wound gets worse.
             </p>
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Condition</th>
-                  <th scope="col">How it happens</th>
-                  <th scope="col">What it does</th>
-                  <th scope="col">Cure</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Bleeding</strong></td>
-                  <td>
-                    Sometimes after an attack while scavenging, a breach or a
-                    lost mini-game.
-                  </td>
-                  <td>
+            <div class="cond-grid">
+              <article class="card cond cond-bleeding">
+                <h3>Bleeding</h3>
+                <dl>
+                  <dt>From</dt>
+                  <dd>
+                    An attack while scavenging, a breach, or a lost mini-game.
+                  </dd>
+                  <dt>Does</dt>
+                  <dd>
                     −<span data-bal="medical.bleeding.damage">5</span> health
-                    each dusk, and they won't go scavenging.
-                  </td>
-                  <td>
+                    each dusk. They won't go scavenging.
+                  </dd>
+                  <dt>Cure</dt>
+                  <dd>
                     Wound care or medicine on Heal, or
                     <span data-bal="medical.bleeding.restDays">2</span> days of
                     Rest.
-                  </td>
-                </tr>
-                <tr>
-                  <td><strong>Infected</strong></td>
-                  <td>
-                    Any zombie bite can do it (<span
+                  </dd>
+                </dl>
+              </article>
+              <article class="card cond cond-infected">
+                <h3>Infected</h3>
+                <dl>
+                  <dt>From</dt>
+                  <dd>
+                    Any zombie bite:
+                    <span
                       data-bal="medical.infection.chance.easy"
                       data-bal-as="pct"
                       >25%</span
@@ -618,84 +739,162 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                       data-bal-as="pct"
                       >45%</span
                     >
-                    a bite). You won't know for a day, unless a Medic is around.
-                  </td>
-                  <td>
+                    (Easy / Normal / Hard). It takes a day to show, unless a
+                    Medic is around.
+                  </dd>
+                  <dt>Does</dt>
+                  <dd>
                     −<span data-bal="medical.infection.damage">10</span> health
                     and +<span data-bal="medical.infection.fatigue">15</span>
-                    fatigue each dusk, and rest doesn't heal them. After
+                    fatigue each dusk; rest doesn't heal them. After
                     <span data-bal="medical.infection.turnsAfter">4</span> days
-                    without medicine they turn in the night and attack someone.
-                  </td>
-                  <td>
+                    without medicine they <strong>turn</strong> in the night
+                    and attack someone.
+                  </dd>
+                  <dt>Cure</dt>
+                  <dd>
                     <span data-bal="medical.infection.doses">2</span> doses of
                     medicine on different days (1 from a Medic, or with an
-                    Apothecary). The morning after it shows, you decide what to
-                    do: medicine now, quarantine in a Sick Bay, wait, or
-                    something harsher.
-                  </td>
-                </tr>
-                <tr>
-                  <td><strong>Sick</strong></td>
-                  <td>
-                    Fever events, drinking bad water when the water runs short,
-                    and sleeping crowded. It spreads to others at the shelter
-                    (<span data-bal="medical.sickness.spread" data-bal-as="pct"
+                    Apothecary). The morning it shows, you choose: medicine now,
+                    quarantine in a Sick Bay, wait, or something harsher.
+                  </dd>
+                </dl>
+              </article>
+              <article class="card cond cond-sick">
+                <h3>Sick</h3>
+                <dl>
+                  <dt>From</dt>
+                  <dd>
+                    Fever events, bad water when water runs short, and sleeping
+                    crowded. Spreads to others at the shelter
+                    (<span
+                      data-bal="medical.sickness.spread"
+                      data-bal-as="pct"
                       >15%</span
                     >
                     chance each, each dusk).
-                  </td>
-                  <td>
+                  </dd>
+                  <dt>Does</dt>
+                  <dd>
                     −<span data-bal="medical.sickness.damage">5</span> health
-                    each dusk, finds less, and adds
+                    each dusk, finds less, and
                     <span data-bal="medical.sickness.guard">2</span> less
                     defense on Guard.
-                  </td>
-                  <td>
+                  </dd>
+                  <dt>Cure</dt>
+                  <dd>
                     1 medicine on Heal, or
                     <span data-bal="medical.sickness.restDays">3</span> days of
                     Rest. Resting in a Sick Bay, they don't spread it.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                  </dd>
+                </dl>
+              </article>
+            </div>
+          </section>
+          <!-- #endregion [S11] Wounds, Bites and Sickness -->
+
+          <!-- #region [S12] New Survivors -->
+          <section id="newcomers" aria-labelledby="newcomers-h">
+            <!-- How new survivors join the group -->
+            <h2 id="newcomers-h">New survivors</h2>
             <p>
-              Facilities at the base cover those needs. On every difficulty you
-              start with nothing built. Instead of fixed tiers, each facility
-              has a handful of small upgrades, and you can't have them all:
+              Your three starting survivors are rolled at random on the New Game
+              page. Keep them, roll again, or change anyone's portrait, name,
+              skill, trait and gender.
             </p>
-            <ul>
-              <li>
-                <strong>Some need others first.</strong> A Bunk Room needs
-                Salvaged Cots; a Cistern needs a Rooftop Catchment or a Well.
+            <p>
+              The group can grow. Scavengers sometimes meet someone who wants to
+              join, most often where people hide (the farm, the suburb, the
+              school and the church), and some events bring people to your gate.
+              Newcomers arrive tired and a little hurt. You pick their name,
+              portrait and gender, but their skill and trait are their own: you
+              find out what they're like by playing.
+            </p>
+            <p class="callout callout-tip">
+              <strong>Every newcomer needs a free bed.</strong> You start with
+              exactly enough beds for three, so build the Beds facility to make
+              room. Without a free bed, the stranger moves on.
+            </p>
+            <p>
+              Some help always comes. On set mornings in every run a newcomer
+              turns up with their own bedroll (no bed needed), you find a van
+              worth stripping, and late in the run a soldier arrives with a
+              crate of ammunition. And when things go badly (only a couple of
+              you left, everyone badly hurt, or food and water nearly gone), a
+              second chance can arrive in the morning. Don't count on it more
+              than twice.
+            </p>
+          </section>
+          <!-- #endregion [S12] New Survivors -->
+
+          <!-- ===================== YOUR BASE ===================== -->
+          <p class="eyebrow htp-part">Part 3 · Your base</p>
+
+          <!-- #region [S13] Building the Base -->
+          <section id="base" aria-labelledby="base-h">
+            <!-- How facilities, upgrades, room and building work -->
+            <h2 id="base-h">Building the base</h2>
+            <p>
+              Your shelter has six facilities, and on every difficulty you start
+              with nothing built. Each facility has a handful of small upgrades,
+              built on the Base tab. You can't have them all, for three reasons:
+            </p>
+            <ul class="rule-list">
+              <li class="card">
+                <h3>Some need others first</h3>
+                <p class="small">
+                  A Bunk Room needs Salvaged Cots; a Cistern needs a Rooftop
+                  Catchment or a Well.
+                </p>
               </li>
-              <li>
-                <strong>Some are either/or.</strong> Pick a Quiet Room or a
-                Common Room, a Smokehouse or a Root Cellar, a Sick Bay or an
-                Herb Garden, a Reloading Bench or a Fabrication Shop or a Weapon
-                Rack, a Fortified Wall or Gun Nests. Once one is built or
-                started, the other is gone, unless you dismantle the one you
-                picked.
+              <li class="card">
+                <h3>Some are either/or</h3>
+                <p class="small">
+                  Once one is built or started, its partner is gone, unless you
+                  dismantle the one you picked. Marked
+                  <span class="up-tag up-or">or</span> in the list below.
+                </p>
               </li>
-              <li>
-                <strong>Room is limited.</strong> The roof holds
-                <span data-bal="facilities.spaces.roof">2</span> upgrades, the
-                yard <span data-bal="facilities.spaces.yard">3</span> and the
-                basement <span data-bal="facilities.spaces.basement">2</span>,
-                shared between every facility. The Base tab shows how full each
-                one is.
+              <li class="card">
+                <h3>Room is limited</h3>
+                <p class="small">
+                  <span class="room-chip"
+                    ><span aria-hidden="true">🏠</span> Roof
+                    <span data-bal="facilities.spaces.roof">2</span></span
+                  >
+                  <span class="room-chip"
+                    ><span aria-hidden="true">🌳</span> Yard
+                    <span data-bal="facilities.spaces.yard">3</span></span
+                  >
+                  <span class="room-chip"
+                    ><span aria-hidden="true">🧱</span> Basement
+                    <span data-bal="facilities.spaces.basement">2</span></span
+                  >
+                  shared by every facility.
+                </p>
               </li>
             </ul>
+
+            <h3 class="htp-sub">How building works</h3>
+            <ol class="numbered small-gap">
+              <li>
+                <strong>Pay up front</strong> in materials on the Base tab.
+              </li>
+              <li>
+                <strong>Put someone on Build.</strong> Each rested builder does
+                one <em>builder-day</em> of work at dusk. Work goes to the oldest
+                job first, so three one-day jobs take one builder three days, or
+                three builders one day.
+              </li>
+              <li>
+                <strong>It works from the next day.</strong> Each facility
+                works on one upgrade at a time.
+              </li>
+            </ol>
             <p>
-              An upgrade is paid for up front in materials, and its days are
-              <strong>builder-days</strong>: each rested survivor on Build does
-              one at dusk. Work goes to the oldest job first, and anything left
-              over moves on to the next, so three one-day jobs take one builder
-              three days, or three builders one day. Each facility works on one
-              upgrade at a time. A finished upgrade works from the next day. On
-              the Base tab, each upgrade shows its days (⏳), cost and the room
-              it takes (🏠 roof, 🌳 yard, 🧱 basement); hover or tap a space at
-              the top to light up everything using it.
+              On the Base tab each upgrade shows its days (⏳), cost and the room
+              it takes. Hover or tap a space at the top to light up everything
+              using it.
             </p>
             <p>
               A built upgrade can be <strong>dismantled</strong> for
@@ -707,837 +906,650 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                 data-bal-as="pct"
                 >25%</span
               >
-              if it's damaged). That frees its room, and its either/or partner
-              can be built again. It can't come down while another upgrade needs
-              it, or if it would leave someone without a bed.
+              if damaged). That frees its room, and its either/or partner can be
+              built again. It can't come down while another upgrade needs it,
+              or if it would leave someone without a bed.
             </p>
             <p>
-              Costs below are before discounts: the right person on Build can
-              save materials, and the Workshop saves up to 3 more (never below
+              Food doesn't keep: each dusk,
+              <span data-bal="tasks.spoil.rate" data-bal-as="pct">10%</span> of
+              the food above <span data-bal="tasks.spoil.above">12</span> spoils,
+              unless you have a Root Cellar. Rain Barrels and the Rooftop
+              Catchment make half as much water in a dry spell; a Well doesn't
+              care about the weather.
+            </p>
+          </section>
+          <!-- #endregion [S13] Building the Base -->
+
+          <!-- #region [S14] Upgrade List -->
+          <!-- Each facility is a fold-out card. The effect and cost cells are
+               filled in from js/balance.js (data-bal-effect / data-bal-cost). -->
+          <section id="upgrades" aria-labelledby="upgrades-h">
+            <h2 id="upgrades-h">Upgrade list</h2>
+            <p>
+              Open a facility to see its upgrades. Costs are before discounts:
+              the right person on Build can save materials, and the Workshop
+              saves up to 3 more (never below
               <span data-bal="facilities.minCost">1</span>).
             </p>
-            <div class="table-scroll">
-              <table class="facility-table">
-                <caption class="visually-hidden">
-                  Facility upgrades: what each gives, what it costs, and what it
-                  needs
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Upgrade</th>
-                    <th scope="col">What it gives</th>
-                    <th scope="col">Cost</th>
-                    <th scope="col">Needs, room and choices</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="rowgroup" colspan="4">
-                      Beds
-                      <span class="small muted"
-                        >· without it: Bedrolls on the floor. Rest recovers
-                        <span data-bal="facilities.base.rest">25</span> fatigue.
-                        Sleeps
-                        <span data-bal="facilities.base.sleeps">3</span>.</span
+            <p class="small muted legend">
+              <span class="up-tag up-need">needs</span> build that first
+              <span class="up-tag up-or">or</span> either/or
+              <span class="up-tag up-room"
+                ><span aria-hidden="true">🏠</span> roof</span
+              >
+              <span class="up-tag up-room"
+                ><span aria-hidden="true">🌳</span> yard</span
+              >
+              <span class="up-tag up-room"
+                ><span aria-hidden="true">🧱</span> basement</span
+              >
+              takes room
+            </p>
+
+            <div class="fac-list">
+              <!-- Beds -->
+              <details class="card fac">
+                <summary>
+                  <span class="fac-name">Beds</span>
+                  <span class="fac-none small muted"
+                    >Without it: bedrolls on the floor. Rest recovers
+                    <span data-bal="facilities.base.rest">25</span> fatigue.
+                    Sleeps <span data-bal="facilities.base.sleeps">3</span>.</span
+                  >
+                </summary>
+                <ul class="up-list">
+                  <li>
+                    <div class="up-head">
+                      <strong>Salvaged Cots</strong>
+                      <span class="up-cost" data-bal-cost="cots"
+                        >3 materials, 1 day</span
                       >
-                    </th>
-                  </tr>
-                  <tr>
-                    <td><strong>Salvaged Cots</strong></td>
-                    <td data-bal-effect="cots">
+                    </div>
+                    <p data-bal-effect="cots">
                       Sleeps 2 more. Rest recovers 10 more fatigue.
-                    </td>
-                    <td data-bal-cost="cots">3 materials, 1 day</td>
-                    <td class="small">—</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Bunk Room</strong></td>
-                    <td data-bal-effect="bunks">Sleeps 2 more.</td>
-                    <td data-bal-cost="bunks">4 materials, 1 day</td>
-                    <td class="small">Needs Salvaged Cots</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Quiet Room</strong></td>
-                    <td data-bal-effect="quiet">
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Bunk Room</strong>
+                      <span class="up-cost" data-bal-cost="bunks"
+                        >4 materials, 1 day</span
+                      >
+                    </div>
+                    <p data-bal-effect="bunks">Sleeps 2 more.</p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Salvaged Cots</span>
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Quiet Room</strong>
+                      <span class="up-cost" data-bal-cost="quiet"
+                        >5 materials, 1 day</span
+                      >
+                    </div>
+                    <p data-bal-effect="quiet">
                       Rest recovers 15 more fatigue and 3 more morale.
-                    </td>
-                    <td data-bal-cost="quiet">5 materials, 1 day</td>
-                    <td class="small">
-                      Needs Salvaged Cots. Takes room in the basement. Either/or
-                      with Common Room
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Common Room</strong></td>
-                    <td data-bal-effect="common">
+                    </p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Salvaged Cots</span>
+                      <span class="up-tag up-or">or Common Room</span>
+                      <span class="up-tag up-room"
+                        ><span aria-hidden="true">🧱</span> basement</span
+                      >
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Common Room</strong>
+                      <span class="up-cost" data-bal-cost="common"
+                        >5 materials, 1 day</span
+                      >
+                    </div>
+                    <p data-bal-effect="common">
                       Everyone at the shelter gains 2 morale each dusk.
-                    </td>
-                    <td data-bal-cost="common">5 materials, 1 day</td>
-                    <td class="small">
-                      Needs Salvaged Cots. Either/or with Quiet Room
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Barracks</strong></td>
-                    <td data-bal-effect="barracks">Sleeps 3 more.</td>
-                    <td data-bal-cost="barracks">6 materials, 2 days</td>
-                    <td class="small">Needs Bunk Room</td>
-                  </tr>
-                </tbody>
-                <tbody>
-                  <tr>
-                    <th scope="rowgroup" colspan="4">
-                      Kitchen and garden
-                      <span class="small muted"
-                        >· without it: No kitchen. The base makes no food.</span
+                    </p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Salvaged Cots</span>
+                      <span class="up-tag up-or">or Quiet Room</span>
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Barracks</strong>
+                      <span class="up-cost" data-bal-cost="barracks"
+                        >6 materials, 2 days</span
                       >
-                    </th>
-                  </tr>
-                  <tr>
-                    <td><strong>Camp Kitchen</strong></td>
-                    <td data-bal-effect="campKitchen">+2 food a day.</td>
-                    <td data-bal-cost="campKitchen">4 materials, 1 day</td>
-                    <td class="small">—</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Vegetable Beds</strong></td>
-                    <td data-bal-effect="vegBeds">+2 food a day.</td>
-                    <td data-bal-cost="vegBeds">4 materials, 1 day</td>
-                    <td class="small">
-                      Needs Camp Kitchen. Takes room in the yard
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Rooftop Greenhouse</strong></td>
-                    <td data-bal-effect="greenhouse">+3 food a day.</td>
-                    <td data-bal-cost="greenhouse">6 materials, 2 days</td>
-                    <td class="small">
-                      Needs Camp Kitchen. Takes room on the roof
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Smokehouse</strong></td>
-                    <td data-bal-effect="smokehouse">+2 food a day.</td>
-                    <td data-bal-cost="smokehouse">4 materials, 1 day</td>
-                    <td class="small">
-                      Needs Camp Kitchen. Takes room in the yard. Either/or with
-                      Root Cellar
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Root Cellar</strong></td>
-                    <td data-bal-effect="rootCellar">
+                    </div>
+                    <p data-bal-effect="barracks">Sleeps 3 more.</p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Bunk Room</span>
+                    </p>
+                  </li>
+                </ul>
+              </details>
+
+              <!-- Kitchen and garden -->
+              <details class="card fac">
+                <summary>
+                  <span class="fac-name">Kitchen and garden</span>
+                  <span class="fac-none small muted"
+                    >Without it: the base makes no food.</span
+                  >
+                </summary>
+                <ul class="up-list">
+                  <li>
+                    <div class="up-head">
+                      <strong>Camp Kitchen</strong>
+                      <span class="up-cost" data-bal-cost="campKitchen"
+                        >4 materials, 1 day</span
+                      >
+                    </div>
+                    <p data-bal-effect="campKitchen">+2 food a day.</p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Vegetable Beds</strong>
+                      <span class="up-cost" data-bal-cost="vegBeds"
+                        >4 materials, 1 day</span
+                      >
+                    </div>
+                    <p data-bal-effect="vegBeds">+2 food a day.</p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Camp Kitchen</span>
+                      <span class="up-tag up-room"
+                        ><span aria-hidden="true">🌳</span> yard</span
+                      >
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Rooftop Greenhouse</strong>
+                      <span class="up-cost" data-bal-cost="greenhouse"
+                        >6 materials, 2 days</span
+                      >
+                    </div>
+                    <p data-bal-effect="greenhouse">+3 food a day.</p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Camp Kitchen</span>
+                      <span class="up-tag up-room"
+                        ><span aria-hidden="true">🏠</span> roof</span
+                      >
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Smokehouse</strong>
+                      <span class="up-cost" data-bal-cost="smokehouse"
+                        >4 materials, 1 day</span
+                      >
+                    </div>
+                    <p data-bal-effect="smokehouse">+2 food a day.</p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Camp Kitchen</span>
+                      <span class="up-tag up-or">or Root Cellar</span>
+                      <span class="up-tag up-room"
+                        ><span aria-hidden="true">🌳</span> yard</span
+                      >
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Root Cellar</strong>
+                      <span class="up-cost" data-bal-cost="rootCellar"
+                        >4 materials, 1 day</span
+                      >
+                    </div>
+                    <p data-bal-effect="rootCellar">
                       Food stops spoiling, and the group eats 1 less at dusk.
-                    </td>
-                    <td data-bal-cost="rootCellar">4 materials, 1 day</td>
-                    <td class="small">
-                      Needs Camp Kitchen. Takes room in the basement. Either/or
-                      with Smokehouse
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Chicken Coop</strong></td>
-                    <td data-bal-effect="coop">
+                    </p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Camp Kitchen</span>
+                      <span class="up-tag up-or">or Smokehouse</span>
+                      <span class="up-tag up-room"
+                        ><span aria-hidden="true">🧱</span> basement</span
+                      >
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Chicken Coop</strong>
+                      <span class="up-cost" data-bal-cost="coop"
+                        >5 materials, 1 day</span
+                      >
+                    </div>
+                    <p data-bal-effect="coop">
                       +2 food a day and 1 morale for everyone each dusk.
-                    </td>
-                    <td data-bal-cost="coop">5 materials, 1 day</td>
-                    <td class="small">
-                      Needs Vegetable Beds or Rooftop Greenhouse. Takes room in
-                      the yard
-                    </td>
-                  </tr>
-                </tbody>
-                <tbody>
-                  <tr>
-                    <th scope="rowgroup" colspan="4">
-                      Water supply
-                      <span class="small muted"
-                        >· without it: No water supply. The base gathers no
-                        water.</span
+                    </p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need"
+                        >needs Vegetable Beds or Rooftop Greenhouse</span
                       >
-                    </th>
-                  </tr>
-                  <tr>
-                    <td><strong>Rain Barrels</strong></td>
-                    <td data-bal-effect="barrels">
+                      <span class="up-tag up-room"
+                        ><span aria-hidden="true">🌳</span> yard</span
+                      >
+                    </p>
+                  </li>
+                </ul>
+              </details>
+
+              <!-- Water supply -->
+              <details class="card fac">
+                <summary>
+                  <span class="fac-name">Water supply</span>
+                  <span class="fac-none small muted"
+                    >Without it: the base gathers no water.</span
+                  >
+                </summary>
+                <ul class="up-list">
+                  <li>
+                    <div class="up-head">
+                      <strong>Rain Barrels</strong>
+                      <span class="up-cost" data-bal-cost="barrels"
+                        >3 materials, 1 day</span
+                      >
+                    </div>
+                    <p data-bal-effect="barrels">
                       +2 water a day (less in a dry spell).
-                    </td>
-                    <td data-bal-cost="barrels">3 materials, 1 day</td>
-                    <td class="small">—</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Rooftop Catchment</strong></td>
-                    <td data-bal-effect="catchment">
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Rooftop Catchment</strong>
+                      <span class="up-cost" data-bal-cost="catchment"
+                        >6 materials, 2 days</span
+                      >
+                    </div>
+                    <p data-bal-effect="catchment">
                       +3 water a day (less in a dry spell).
-                    </td>
-                    <td data-bal-cost="catchment">6 materials, 2 days</td>
-                    <td class="small">
-                      Needs Rain Barrels. Takes room on the roof
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Hand-dug Well</strong></td>
-                    <td data-bal-effect="well">
+                    </p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Rain Barrels</span>
+                      <span class="up-tag up-room"
+                        ><span aria-hidden="true">🏠</span> roof</span
+                      >
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Hand-dug Well</strong>
+                      <span class="up-cost" data-bal-cost="well"
+                        >5 materials, 2 days</span
+                      >
+                    </div>
+                    <p data-bal-effect="well">
                       +2 water a day, even in a dry spell.
-                    </td>
-                    <td data-bal-cost="well">5 materials, 2 days</td>
-                    <td class="small">
-                      Needs Rain Barrels. Takes room in the yard
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Charcoal Filter</strong></td>
-                    <td data-bal-effect="filter">
+                    </p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Rain Barrels</span>
+                      <span class="up-tag up-room"
+                        ><span aria-hidden="true">🌳</span> yard</span
+                      >
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Charcoal Filter</strong>
+                      <span class="up-cost" data-bal-cost="filter"
+                        >3 materials, 1 day</span
+                      >
+                    </div>
+                    <p data-bal-effect="filter">
                       +1 water a day, and no more bad water.
-                    </td>
-                    <td data-bal-cost="filter">3 materials, 1 day</td>
-                    <td class="small">Needs Rain Barrels</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Cistern</strong></td>
-                    <td data-bal-effect="cistern">+2 water a day.</td>
-                    <td data-bal-cost="cistern">6 materials, 2 days</td>
-                    <td class="small">
-                      Needs Rooftop Catchment or Hand-dug Well. Takes room in
-                      the basement
-                    </td>
-                  </tr>
-                </tbody>
-                <tbody>
-                  <tr>
-                    <th scope="rowgroup" colspan="4">
-                      Workshop
-                      <span class="small muted"
-                        >· without it: No workshop. Builds cost full
-                        price.</span
+                    </p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Rain Barrels</span>
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Cistern</strong>
+                      <span class="up-cost" data-bal-cost="cistern"
+                        >6 materials, 2 days</span
                       >
-                    </th>
-                  </tr>
-                  <tr>
-                    <td><strong>Tool Bench</strong></td>
-                    <td data-bal-effect="toolBench">
+                    </div>
+                    <p data-bal-effect="cistern">+2 water a day.</p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need"
+                        >needs Rooftop Catchment or Hand-dug Well</span
+                      >
+                      <span class="up-tag up-room"
+                        ><span aria-hidden="true">🧱</span> basement</span
+                      >
+                    </p>
+                  </li>
+                </ul>
+              </details>
+
+              <!-- Workshop -->
+              <details class="card fac">
+                <summary>
+                  <span class="fac-name">Workshop</span>
+                  <span class="fac-none small muted"
+                    >Without it: builds cost full price.</span
+                  >
+                </summary>
+                <ul class="up-list">
+                  <li>
+                    <div class="up-head">
+                      <strong>Tool Bench</strong>
+                      <span class="up-cost" data-bal-cost="toolBench"
+                        >3 materials, 1 day</span
+                      >
+                    </div>
+                    <p data-bal-effect="toolBench">
                       Builds cost 1 less material.
-                    </td>
-                    <td data-bal-cost="toolBench">3 materials, 1 day</td>
-                    <td class="small">—</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Repair Shop</strong></td>
-                    <td data-bal-effect="repairShop">
-                      Builds cost 1 less again, and salvage goes further.
-                    </td>
-                    <td data-bal-cost="repairShop">5 materials, 1 day</td>
-                    <td class="small">Needs Tool Bench</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Bike Rack</strong></td>
-                    <td data-bal-effect="bikeRack">
-                      Scavenging trips cost 5 less fatigue a day.
-                    </td>
-                    <td data-bal-cost="bikeRack">4 materials, 1 day</td>
-                    <td class="small">
-                      Needs Tool Bench. Takes room in the yard
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Fabrication Shop</strong></td>
-                    <td data-bal-effect="fabShop">
-                      Builds cost 1 less again and take 1 day less.
-                    </td>
-                    <td data-bal-cost="fabShop">8 materials, 2 days</td>
-                    <td class="small">
-                      Needs Repair Shop. Takes room in the basement. Either/or
-                      with Reloading Bench
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Reloading Bench</strong></td>
-                    <td data-bal-effect="armory">
-                      Turns 2 materials into 1 ammo every dusk.
-                    </td>
-                    <td data-bal-cost="armory">6 materials, 2 days</td>
-                    <td class="small">
-                      Needs Repair Shop. Takes room in the basement. Either/or
-                      with Fabrication Shop and Weapon Rack
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Weapon Rack</strong></td>
-                    <td data-bal-effect="weaponRack">
-                      Guards on Hold fire or Conserve add 2 more defense.
-                    </td>
-                    <td data-bal-cost="weaponRack">4 materials, 1 day</td>
-                    <td class="small">
-                      Needs Repair Shop. Either/or with Reloading Bench
-                    </td>
-                  </tr>
-                </tbody>
-                <tbody>
-                  <tr>
-                    <th scope="rowgroup" colspan="4">
-                      Infirmary
-                      <span class="small muted"
-                        >· without it: No infirmary. Resting survivors heal
-                        <span data-bal="facilities.base.restHeal">5</span>
-                        health at dusk.</span
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Repair Shop</strong>
+                      <span class="up-cost" data-bal-cost="repairShop"
+                        >5 materials, 1 day</span
                       >
-                    </th>
-                  </tr>
-                  <tr>
-                    <td><strong>First Aid Station</strong></td>
-                    <td data-bal-effect="firstAid">
+                    </div>
+                    <p data-bal-effect="repairShop">
+                      Builds cost 1 less again, and salvage goes further.
+                    </p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Tool Bench</span>
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Bike Rack</strong>
+                      <span class="up-cost" data-bal-cost="bikeRack"
+                        >4 materials, 1 day</span
+                      >
+                    </div>
+                    <p data-bal-effect="bikeRack">
+                      Scavenging trips cost 5 less fatigue a day.
+                    </p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Tool Bench</span>
+                      <span class="up-tag up-room"
+                        ><span aria-hidden="true">🌳</span> yard</span
+                      >
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Fabrication Shop</strong>
+                      <span class="up-cost" data-bal-cost="fabShop"
+                        >8 materials, 2 days</span
+                      >
+                    </div>
+                    <p data-bal-effect="fabShop">
+                      Builds cost 1 less again and take 1 day less.
+                    </p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Repair Shop</span>
+                      <span class="up-tag up-or">or Reloading Bench</span>
+                      <span class="up-tag up-room"
+                        ><span aria-hidden="true">🧱</span> basement</span
+                      >
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Reloading Bench</strong>
+                      <span class="up-cost" data-bal-cost="armory"
+                        >6 materials, 2 days</span
+                      >
+                    </div>
+                    <p data-bal-effect="armory">
+                      Turns 2 materials into 1 ammo every dusk.
+                    </p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Repair Shop</span>
+                      <span class="up-tag up-or"
+                        >or Fabrication Shop and Weapon Rack</span
+                      >
+                      <span class="up-tag up-room"
+                        ><span aria-hidden="true">🧱</span> basement</span
+                      >
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Weapon Rack</strong>
+                      <span class="up-cost" data-bal-cost="weaponRack"
+                        >4 materials, 1 day</span
+                      >
+                    </div>
+                    <p data-bal-effect="weaponRack">
+                      Guards on Hold fire or Conserve add 2 more defense.
+                    </p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Repair Shop</span>
+                      <span class="up-tag up-or">or Reloading Bench</span>
+                    </p>
+                  </li>
+                </ul>
+              </details>
+
+              <!-- Infirmary -->
+              <details class="card fac">
+                <summary>
+                  <span class="fac-name">Infirmary</span>
+                  <span class="fac-none small muted"
+                    >Without it: resting survivors heal
+                    <span data-bal="facilities.base.restHeal">5</span> health
+                    at dusk.</span
+                  >
+                </summary>
+                <ul class="up-list">
+                  <li>
+                    <div class="up-head">
+                      <strong>First Aid Station</strong>
+                      <span class="up-cost" data-bal-cost="firstAid"
+                        >4 materials, 1 day</span
+                      >
+                    </div>
+                    <p data-bal-effect="firstAid">
                       Resting survivors heal 5 more health. Wound care on Heal
                       heals 5 more.
-                    </td>
-                    <td data-bal-cost="firstAid">4 materials, 1 day</td>
-                    <td class="small">—</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Sick Bay</strong></td>
-                    <td data-bal-effect="sickBay">
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Sick Bay</strong>
+                      <span class="up-cost" data-bal-cost="sickBay"
+                        >6 materials, 2 days</span
+                      >
+                    </div>
+                    <p data-bal-effect="sickBay">
                       Medicine on Heal treats 10 more. The sick and infected can
                       be kept apart here.
-                    </td>
-                    <td data-bal-cost="sickBay">6 materials, 2 days</td>
-                    <td class="small">
-                      Needs First Aid Station. Either/or with Herb Garden
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Herb Garden</strong></td>
-                    <td data-bal-effect="herbGarden">
+                    </p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs First Aid Station</span>
+                      <span class="up-tag up-or">or Herb Garden</span>
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Herb Garden</strong>
+                      <span class="up-cost" data-bal-cost="herbGarden"
+                        >4 materials, 1 day</span
+                      >
+                    </div>
+                    <p data-bal-effect="herbGarden">
                       Makes 1 medicine every 2 days. Sick survivors get over it
                       1 day sooner on Rest.
-                    </td>
-                    <td data-bal-cost="herbGarden">4 materials, 1 day</td>
-                    <td class="small">
-                      Needs First Aid Station. Takes room in the yard. Either/or
-                      with Sick Bay
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Field Hospital</strong></td>
-                    <td data-bal-effect="fieldHospital">
+                    </p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs First Aid Station</span>
+                      <span class="up-tag up-or">or Sick Bay</span>
+                      <span class="up-tag up-room"
+                        ><span aria-hidden="true">🌳</span> yard</span
+                      >
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Field Hospital</strong>
+                      <span class="up-cost" data-bal-cost="fieldHospital"
+                        >8 materials, 2 days</span
+                      >
+                    </div>
+                    <p data-bal-effect="fieldHospital">
                       Heal treats two people. Resting heals 5 more.
-                    </td>
-                    <td data-bal-cost="fieldHospital">8 materials, 2 days</td>
-                    <td class="small">Needs Sick Bay</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Apothecary</strong></td>
-                    <td data-bal-effect="apothecary">
+                    </p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Sick Bay</span>
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Apothecary</strong>
+                      <span class="up-cost" data-bal-cost="apothecary"
+                        >6 materials, 2 days</span
+                      >
+                    </div>
+                    <p data-bal-effect="apothecary">
                       1 more medicine every 2 days. One dose of medicine cures
                       an infection.
-                    </td>
-                    <td data-bal-cost="apothecary">6 materials, 2 days</td>
-                    <td class="small">Needs Herb Garden</td>
-                  </tr>
-                </tbody>
-                <tbody>
-                  <tr>
-                    <th scope="rowgroup" colspan="4">
-                      Walls and watch
-                      <span class="small muted"
-                        >· without it: No walls. Only guards and ammo hold the
-                        horde back.</span
+                    </p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Herb Garden</span>
+                    </p>
+                  </li>
+                </ul>
+              </details>
+
+              <!-- Walls and watch -->
+              <details class="card fac">
+                <summary>
+                  <span class="fac-name">Walls and watch</span>
+                  <span class="fac-none small muted"
+                    >Without it: only guards and ammo hold the horde
+                    back.</span
+                  >
+                </summary>
+                <ul class="up-list">
+                  <li>
+                    <div class="up-head">
+                      <strong>Scrap Barricades</strong>
+                      <span class="up-cost" data-bal-cost="barricades"
+                        >4 materials, 1 day</span
                       >
-                    </th>
-                  </tr>
-                  <tr>
-                    <td><strong>Scrap Barricades</strong></td>
-                    <td data-bal-effect="barricades">+10 night defense.</td>
-                    <td data-bal-cost="barricades">4 materials, 1 day</td>
-                    <td class="small">—</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Palisade</strong></td>
-                    <td data-bal-effect="palisade">+10 night defense.</td>
-                    <td data-bal-cost="palisade">6 materials, 2 days</td>
-                    <td class="small">Needs Scrap Barricades</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Lookout</strong></td>
-                    <td data-bal-effect="lookout">
+                    </div>
+                    <p data-bal-effect="barricades">+10 night defense.</p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Palisade</strong>
+                      <span class="up-cost" data-bal-cost="palisade"
+                        >6 materials, 2 days</span
+                      >
+                    </div>
+                    <p data-bal-effect="palisade">+10 night defense.</p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Scrap Barricades</span>
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Lookout</strong>
+                      <span class="up-cost" data-bal-cost="lookout"
+                        >3 materials, 1 day</span
+                      >
+                    </div>
+                    <p data-bal-effect="lookout">
                       Shows the exact horde size. Each guard adds 2 more.
-                    </td>
-                    <td data-bal-cost="lookout">3 materials, 1 day</td>
-                    <td class="small">
-                      Needs Scrap Barricades. Takes room on the roof
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Spike Pit</strong></td>
-                    <td data-bal-effect="spikePit">+6 night defense.</td>
-                    <td data-bal-cost="spikePit">4 materials, 1 day</td>
-                    <td class="small">
-                      Needs Scrap Barricades. Takes room in the yard
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Fortified Wall</strong></td>
-                    <td data-bal-effect="fortified">
+                    </p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Scrap Barricades</span>
+                      <span class="up-tag up-room"
+                        ><span aria-hidden="true">🏠</span> roof</span
+                      >
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Spike Pit</strong>
+                      <span class="up-cost" data-bal-cost="spikePit"
+                        >4 materials, 1 day</span
+                      >
+                    </div>
+                    <p data-bal-effect="spikePit">+6 night defense.</p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Scrap Barricades</span>
+                      <span class="up-tag up-room"
+                        ><span aria-hidden="true">🌳</span> yard</span
+                      >
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Fortified Wall</strong>
+                      <span class="up-cost" data-bal-cost="fortified"
+                        >9 materials, 2 days</span
+                      >
+                    </div>
+                    <p data-bal-effect="fortified">
                       +10 night defense, and breaches can't damage the walls.
-                    </td>
-                    <td data-bal-cost="fortified">9 materials, 2 days</td>
-                    <td class="small">
-                      Needs Palisade. Either/or with Gun Nests
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Gun Nests</strong></td>
-                    <td data-bal-effect="gunNests">
+                    </p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Palisade</span>
+                      <span class="up-tag up-or">or Gun Nests</span>
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Gun Nests</strong>
+                      <span class="up-cost" data-bal-cost="gunNests"
+                        >7 materials, 2 days</span
+                      >
+                    </div>
+                    <p data-bal-effect="gunNests">
                       Each guard adds 4 more. Each round a Sharpshooter fires
                       adds 1 more.
-                    </td>
-                    <td data-bal-cost="gunNests">7 materials, 2 days</td>
-                    <td class="small">
-                      Needs Palisade. Either/or with Fortified Wall
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Silencers</strong></td>
-                    <td data-bal-effect="silencers">
+                    </p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Palisade</span>
+                      <span class="up-tag up-or">or Fortified Wall</span>
+                    </p>
+                  </li>
+                  <li>
+                    <div class="up-head">
+                      <strong>Silencers</strong>
+                      <span class="up-cost" data-bal-cost="silencers"
+                        >5 materials, 1 day</span
+                      >
+                    </div>
+                    <p data-bal-effect="silencers">
                       Gunfire draws half as many of the dead.
-                    </td>
-                    <td data-bal-cost="silencers">5 materials, 1 day</td>
-                    <td class="small">Needs Lookout</td>
-                  </tr>
-                </tbody>
-              </table>
+                    </p>
+                    <p class="up-tags">
+                      <span class="up-tag up-need">needs Lookout</span>
+                    </p>
+                  </li>
+                </ul>
+              </details>
             </div>
-            <p>
-              Food piles up, but it doesn't keep: each dusk,
-              <span data-bal="tasks.spoil.rate" data-bal-as="pct">10%</span> of
-              the food above
-              <span data-bal="tasks.spoil.above">12</span> spoils, unless you
-              have a Root Cellar. Rain Barrels and the Rooftop Catchment make
-              half as much water in a dry spell; a Well doesn't care about the
-              weather.
-            </p>
-            <img
-              class="howto-art"
-              src="assets/images/howto/howto_needs.png"
-              alt="Survivor needs and the facilities that meet them: hunger, the kitchen; thirst, the water collector; fatigue, the beds; health, the infirmary; safety, the walls."
-            />
           </section>
-          <!-- #endregion [S8] Survivors & Base -->
+          <!-- #endregion [S14] Upgrade List -->
 
-          <!-- #region [S9] Scavenging -->
-          <section id="scavenging" aria-labelledby="scavenging-h">
-            <!-- Explains how scavenging trips work -->
-            <h2 id="scavenging-h">Scavenging</h2>
-            <p>
-              The city has 14 places to scavenge in four districts. There are
-              two ways to send someone: pick <strong>Scavenge</strong> on their
-              card and choose a destination from the list right there, or select
-              a place on the Map tab and click the survivors who should go
-              (click again to call them back). They come back at dusk with the
-              kinds of supplies listed for that place.
-            </p>
-            <div class="table-scroll">
-              <table>
-                <caption class="visually-hidden">
-                  Map locations by district
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Place</th>
-                    <th scope="col">Finds</th>
-                    <th scope="col">Danger</th>
-                    <th scope="col">Trip</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="rowgroup" colspan="4">Downtown</th>
-                  </tr>
-                  <tr>
-                    <td>Hospital</td>
-                    <td>Medicine, food</td>
-                    <td
-                      data-bal="scavenging.locations.hospital.danger"
-                      data-bal-as="danger"
-                    >
-                      Medium
-                    </td>
-                    <td
-                      data-bal="scavenging.locations.hospital.travel"
-                      data-bal-as="days"
-                    >
-                      1 day
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Police station</td>
-                    <td>Ammo, medicine</td>
-                    <td
-                      data-bal="scavenging.locations.police.danger"
-                      data-bal-as="danger"
-                    >
-                      High
-                    </td>
-                    <td
-                      data-bal="scavenging.locations.police.travel"
-                      data-bal-as="days"
-                    >
-                      1 day
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Pharmacy</td>
-                    <td>Medicine, bottled water. Small place.</td>
-                    <td
-                      data-bal="scavenging.locations.pharmacy.danger"
-                      data-bal-as="danger"
-                    >
-                      Medium
-                    </td>
-                    <td
-                      data-bal="scavenging.locations.pharmacy.travel"
-                      data-bal-as="days"
-                    >
-                      1 day
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Church</td>
-                    <td>Food, medicine. People shelter here. Small place.</td>
-                    <td
-                      data-bal="scavenging.locations.church.danger"
-                      data-bal-as="danger"
-                    >
-                      Low
-                    </td>
-                    <td
-                      data-bal="scavenging.locations.church.travel"
-                      data-bal-as="days"
-                    >
-                      1 day
-                    </td>
-                  </tr>
-                </tbody>
-                <tbody>
-                  <tr>
-                    <th scope="rowgroup" colspan="4">Riverside</th>
-                  </tr>
-                  <tr>
-                    <td>Supermarket</td>
-                    <td>Food, water</td>
-                    <td
-                      data-bal="scavenging.locations.supermarket.danger"
-                      data-bal-as="danger"
-                    >
-                      Medium
-                    </td>
-                    <td
-                      data-bal="scavenging.locations.supermarket.travel"
-                      data-bal-as="days"
-                    >
-                      1 day
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Hardware store</td>
-                    <td>Materials, some ammo</td>
-                    <td
-                      data-bal="scavenging.locations.hardware.danger"
-                      data-bal-as="danger"
-                    >
-                      Medium
-                    </td>
-                    <td
-                      data-bal="scavenging.locations.hardware.travel"
-                      data-bal-as="days"
-                    >
-                      1 day
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Sporting goods</td>
-                    <td>Ammo, food, water. Small place.</td>
-                    <td
-                      data-bal="scavenging.locations.sporting.danger"
-                      data-bal-as="danger"
-                    >
-                      Medium
-                    </td>
-                    <td
-                      data-bal="scavenging.locations.sporting.travel"
-                      data-bal-as="days"
-                    >
-                      1 day
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Waterworks</td>
-                    <td>Water, materials</td>
-                    <td
-                      data-bal="scavenging.locations.waterworks.danger"
-                      data-bal-as="danger"
-                    >
-                      Medium
-                    </td>
-                    <td
-                      data-bal="scavenging.locations.waterworks.travel"
-                      data-bal-as="days"
-                    >
-                      2 days
-                    </td>
-                  </tr>
-                </tbody>
-                <tbody>
-                  <tr>
-                    <th scope="rowgroup" colspan="4">Westside</th>
-                  </tr>
-                  <tr>
-                    <td>Gas station</td>
-                    <td>Materials, bottled water</td>
-                    <td
-                      data-bal="scavenging.locations.gas.danger"
-                      data-bal-as="danger"
-                    >
-                      Low
-                    </td>
-                    <td
-                      data-bal="scavenging.locations.gas.travel"
-                      data-bal-as="days"
-                    >
-                      1 day
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Farm</td>
-                    <td>Food, water</td>
-                    <td
-                      data-bal="scavenging.locations.farm.danger"
-                      data-bal-as="danger"
-                    >
-                      Low
-                    </td>
-                    <td
-                      data-bal="scavenging.locations.farm.travel"
-                      data-bal-as="days"
-                    >
-                      2 days
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Suburb</td>
-                    <td>Materials, food</td>
-                    <td
-                      data-bal="scavenging.locations.suburb.danger"
-                      data-bal-as="danger"
-                    >
-                      Low
-                    </td>
-                    <td
-                      data-bal="scavenging.locations.suburb.travel"
-                      data-bal-as="days"
-                    >
-                      1 day
-                    </td>
-                  </tr>
-                </tbody>
-                <tbody>
-                  <tr>
-                    <th scope="rowgroup" colspan="4">Southside</th>
-                  </tr>
-                  <tr>
-                    <td>School</td>
-                    <td>Materials, food, medicine</td>
-                    <td
-                      data-bal="scavenging.locations.school.danger"
-                      data-bal-as="danger"
-                    >
-                      Low
-                    </td>
-                    <td
-                      data-bal="scavenging.locations.school.travel"
-                      data-bal-as="days"
-                    >
-                      1 day
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Warehouse</td>
-                    <td>Food, water, materials. Big site.</td>
-                    <td
-                      data-bal="scavenging.locations.warehouse.danger"
-                      data-bal-as="danger"
-                    >
-                      Medium
-                    </td>
-                    <td
-                      data-bal="scavenging.locations.warehouse.travel"
-                      data-bal-as="days"
-                    >
-                      1 day
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Military checkpoint (starts locked)</td>
-                    <td>Ammo, medicine</td>
-                    <td
-                      data-bal="scavenging.locations.military.danger"
-                      data-bal-as="danger"
-                    >
-                      High
-                    </td>
-                    <td
-                      data-bal="scavenging.locations.military.travel"
-                      data-bal-as="days"
-                    >
-                      2 days
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <ul>
-              <li>
-                <strong>Danger pays, and hurts.</strong> Each danger level adds
-                to the haul, but also raises the chance your scavenger is
-                attacked and how badly. Small places find 1 less, big sites 1
-                more.
-              </li>
-              <li>
-                <strong>Places run dry.</strong> Each trip to the same place
-                finds a little less, down to
-                <span data-bal="scavenging.revisitFloor" data-bal-as="pct"
-                  >50%</span
-                >
-                of a fresh haul.
-              </li>
-              <li>
-                <strong>Trips are tiring.</strong> Every day of travel adds
-                <span data-bal="tasks.tripFatigue">20</span>
-                fatigue (less with a Bike Rack).
-              </li>
-              <li>
-                <strong>Long trips keep people away.</strong> The farm, the
-                waterworks and the military checkpoint are 2 days away. A
-                survivor sent there leaves at dusk and comes back at dusk the
-                next day with
-                <span data-bal="scavenging.extraPerTripDay">2</span> extra
-                supplies. While they're away they can't be given a task, don't
-                eat or drink from your stores, and are safe from whatever hits
-                the shelter.
-              </li>
-              <li>
-                <strong>The military checkpoint starts locked.</strong> Select
-                it on the Map to cut through the fence with materials (cheaper
-                with someone handy at the shelter), or keep scavenging: an event
-                near the checkpoint can turn up a keycard.
-              </li>
-            </ul>
-            <h3>Around the city</h3>
-            <p>
-              Things happen in the city that last a few days: a fire closes
-              Riverside, a horde settles in Downtown, a supply plane drops
-              crates on the school, a dry spell, looters at the supermarket.
-              They can close a place or a whole district, make it more or less
-              dangerous, leave extra supplies, bring out more survivors, or make
-              some night events more likely after a trip there. The Dawn report
-              says when one starts, and the Map tab marks the places they touch
-              (⛔ closed, ▲ more dangerous, ★ extra supplies) and lists
-              everything going on under the map. Some night events only happen
-              after someone comes home from a particular district.
-            </p>
-          </section>
-          <!-- #endregion [S9] Scavenging -->
-
-          <!-- #region [S10] New Survivors -->
-          <section id="newcomers" aria-labelledby="newcomers-h">
-            <!-- Explains how new survivors join the group -->
-            <h2 id="newcomers-h">New survivors</h2>
-            <p>
-              Your group can grow. Scavengers sometimes meet someone who wants
-              to join, more often in places where people hide (the farm, the
-              suburb and the school). Some events also bring people to your
-              gate.
-            </p>
-            <p>
-              Every newcomer needs a free bed. You start with exactly enough
-              beds for your group, so build the Beds facility to make room.
-              Without a free bed, the stranger moves on. Newcomers arrive tired
-              and a little hurt, with their own skill and trait, and everyone's
-              morale rises a little when someone new joins.
-            </p>
-            <p>
-              When someone joins, you choose their name, portrait and gender
-              before the next report. Their skill and trait are their own: you
-              find out what they're like by playing.
-            </p>
-            <p>
-              Some help always comes. On set mornings in every run a newcomer
-              turns up with their own bedroll (so they don't need a free bed),
-              you find a van worth stripping, and late on a soldier arrives with
-              a crate of ammunition. And when things go badly (only a couple of
-              you left, everyone badly hurt, or the food and water nearly gone),
-              a second chance can arrive in the morning: someone who saw your
-              smoke, a passing medic, or a parcel over the wall. Don't count on
-              it more than twice.
-            </p>
-          </section>
-          <!-- #endregion [S10] New Survivors -->
-
-          <!-- #region [S11] Events -->
-          <section id="events" aria-labelledby="events-h">
-            <!-- Explains night and morning events -->
-            <h2 id="events-h">Events</h2>
-            <p>
-              Every night brings one event, such as a stranger at the gate, a
-              storm, raiders, or a fever in the shelter. Some only happen in the
-              right situation: after someone came home from scavenging, while
-              you have a free bed, while someone is hurt, once you've built
-              something, later in the run, or because of a choice you made
-              earlier. A few only happen once. The same event never comes twice
-              in a row.
-            </p>
-            <p>
-              Each event gives you a few choices. A choice can need a rested
-              survivor with a certain skill, cost supplies, or start a
-              mini-game. The line under each choice tells you what it needs and
-              what it does: whether it's risky, brings supplies, changes morale,
-              or lets someone join. Some mornings bring a smaller event before
-              the day starts, and the morning after a death is for the grave.
-            </p>
-          </section>
-          <!-- #endregion [S11] Events -->
-
-          <img
-            class="howto-art"
-            src="assets/images/howto/howto-night-defence.png"
-            alt="Survivor needs and the facilities that meet them: hunger, the kitchen; thirst, the water collector; fatigue, the beds; health, the infirmary; safety, the walls."
-          />
-
-          <!-- #region [S12] Night Raids -->
+          <!-- #region [S15] Night Raids -->
           <section id="night-raids" aria-labelledby="night-raids-h">
-            <!-- Explains how night defense and the horde work -->
+            <!-- How night defense and the horde work -->
             <h2 id="night-raids-h">Night raids</h2>
             <p>
-              Every night the horde tests your walls, and it grows a little
-              bigger each night. In the second half of the run it grows faster
-              and faster: the last night's horde is about
-              <span data-bal="difficulty.easy.lastNight">60</span> on Easy,
-              <span data-bal="difficulty.normal.lastNight">65</span> on Normal
-              and <span data-bal="difficulty.hard.lastNight">70</span> on Hard,
-              so build your walls and train your guards before then. The Base
-              tab shows your night defense and roughly how big tonight's horde
-              will be.
+              Every night the horde tests your walls. If your
+              <strong>night defense</strong> is at least as big as the
+              <strong>horde</strong>, the walls hold. The Base tab shows your
+              defense and roughly how big tonight's horde will be.
             </p>
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Night defense comes from</th>
-                  <th scope="col">Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Walls and watch</td>
-                  <td>
-                    Scrap Barricades +<span
+
+            <div class="vs">
+              <div class="card vs-side vs-defense">
+                <h3>Your defense</h3>
+                <ul class="tight-list small">
+                  <li>
+                    <strong>Walls:</strong> Barricades +<span
                       data-bal="facilities.upgrades.barricades.gives.defense"
                       >10</span
                     >, Palisade +<span
@@ -1550,53 +1562,94 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                       data-bal="facilities.upgrades.spikePit.gives.defense"
                       >6</span
                     >
-                    (none until built)
-                  </td>
-                </tr>
-                <tr>
-                  <td>Each rested survivor on Guard</td>
-                  <td>
+                  </li>
+                  <li>
+                    <strong>Each rested guard:</strong>
                     <span data-bal="tasks.guardPower">5</span>, more or less
-                    depending on who they are (<span
+                    depending on who they are. +<span
                       data-bal="morale.inspired.guard"
                       >3</span
                     >
-                    more while inspired,
-                    <span data-bal="morale.shaken.guard">3</span> less while
-                    shaken, none at breaking point). +<span
+                    inspired, −<span data-bal="morale.shaken.guard">3</span>
+                    shaken, none at breaking point. +<span
                       data-bal="facilities.upgrades.lookout.gives.guardBonus"
                       >2</span
                     >
-                    more each with a Lookout, +<span
+                    each with a Lookout, +<span
                       data-bal="facilities.upgrades.gunNests.gives.guardBonus"
                       >4</span
                     >
-                    with Gun Nests
-                  </td>
-                </tr>
-                <tr>
-                  <td>Ammo, on each guard's fire order</td>
-                  <td>
-                    +<span data-bal="ammo.perRound">3</span> a round. Hold fire
-                    fires none, Conserve
-                    <span data-bal="ammo.orders.conserve">1</span> and Open fire
-                    <span data-bal="ammo.orders.open">3</span> a guard. Every
-                    round ordered is fired and used up, and each draws about one
-                    more of the dead the next night (half that with Silencers).
-                    A Weapon Rack makes guards who aren't firing freely hit
-                    harder by hand
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                    with Gun Nests.
+                  </li>
+                  <li>
+                    <strong>Ammo:</strong> +<span data-bal="ammo.perRound"
+                      >3</span
+                    >
+                    a round fired.
+                  </li>
+                </ul>
+              </div>
+              <div class="vs-mid" aria-hidden="true">vs</div>
+              <div class="card vs-side vs-horde">
+                <h3>The horde</h3>
+                <ul class="tight-list small">
+                  <li>
+                    Grows every night, and faster in the second half of the run.
+                  </li>
+                  <li>
+                    The last night is about
+                    <span data-bal="difficulty.easy.lastNight">60</span> on
+                    Easy,
+                    <span data-bal="difficulty.normal.lastNight">65</span> on
+                    Normal and
+                    <span data-bal="difficulty.hard.lastNight">70</span> on
+                    Hard.
+                  </li>
+                  <li>
+                    +<span data-bal="horde.perSurvivor">1</span> for every
+                    survivor beyond the first
+                    <span data-bal="horde.crowdFrom">3</span>.
+                  </li>
+                  <li>About +1 the next night for every round you fired.</li>
+                </ul>
+              </div>
+            </div>
+
+            <h3 class="htp-sub">Fire orders</h3>
+            <div class="fire-orders">
+              <div class="card fire-order">
+                <strong>Hold fire</strong>
+                <span class="small muted">0 rounds · quiet</span>
+              </div>
+              <div class="card fire-order">
+                <strong>Conserve</strong>
+                <span class="small muted"
+                  ><span data-bal="ammo.orders.conserve">1</span> round per
+                  guard</span
+                >
+              </div>
+              <div class="card fire-order">
+                <strong>Open fire</strong>
+                <span class="small muted"
+                  ><span data-bal="ammo.orders.open">3</span> rounds per
+                  guard</span
+                >
+              </div>
+            </div>
             <p>
-              The horde grows each night, and a bigger group draws more of them:
-              +<span data-bal="horde.perSurvivor">1</span> for every survivor at
-              the shelter beyond the first
-              <span data-bal="horde.crowdFrom">3</span>. If your defense is
-              lower than the horde, it breaks through and injures a survivor. A
-              big breach injures two and damages the newest part of your walls,
-              which gives nothing until you repair it on the Base tab (<span
+              Every round ordered is fired and used up, needed or not. Gunfire
+              is loud: each round draws about one more of the dead the next
+              night, fading after that (half as many with Silencers). Nobody on
+              Guard means nobody fires. A Weapon Rack makes guards who aren't
+              firing freely hit harder by hand.
+            </p>
+
+            <h3 class="htp-sub">When the horde breaks in</h3>
+            <p>
+              If your defense is lower than the horde, it breaks through and
+              injures a survivor. A big breach injures two and damages the
+              newest part of your walls, which gives nothing until you repair it
+              on the Base tab (<span
                 data-bal="facilities.repairShare"
                 data-bal-as="pct"
                 >50%</span
@@ -1604,228 +1657,716 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
               of the cost,
               <span data-bal="facilities.repairDays" data-bal-as="days"
                 >1 day</span
-              >). A Fortified Wall can't be damaged. With a Lookout you see the
-              exact size of tonight's horde instead of an estimate.
+              >). A Fortified Wall can't be damaged.
             </p>
-            <p>
-              The Dawn report's raid bar shows your defense built up from walls,
-              guards and ammo, with the horde marked on it, and says what the
-              ammo did: whether it turned a breach into a hold, made a breach
-              smaller, or was kept for a worse night.
+            <p class="callout callout-tip">
+              <strong>Read the raid bar.</strong> The Dawn report shows your
+              defense built up from walls, guards and ammo, with the horde
+              marked on it, and says what the ammo did: turned a breach into a
+              hold, made a breach smaller, or was kept for a worse night. With a
+              Lookout you see the exact horde size instead of an estimate.
             </p>
           </section>
-          <!-- #endregion [S12] Night Raids -->
+          <!-- #endregion [S15] Night Raids -->
 
-          <img
-            class="howto-art"
-            src="assets/images/howto/howto-trade.png"
-            alt="Survivor needs and the facilities that meet them: hunger, the kitchen; thirst, the water collector; fatigue, the beds; health, the infirmary; safety, the walls."
-          />
+          <!-- ===================== THE CITY ===================== -->
+          <p class="eyebrow htp-part">Part 4 · The city</p>
 
-          <!-- #region [S13] Trading -->
-          <section id="trading" aria-labelledby="trading-h">
-            <!-- Explains how the wandering traders work -->
-            <h2 id="trading-h">Trading</h2>
+          <!-- #region [S16] Scavenging -->
+          <section id="scavenging" aria-labelledby="scavenging-h">
+            <!-- How scavenging trips work, and the 14 places by district.
+                 Danger and trip length are filled in from js/balance.js. -->
+            <h2 id="scavenging-h">Scavenging</h2>
             <p>
-              Wandering traders pass by your shelter. Each one stays for two or
-              three days, then moves on, and a different trader shows up a few
-              days later. The Trade tab shows how long the current trader is
-              staying, or roughly when the next one is due.
+              The city has 14 places in four districts. To send someone, either
+              pick <strong>Scavenge</strong> on their card and choose a place,
+              or select a place on the Map tab and click the survivors who
+              should go (click again to call them back). They come home at dusk
+              with the kinds of supplies listed for that place.
             </p>
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Trader</th>
-                  <th scope="col">Sells mostly</th>
-                  <th scope="col">Pays extra for</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Old Marguerite, general goods</td>
-                  <td>Food, water, materials</td>
-                  <td>Ammo</td>
-                </tr>
-                <tr>
-                  <td>Rook, gun runner</td>
-                  <td>Ammo, materials</td>
-                  <td>Food and water</td>
-                </tr>
-                <tr>
-                  <td>Doc Ines, field medic</td>
-                  <td>Medicine, water</td>
-                  <td>Materials</td>
-                </tr>
-                <tr>
-                  <td>Abe Tanner, farmer</td>
-                  <td>Food, water</td>
-                  <td>Ammo and medicine</td>
-                </tr>
-              </tbody>
-            </table>
-            <ul>
+
+            <div class="district-grid">
+              <article class="card district">
+                <h3>Downtown</h3>
+                <ul class="place-list">
+                  <li>
+                    <span class="place-name">Hospital</span>
+                    <span class="place-finds small muted">Medicine, food</span>
+                    <span class="place-meta">
+                      <span
+                        class="danger"
+                        data-bal="scavenging.locations.hospital.danger"
+                        data-bal-as="danger"
+                        >Medium</span
+                      >
+                      <span
+                        class="trip"
+                        data-bal="scavenging.locations.hospital.travel"
+                        data-bal-as="days"
+                        >1 day</span
+                      >
+                    </span>
+                  </li>
+                  <li>
+                    <span class="place-name">Police station</span>
+                    <span class="place-finds small muted">Ammo, medicine</span>
+                    <span class="place-meta">
+                      <span
+                        class="danger"
+                        data-bal="scavenging.locations.police.danger"
+                        data-bal-as="danger"
+                        >High</span
+                      >
+                      <span
+                        class="trip"
+                        data-bal="scavenging.locations.police.travel"
+                        data-bal-as="days"
+                        >1 day</span
+                      >
+                    </span>
+                  </li>
+                  <li>
+                    <span class="place-name">Pharmacy</span>
+                    <span class="place-finds small muted"
+                      >Medicine, bottled water · small</span
+                    >
+                    <span class="place-meta">
+                      <span
+                        class="danger"
+                        data-bal="scavenging.locations.pharmacy.danger"
+                        data-bal-as="danger"
+                        >Medium</span
+                      >
+                      <span
+                        class="trip"
+                        data-bal="scavenging.locations.pharmacy.travel"
+                        data-bal-as="days"
+                        >1 day</span
+                      >
+                    </span>
+                  </li>
+                  <li>
+                    <span class="place-name">Church</span>
+                    <span class="place-finds small muted"
+                      >Food, medicine · people shelter here · small</span
+                    >
+                    <span class="place-meta">
+                      <span
+                        class="danger"
+                        data-bal="scavenging.locations.church.danger"
+                        data-bal-as="danger"
+                        >Low</span
+                      >
+                      <span
+                        class="trip"
+                        data-bal="scavenging.locations.church.travel"
+                        data-bal-as="days"
+                        >1 day</span
+                      >
+                    </span>
+                  </li>
+                </ul>
+              </article>
+
+              <article class="card district">
+                <h3>Riverside</h3>
+                <ul class="place-list">
+                  <li>
+                    <span class="place-name">Supermarket</span>
+                    <span class="place-finds small muted">Food, water</span>
+                    <span class="place-meta">
+                      <span
+                        class="danger"
+                        data-bal="scavenging.locations.supermarket.danger"
+                        data-bal-as="danger"
+                        >Medium</span
+                      >
+                      <span
+                        class="trip"
+                        data-bal="scavenging.locations.supermarket.travel"
+                        data-bal-as="days"
+                        >1 day</span
+                      >
+                    </span>
+                  </li>
+                  <li>
+                    <span class="place-name">Hardware store</span>
+                    <span class="place-finds small muted"
+                      >Materials, some ammo</span
+                    >
+                    <span class="place-meta">
+                      <span
+                        class="danger"
+                        data-bal="scavenging.locations.hardware.danger"
+                        data-bal-as="danger"
+                        >Medium</span
+                      >
+                      <span
+                        class="trip"
+                        data-bal="scavenging.locations.hardware.travel"
+                        data-bal-as="days"
+                        >1 day</span
+                      >
+                    </span>
+                  </li>
+                  <li>
+                    <span class="place-name">Sporting goods</span>
+                    <span class="place-finds small muted"
+                      >Ammo, food, water · small</span
+                    >
+                    <span class="place-meta">
+                      <span
+                        class="danger"
+                        data-bal="scavenging.locations.sporting.danger"
+                        data-bal-as="danger"
+                        >Medium</span
+                      >
+                      <span
+                        class="trip"
+                        data-bal="scavenging.locations.sporting.travel"
+                        data-bal-as="days"
+                        >1 day</span
+                      >
+                    </span>
+                  </li>
+                  <li>
+                    <span class="place-name">Waterworks</span>
+                    <span class="place-finds small muted"
+                      >Water, materials</span
+                    >
+                    <span class="place-meta">
+                      <span
+                        class="danger"
+                        data-bal="scavenging.locations.waterworks.danger"
+                        data-bal-as="danger"
+                        >Medium</span
+                      >
+                      <span
+                        class="trip"
+                        data-bal="scavenging.locations.waterworks.travel"
+                        data-bal-as="days"
+                        >2 days</span
+                      >
+                    </span>
+                  </li>
+                </ul>
+              </article>
+
+              <article class="card district">
+                <h3>Westside</h3>
+                <ul class="place-list">
+                  <li>
+                    <span class="place-name">Gas station</span>
+                    <span class="place-finds small muted"
+                      >Materials, bottled water</span
+                    >
+                    <span class="place-meta">
+                      <span
+                        class="danger"
+                        data-bal="scavenging.locations.gas.danger"
+                        data-bal-as="danger"
+                        >Low</span
+                      >
+                      <span
+                        class="trip"
+                        data-bal="scavenging.locations.gas.travel"
+                        data-bal-as="days"
+                        >1 day</span
+                      >
+                    </span>
+                  </li>
+                  <li>
+                    <span class="place-name">Farm</span>
+                    <span class="place-finds small muted">Food, water</span>
+                    <span class="place-meta">
+                      <span
+                        class="danger"
+                        data-bal="scavenging.locations.farm.danger"
+                        data-bal-as="danger"
+                        >Low</span
+                      >
+                      <span
+                        class="trip"
+                        data-bal="scavenging.locations.farm.travel"
+                        data-bal-as="days"
+                        >2 days</span
+                      >
+                    </span>
+                  </li>
+                  <li>
+                    <span class="place-name">Suburb</span>
+                    <span class="place-finds small muted"
+                      >Materials, food</span
+                    >
+                    <span class="place-meta">
+                      <span
+                        class="danger"
+                        data-bal="scavenging.locations.suburb.danger"
+                        data-bal-as="danger"
+                        >Low</span
+                      >
+                      <span
+                        class="trip"
+                        data-bal="scavenging.locations.suburb.travel"
+                        data-bal-as="days"
+                        >1 day</span
+                      >
+                    </span>
+                  </li>
+                </ul>
+              </article>
+
+              <article class="card district">
+                <h3>Southside</h3>
+                <ul class="place-list">
+                  <li>
+                    <span class="place-name">School</span>
+                    <span class="place-finds small muted"
+                      >Materials, food, medicine</span
+                    >
+                    <span class="place-meta">
+                      <span
+                        class="danger"
+                        data-bal="scavenging.locations.school.danger"
+                        data-bal-as="danger"
+                        >Low</span
+                      >
+                      <span
+                        class="trip"
+                        data-bal="scavenging.locations.school.travel"
+                        data-bal-as="days"
+                        >1 day</span
+                      >
+                    </span>
+                  </li>
+                  <li>
+                    <span class="place-name">Warehouse</span>
+                    <span class="place-finds small muted"
+                      >Food, water, materials · big site</span
+                    >
+                    <span class="place-meta">
+                      <span
+                        class="danger"
+                        data-bal="scavenging.locations.warehouse.danger"
+                        data-bal-as="danger"
+                        >Medium</span
+                      >
+                      <span
+                        class="trip"
+                        data-bal="scavenging.locations.warehouse.travel"
+                        data-bal-as="days"
+                        >1 day</span
+                      >
+                    </span>
+                  </li>
+                  <li>
+                    <span class="place-name"
+                      >Military checkpoint
+                      <span class="lock-tag">locked</span></span
+                    >
+                    <span class="place-finds small muted">Ammo, medicine</span>
+                    <span class="place-meta">
+                      <span
+                        class="danger"
+                        data-bal="scavenging.locations.military.danger"
+                        data-bal-as="danger"
+                        >High</span
+                      >
+                      <span
+                        class="trip"
+                        data-bal="scavenging.locations.military.travel"
+                        data-bal-as="days"
+                        >2 days</span
+                      >
+                    </span>
+                  </li>
+                </ul>
+              </article>
+            </div>
+
+            <ul class="rule-list">
+              <li class="card">
+                <h3>Danger pays, and hurts</h3>
+                <p class="small">
+                  Each danger level adds to the haul, but also raises the chance
+                  your scavenger is attacked, and how badly. Small places find 1
+                  less, big sites 1 more.
+                </p>
+              </li>
+              <li class="card">
+                <h3>Places run dry</h3>
+                <p class="small">
+                  Each trip to the same place finds a little less, down to
+                  <span data-bal="scavenging.revisitFloor" data-bal-as="pct"
+                    >50%</span
+                  >
+                  of a fresh haul.
+                </p>
+              </li>
+              <li class="card">
+                <h3>Trips are tiring</h3>
+                <p class="small">
+                  Every day of travel adds
+                  <span data-bal="tasks.tripFatigue">20</span> fatigue (less
+                  with a Bike Rack).
+                </p>
+              </li>
+              <li class="card">
+                <h3>Long trips keep people away</h3>
+                <p class="small">
+                  2-day trips leave at dusk, come back at dusk the next day with
+                  <span data-bal="scavenging.extraPerTripDay">2</span> extra
+                  supplies. While away, they can't be given a task, don't eat or
+                  drink your stores, and are safe from whatever hits the
+                  shelter.
+                </p>
+              </li>
+            </ul>
+            <p class="callout callout-tip">
+              <strong>The military checkpoint starts locked.</strong> Select it
+              on the Map to cut through the fence with materials (cheaper with
+              someone handy at the shelter), or keep scavenging: an event near
+              the checkpoint can turn up a keycard.
+            </p>
+
+            <h3 class="htp-sub">Around the city</h3>
+            <p>
+              Things happen in the city that last a few days: a fire closes
+              Riverside, a horde settles in Downtown, a supply plane drops
+              crates on the school, a dry spell, looters at the supermarket.
+              They can close a place or a whole district, change its danger,
+              leave extra supplies, bring out more survivors, or make some night
+              events more likely after a trip there. The Dawn report says when
+              one starts, and the Map tab marks the places they touch and lists
+              everything going on under the map.
+            </p>
+            <p class="small muted legend">
+              <span class="map-mark">⛔ closed</span>
+              <span class="map-mark">▲ more dangerous</span>
+              <span class="map-mark">★ extra supplies</span>
+            </p>
+          </section>
+          <!-- #endregion [S16] Scavenging -->
+
+          <!-- #region [S17] Events -->
+          <section id="events" aria-labelledby="events-h">
+            <!-- Night and morning events -->
+            <h2 id="events-h">Events</h2>
+            <p>
+              Every night brings one event: a stranger at the gate, a storm,
+              raiders, a fever in the shelter. Each gives you a few choices, and
+              the line under each choice tells you what it needs and what it
+              does: whether it's risky, costs supplies, changes morale, lets
+              someone join, or starts a mini-game. Some choices need a rested
+              survivor with a certain skill.
+            </p>
+            <ul class="tight-list">
               <li>
-                <strong>Build an offer.</strong> Pick what you want from the
-                trader's side and what you'll give from yours. The bar shows
-                when the trader will accept.
+                Some events only happen in the right situation: after a
+                scavenging trip (sometimes to a particular district), while you
+                have a free bed, while someone is hurt, once you've built
+                something, later in the run, or because of an earlier choice.
               </li>
               <li>
-                <strong>Sell what they want.</strong> Items a trader wants are
-                worth
-                <span data-bal="trade.wantBonus" data-bal-as="pctOver"
-                  >50%</span
-                >
-                more to them, marked "wanted" on your side.
+                A few only happen once, and the same event never comes twice in
+                a row.
               </li>
               <li>
-                <strong>Trade as often as you like.</strong> Make as many trades
-                as you want while a trader is in camp.
-              </li>
-              <li>
-                <strong>Prices depend on difficulty.</strong> On Normal and
-                Hard, traders ask for more than their goods are worth. Who's in
-                your group can change what they ask.
+                Some mornings bring a smaller event before the day starts, and
+                the morning after a death is for the grave.
               </li>
             </ul>
           </section>
-          <!-- #endregion [S13] Trading -->
+          <!-- #endregion [S17] Events -->
 
-          <!-- #region [S14] Difficulty -->
+          <!-- #region [S18] Trading -->
+          <section id="trading" aria-labelledby="trading-h">
+            <!-- How the wandering traders work -->
+            <h2 id="trading-h">Trading</h2>
+            <p>
+              Wandering traders stop by your shelter for two or three days, then
+              move on, and a different one shows up a few days later. The Trade
+              tab shows how long the current trader is staying, or roughly when
+              the next is due.
+            </p>
+            <ul class="trader-grid">
+              <li class="card trader">
+                <img
+                  src="assets/images/people/trader_marguerite.png"
+                  alt=""
+                  width="64"
+                  height="64"
+                />
+                <div>
+                  <h3>Old Marguerite</h3>
+                  <p class="small muted">General goods</p>
+                  <p class="small">
+                    <span class="label">Sells</span> food, water, materials
+                  </p>
+                  <p class="small">
+                    <span class="label">Wants</span> ammo
+                  </p>
+                </div>
+              </li>
+              <li class="card trader">
+                <img
+                  src="assets/images/people/trader_rook.png"
+                  alt=""
+                  width="64"
+                  height="64"
+                />
+                <div>
+                  <h3>Rook</h3>
+                  <p class="small muted">Gun runner</p>
+                  <p class="small">
+                    <span class="label">Sells</span> ammo, materials
+                  </p>
+                  <p class="small">
+                    <span class="label">Wants</span> food and water
+                  </p>
+                </div>
+              </li>
+              <li class="card trader">
+                <img
+                  src="assets/images/people/trader_ines.png"
+                  alt=""
+                  width="64"
+                  height="64"
+                />
+                <div>
+                  <h3>Doc Ines</h3>
+                  <p class="small muted">Field medic</p>
+                  <p class="small">
+                    <span class="label">Sells</span> medicine, water
+                  </p>
+                  <p class="small">
+                    <span class="label">Wants</span> materials
+                  </p>
+                </div>
+              </li>
+              <li class="card trader">
+                <img
+                  src="assets/images/people/trader_abe.png"
+                  alt=""
+                  width="64"
+                  height="64"
+                />
+                <div>
+                  <h3>Abe Tanner</h3>
+                  <p class="small muted">Farmer</p>
+                  <p class="small">
+                    <span class="label">Sells</span> food, water
+                  </p>
+                  <p class="small">
+                    <span class="label">Wants</span> ammo and medicine
+                  </p>
+                </div>
+              </li>
+            </ul>
+            <ol class="numbered small-gap">
+              <li>
+                <strong>Build an offer.</strong> Pick what you want from the
+                trader's side and what you'll give from yours. The bar shows
+                when they'll accept.
+              </li>
+              <li>
+                <strong>Sell what they want.</strong> Items marked "wanted" are
+                worth
+                <span data-bal="trade.wantBonus" data-bal-as="pctOver">50%</span>
+                more to them.
+              </li>
+              <li>
+                <strong>Trade as often as you like</strong> while they're in
+                camp.
+              </li>
+            </ol>
+            <p class="small muted">
+              Traders always ask for a bit more than their goods are worth, and
+              more on harder difficulties (see
+              <a href="#difficulty">Difficulty</a>). Who's in your group can
+              change what they ask.
+            </p>
+          </section>
+          <!-- #endregion [S18] Trading -->
+
+          <!-- ===================== REFERENCE ===================== -->
+          <p class="eyebrow htp-part">Part 5 · Reference</p>
+
+          <!-- #region [S19] Difficulty -->
           <section id="difficulty" aria-labelledby="difficulty-h">
-            <!-- Explains what changes between difficulty levels -->
+            <!-- What changes between difficulty levels -->
             <h2 id="difficulty-h">Difficulty</h2>
             <p>
               Pick a difficulty and run length when you start a new game. Longer
               runs end against a bigger horde, and give you more nights to run
               out of supplies.
             </p>
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col"></th>
-                  <th scope="col">Easy</th>
-                  <th scope="col">Normal</th>
-                  <th scope="col">Hard</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Starting supplies</td>
-                  <td>Plenty</td>
-                  <td>Some</td>
-                  <td>Very few</td>
-                </tr>
-                <tr>
-                  <td>Scavenging hauls</td>
-                  <td>Full</td>
-                  <td>Smaller</td>
-                  <td>Smallest</td>
-                </tr>
-                <tr>
-                  <td>Danger while scavenging</td>
-                  <td>Low</td>
-                  <td>Medium</td>
-                  <td>High</td>
-                </tr>
-                <tr>
-                  <td>Hunger and thirst damage (with nothing left)</td>
-                  <td>
-                    <span data-bal="difficulty.easy.starveDmg">10</span> a day
-                  </td>
-                  <td>
-                    <span data-bal="difficulty.normal.starveDmg">15</span> a day
-                  </td>
-                  <td>
-                    <span data-bal="difficulty.hard.starveDmg">20</span> a day
-                  </td>
-                </tr>
-                <tr>
-                  <td>Trader prices</td>
-                  <td>Fair</td>
-                  <td>
-                    <span
-                      data-bal="difficulty.normal.tradeMarkup"
-                      data-bal-as="pctOver"
-                      >15%</span
-                    >
-                    extra
-                  </td>
-                  <td>
-                    <span
-                      data-bal="difficulty.hard.tradeMarkup"
-                      data-bal-as="pctOver"
-                      >30%</span
-                    >
-                    extra
-                  </td>
-                </tr>
-                <tr>
-                  <td>Days between traders</td>
-                  <td>
-                    <span data-bal="difficulty.easy.traderGap.0">2</span>–<span
-                      data-bal="difficulty.easy.traderGap.1"
-                      >3</span
-                    >
-                  </td>
-                  <td>
-                    <span data-bal="difficulty.normal.traderGap.0">3</span
-                    >–<span data-bal="difficulty.normal.traderGap.1">4</span>
-                  </td>
-                  <td>
-                    <span data-bal="difficulty.hard.traderGap.0">4</span>–<span
-                      data-bal="difficulty.hard.traderGap.1"
-                      >6</span
-                    >
-                  </td>
-                </tr>
-                <tr>
-                  <td>Auto-resolved mini-games won</td>
-                  <td>
-                    <span data-bal="difficulty.easy.autoWin" data-bal-as="pct"
-                      >70%</span
-                    >
-                  </td>
-                  <td>
-                    <span data-bal="difficulty.normal.autoWin" data-bal-as="pct"
-                      >55%</span
-                    >
-                  </td>
-                  <td>
-                    <span data-bal="difficulty.hard.autoWin" data-bal-as="pct"
-                      >40%</span
-                    >
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="table-scroll">
+              <table class="htp-table diff-table">
+                <caption class="visually-hidden">
+                  What changes on Easy, Normal and Hard
+                </caption>
+                <thead>
+                  <tr>
+                    <td></td>
+                    <th scope="col">Easy</th>
+                    <th scope="col">Normal</th>
+                    <th scope="col">Hard</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Starting supplies</th>
+                    <td>Plenty</td>
+                    <td>Some</td>
+                    <td>Very few</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Scavenging hauls</th>
+                    <td>Full</td>
+                    <td>Smaller</td>
+                    <td>Smallest</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Danger while scavenging</th>
+                    <td>Low</td>
+                    <td>Medium</td>
+                    <td>High</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">
+                      Hunger and thirst damage
+                      <span class="small muted">(with nothing left)</span>
+                    </th>
+                    <td>
+                      <span data-bal="difficulty.easy.starveDmg">10</span> a day
+                    </td>
+                    <td>
+                      <span data-bal="difficulty.normal.starveDmg">15</span> a
+                      day
+                    </td>
+                    <td>
+                      <span data-bal="difficulty.hard.starveDmg">20</span> a day
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Trader prices</th>
+                    <td>
+                      <span
+                        data-bal="difficulty.easy.tradeMarkup"
+                        data-bal-as="pctOver"
+                        >15%</span
+                      >
+                      extra
+                    </td>
+                    <td>
+                      <span
+                        data-bal="difficulty.normal.tradeMarkup"
+                        data-bal-as="pctOver"
+                        >15%</span
+                      >
+                      extra
+                    </td>
+                    <td>
+                      <span
+                        data-bal="difficulty.hard.tradeMarkup"
+                        data-bal-as="pctOver"
+                        >30%</span
+                      >
+                      extra
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Days between traders</th>
+                    <td>
+                      <span data-bal="difficulty.easy.traderGap.0">2</span>–<span
+                        data-bal="difficulty.easy.traderGap.1"
+                        >3</span
+                      >
+                    </td>
+                    <td>
+                      <span data-bal="difficulty.normal.traderGap.0">3</span
+                      >–<span data-bal="difficulty.normal.traderGap.1">4</span>
+                    </td>
+                    <td>
+                      <span data-bal="difficulty.hard.traderGap.0">4</span>–<span
+                        data-bal="difficulty.hard.traderGap.1"
+                        >6</span
+                      >
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Last night's horde</th>
+                    <td>
+                      about
+                      <span data-bal="difficulty.easy.lastNight">60</span>
+                    </td>
+                    <td>
+                      about
+                      <span data-bal="difficulty.normal.lastNight">65</span>
+                    </td>
+                    <td>
+                      about
+                      <span data-bal="difficulty.hard.lastNight">70</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Skipped mini-games won</th>
+                    <td>
+                      <span
+                        data-bal="difficulty.easy.autoWin"
+                        data-bal-as="pct"
+                        >70%</span
+                      >
+                    </td>
+                    <td>
+                      <span
+                        data-bal="difficulty.normal.autoWin"
+                        data-bal-as="pct"
+                        >55%</span
+                      >
+                    </td>
+                    <td>
+                      <span
+                        data-bal="difficulty.hard.autoWin"
+                        data-bal-as="pct"
+                        >40%</span
+                      >
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </section>
-          <!-- #endregion [S14] Difficulty -->
+          <!-- #endregion [S19] Difficulty -->
 
-          <!-- #region [S15] Skills & Traits -->
+          <!-- #region [S20] Skills & Traits -->
           <section id="skills" aria-labelledby="skills-h">
-            <!-- Explains the skills and traits -->
+            <!-- Skills and traits are discovered by playing, on purpose -->
             <h2 id="skills-h">Skills and traits</h2>
             <p>
               Every survivor has one skill and one trait. Some skills help with
-              a task or unlock event choices, and some were useful before the
-              world ended. Traits can help, hurt, or just be who someone is. All
-              you get is the description; the rest you find out by watching your
-              group.
+              a task or unlock event choices, and some were only useful before
+              the world ended. Traits can help, hurt, or just be who someone is.
+            </p>
+            <p class="callout callout-tip">
+              <strong>Watch your group.</strong> All you get is a description;
+              what each one really does, you find out by playing.
             </p>
           </section>
-          <!-- #endregion [S15] Skills & Traits -->
+          <!-- #endregion [S20] Skills & Traits -->
 
-          <!-- #region [S16] Mini-games -->
+          <!-- #region [S21] Mini-games -->
           <section id="mini-games" aria-labelledby="mini-games-h">
-            <h2 id="mini-games-h">Mini-games</h2>
             <!-- Explanation of the mini-game mechanics -->
-            <p style="margin-bottom: 1rem">
-              Some event choices start a short mini-game. Every mini-game tells
-              you what winning and losing mean before you press Start, and has a
-              Skip button that rolls the result instead. In Options you can skip
-              every mini-game, or just the dawn tally.
+            <h2 id="mini-games-h">Mini-games</h2>
+            <p>
+              Some event choices start a short mini-game. Each one tells you
+              what winning and losing mean before you press Start, and has a
+              <strong>Skip</strong> button that rolls the result instead. In
+              Options you can skip every mini-game, or just the dawn tally.
             </p>
-            <div class="grid-4">
+            <div class="htp-mg-grid">
               <div class="card">
                 <img
                   class="mg-card-art"
@@ -1834,10 +2375,10 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                 />
                 <h3>Tally</h3>
                 <p class="small muted">
-                  Every dawn you carve the day's mark on the wall. Stop the
-                  sweeping blade over the marked spot (click, Space or Enter);
-                  you get three tries. It starts slow and speeds up over the
-                  run. Clean marks lift morale, crooked ones lower it.
+                  Every dawn you carve the day's mark. Stop the sweeping blade
+                  over the marked spot (click, Space or Enter); you get three
+                  tries. It speeds up over the run. Clean marks lift morale,
+                  crooked ones lower it.
                 </p>
               </div>
               <div class="card">
@@ -1848,9 +2389,9 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                 />
                 <h3>Lockpick</h3>
                 <p class="small muted">
-                  The pins go up in one secret order. Click a pin: the right one
-                  clicks into place, a wrong one drops them all. Set every pin
-                  before time runs out to open the crate.
+                  The pins go up in one secret order. The right pin clicks into
+                  place; a wrong one drops them all. Set every pin before time
+                  runs out.
                 </p>
               </div>
               <div class="card">
@@ -1863,8 +2404,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                 <p class="small muted">
                   Click the zombies before they reach the wall. One hit takes
                   each one down, and missing costs nothing. Built walls make the
-                  wall in the mini-game stronger. Mouse or touch only: keyboard
-                  players can Skip.
+                  wall stronger. Mouse or touch only: keyboard players can Skip.
                 </p>
               </div>
               <div class="card">
@@ -1876,13 +2416,11 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                 <h3>Search</h3>
                 <p class="small muted">
                   Click spots to search a room. Empty spots show how many
-                  supplies are next to them, like Minesweeper. Zombies hide here
-                  too, and a bite costs a search and some health. Lose, and you
-                  have to run for it (see Run).
+                  supplies are next to them, like Minesweeper. A hidden zombie's
+                  bite costs a search and some health. Lose, and you have to
+                  Run.
                 </p>
               </div>
-              <!-- The six newer games borrow event pictures for now (cropped
-                   with mg-card-art-crop); swap in their own art when it's ready. -->
               <div class="card">
                 <img
                   class="mg-card-art"
@@ -1891,10 +2429,9 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                 />
                 <h3>Sneak</h3>
                 <p class="small muted">
-                  Cross a street full of the dead one square at a time. They
-                  turn together on a beat: shaded squares are what they see now,
-                  dashed squares where they'll look next. Get seen too often and
-                  the street wakes up.
+                  Cross a street of the dead one square at a time. Shaded
+                  squares are what they see now, dashed squares where they'll
+                  look next. Get seen too often and the street wakes up.
                 </p>
               </div>
               <div class="card">
@@ -1917,9 +2454,9 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                 />
                 <h3>Radio</h3>
                 <p class="small muted">
-                  Tune the dial until the static clears and hold it there, then
-                  decode the Morse with the code card. A wrong letter costs a
-                  few seconds.
+                  Tune the dial until the static clears and hold it, then decode
+                  the Morse with the code card. A wrong letter costs a few
+                  seconds.
                 </p>
               </div>
               <div class="card">
@@ -1930,9 +2467,9 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                 />
                 <h3>Run</h3>
                 <p class="small muted">
-                  Jump, duck or shove past everything in your way as it reaches
-                  you. Every stumble lets the horde close in. It also follows a
-                  lost Search: get caught and you drop some of what you found.
+                  Jump, duck or shove past everything in your way. Every stumble
+                  lets the horde close in. After a lost Search, getting caught
+                  drops some of what you found.
                 </p>
               </div>
               <div class="card">
@@ -1944,8 +2481,8 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
                 <h3>Watch</h3>
                 <p class="small muted">
                   Shapes move in the dark for a moment. Click where you saw one.
-                  Every one you miss joins tonight's horde, and too many false
-                  alarms wake the whole shelter.
+                  Every one you miss joins tonight's horde; too many false
+                  alarms wake the shelter.
                 </p>
               </div>
               <div class="card">
@@ -1962,59 +2499,67 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
               </div>
             </div>
           </section>
-          <!-- #endregion [S16] Mini-games -->
+          <!-- #endregion [S21] Mini-games -->
 
-          <!-- #region [S17] Controls -->
+          <!-- #region [S22] Controls -->
           <section id="controls" aria-labelledby="controls-h">
+            <!-- Mouse and keyboard controls -->
             <h2 id="controls-h">Controls</h2>
-            <!-- Explanation of the controls for both mouse and keyboard -->
-            <p class="small muted">
-              The game can be played with either a mouse or keyboard. The
-              following table shows the controls for each input method.
-            </p>
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Action</th>
-                  <th scope="col">Mouse</th>
-                  <th scope="col">Keyboard</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Move between controls</td>
-                  <td>—</td>
-                  <td>Tab</td>
-                </tr>
-                <tr>
-                  <td>Switch game tabs</td>
-                  <td>Click a tab</td>
-                  <td>Left and Right arrows</td>
-                </tr>
-                <tr>
-                  <td>Select</td>
-                  <td>Click</td>
-                  <td>Enter or Space</td>
-                </tr>
-                <tr>
-                  <td>Open the menu (the run waits)</td>
-                  <td>Menu button</td>
-                  <td>Esc</td>
-                </tr>
-                <tr>
-                  <td>Mute or unmute</td>
-                  <td>Speaker button</td>
-                  <td>M</td>
-                </tr>
-                <tr>
-                  <td>Show text that's still typing</td>
-                  <td>Click the text</td>
-                  <td>—</td>
-                </tr>
-              </tbody>
-            </table>
+            <p>Play with a mouse, touch or the keyboard.</p>
+            <div class="table-scroll">
+              <table class="htp-table controls-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Action</th>
+                    <th scope="col">Mouse or touch</th>
+                    <th scope="col">Keyboard</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Move between controls</th>
+                    <td class="muted">—</td>
+                    <td><kbd>Tab</kbd></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Switch game tabs</th>
+                    <td>Click a tab</td>
+                    <td><kbd>←</kbd> <kbd>→</kbd></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Select</th>
+                    <td>Click</td>
+                    <td><kbd>Enter</kbd> or <kbd>Space</kbd></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Open the menu (the run waits)</th>
+                    <td>Menu button</td>
+                    <td><kbd>Esc</kbd></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Mute or unmute</th>
+                    <td>Speaker button</td>
+                    <td><kbd>M</kbd></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Show text that's still typing</th>
+                    <td>Click the text</td>
+                    <td class="muted">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </section>
-          <!-- #endregion [S17] Controls -->
+          <!-- #endregion [S22] Controls -->
+
+          <p class="htp-end">
+            <a class="btn" data-sound="click" href="#quick-start"
+              >↑ Back to the top</a
+            >
+            <a class="btn btn-primary" data-sound="click" href="new-game.html"
+              >Start a new game</a
+            >
+          </p>
         </div>
       </div>
     </main>

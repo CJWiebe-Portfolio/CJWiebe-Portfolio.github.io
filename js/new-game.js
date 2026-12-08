@@ -26,6 +26,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
 [S6] Editing Survivors
 [S7] Form Defaults & Reroll
 [S8] Start Game
+[S9] Summary Bar
 =========================================================
 */
 
@@ -318,6 +319,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     list.innerHTML = survivors.map(card).join("");
     if (focused && document.getElementById(focused))
       document.getElementById(focused).focus();
+    updateSummary();
   }
   // #endregion [S5] Render Survivor List
 
@@ -423,4 +425,35 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
 
   roll();
   // #endregion [S8] Start Game
+
+  // #region [S9] Summary Bar
+  // The bar at the bottom of the page sums up the run you're about to start:
+  // shelter, difficulty, length and the group (and the seed, if one is set).
+  var summaryEl = document.getElementById("setup-summary");
+  function updateSummary() {
+    if (!summaryEl || !form) return;
+    var data = new FormData(form);
+    var diff = String(data.get("difficulty") || "");
+    var parts = [
+      String(data.get("shelter") || "").trim() ||
+        form.elements.shelter.placeholder,
+      diff.charAt(0).toUpperCase() + diff.slice(1),
+      data.get("length") + " days",
+      survivors
+        .map(function (s) {
+          return String(s.name || "").trim() || s.rolledName;
+        })
+        .join(", "),
+    ];
+    if (settings.seed) parts.push("seed " + settings.seed);
+    summaryEl.innerHTML =
+      "<strong>" +
+      AT.escapeHtml(parts[0]) +
+      "</strong> · " +
+      parts.slice(1).map(AT.escapeHtml).join(" · ");
+  }
+  form.addEventListener("input", updateSummary);
+  form.addEventListener("change", updateSummary);
+  updateSummary();
+  // #endregion [S9] Summary Bar
 })();
