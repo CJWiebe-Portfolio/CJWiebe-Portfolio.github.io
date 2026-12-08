@@ -125,7 +125,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
         title: "How to Play Another Tally",
         text:
           "Welcome to day 1 of Another Tally. This a short guided tutorial on how to play the game. " +
-          "It is strongly recommended that new players read through it all. Hovering over things displays additional info." +
+          "It is strongly recommended that new players read through it all. Hovering over things displays additional info. " +
           "You can skip any step, or turn the tutorial off with the <strong>?</strong> button in the top bar. " +
           "Another tally is played in 4 phases (day, dusk, night, dawn) over each day, for the amount of days you selected.",
       },
@@ -250,7 +250,8 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
         target: ["html.m-sheet .m-today-btn", ".side"],
         title: "Check the plan",
         text:
-          "Today sums up who's doing what, what the group eats and drinks " +
+          "The Today tab on the right, sums up the takes assigned to each survivor, " +
+          "shows how much food and water your group will consume " +
           "at dusk, and tonight's defense against the horde.",
       },
       {
@@ -398,8 +399,10 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
           target: ["#panel-trade .card", "#panel-trade"],
           title: "Trading",
           text:
-            "Now and then a trader passes by. Swap what you have plenty of " +
-            "for what you're short on. The tab shows a badge while one is here.",
+            "Keep a watch out for traders, as they will come by periodically. You can trade some of your excess items " +
+            "for what you're short on. When there is a trader present, the Trade tab will show a badge of how long they will stay while one is here. " +
+            "Your camps inventory is on the left, and the traders inventory is on the right. At least one item must be selected from each side to make a trade, " +
+            "otherwise the Deal bar will be black. The trader will accept the trade if the total value of the items is each side is equal in value or in benefit to them.",
         },
       ],
     },
@@ -411,8 +414,8 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
           target: ["#panel-log .card", "#panel-log"],
           title: "The log",
           text:
-            "Everything that has happened, day by day. Missed something in " +
-            "a report? It's here.",
+            "This is your daily log, almost all text within the game is recorded here. If you missed something in " +
+            "a report? It's information will be here for your reference.",
         },
       ],
     },
@@ -437,14 +440,15 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     "report-dusk": {
       title: "The Dusk report",
       text:
-        "What the day's tasks did: supplies in and out, building, and how " +
-        "everyone is. Continue moves on to the night.",
+        "This shows the results of the actions taken during the day phase; " +
+        "the supplies that went in and out, the finishing of building actions, and how " +
+        "everyone is feeling. Press continue to move on to the night phase.",
     },
     event: {
       title: "Night events",
       text:
-        "Every night brings one. Click the text to show it all, then pick " +
-        "a choice. Some choices come back later in the run.",
+        "Every night a random event will occur. Read through the situation, then make a decision on what your group should do. " +
+        "<strong>Note:</strong> Some choices require survivors with specific skills, others require you to play a mini-game, and others give you benefits or penalties.",
     },
     mg: {
       title: "Mini-games",
@@ -455,14 +459,14 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     "mg-tally": {
       title: "Carve the tally",
       text:
-        "Each morning you carve a mark for the day. A clean mark is good " +
-        "for the group's spirits.",
+        "Every morning you will have to carve a mark on the wall to start the day. If you make a clean mark, your group will receive a boost " +
+        "to all of their morals. A bad mark will lower their morals. If you skip the mini-game, the result will be random.",
     },
     "report-dawn": {
       title: "The Dawn report",
       text:
-        "How the night went: the event, the horde against your walls, and " +
-        "who got hurt. Then a new day starts.",
+        "This shows the results of the night phase: the results of the event, the results of the horde against your walls, and " +
+        "if anyone got hurt from the event or horde. Press the 'Carve the tally' button to proceed to the next day.",
     },
     "report-morning": {
       title: "Morning events",

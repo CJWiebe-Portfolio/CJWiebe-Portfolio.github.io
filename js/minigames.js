@@ -164,8 +164,24 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
   // Used by Sneak, Run and Watch (Defense has its own, see [S2]).
   function zombieSvg(x, y, w, h) {
     return zombieArtReady()
-      ? '<image href="' + ZOMBIE_ART + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"/>'
-      : '<text x="' + (x + w / 2) + '" y="' + (y + h * 0.8) + '" font-size="' + h * 0.8 + '" text-anchor="middle">🧟</text>';
+      ? '<image href="' +
+          ZOMBIE_ART +
+          '" x="' +
+          x +
+          '" y="' +
+          y +
+          '" width="' +
+          w +
+          '" height="' +
+          h +
+          '"/>'
+      : '<text x="' +
+          (x + w / 2) +
+          '" y="' +
+          (y + h * 0.8) +
+          '" font-size="' +
+          h * 0.8 +
+          '" text-anchor="middle">🧟</text>';
   }
   function zombieHtml() {
     return zombieArtReady()
@@ -196,7 +212,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     b.querySelector("span").textContent = summary;
     arena.appendChild(b);
   }
-// #endregion [S1] Shared Utilities
+  // #endregion [S1] Shared Utilities
 
   // #region [S2] Defense Mini-game
   /* 
@@ -224,7 +240,10 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     var spawnMs = byDifficulty(o.difficulty, T.spawnMs);
     var hitDamage = byDifficulty(o.difficulty, T.hitDamage);
     var wallMax = T.wallMax;
-    var wall = Math.min(wallMax, T.wallStart + (o.wallLevel || 0) * T.wallPerLevel);
+    var wall = Math.min(
+      wallMax,
+      T.wallStart + (o.wallLevel || 0) * T.wallPerLevel,
+    );
     var WALL_X = 6; // percent: where a zombie hits the wall
     // Every zombie goes down with one hit by hand. There's no ammo, no jams,
     // and no penalty for missing: a swing at nothing just whiffs.
@@ -252,7 +271,9 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
             100 / LANES +
             '%">' +
             (laneKeys
-              ? '<span class="mg-lane-key" aria-hidden="true">' + (i + 1) + "</span>"
+              ? '<span class="mg-lane-key" aria-hidden="true">' +
+                (i + 1) +
+                "</span>"
               : "") +
             "</div>"
           );
@@ -288,7 +309,8 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
       el.setAttribute("aria-label", "Zombie in lane " + (lane + 1));
       if (zombieArtReady()) {
         el.classList.add("has-art");
-        el.innerHTML = '<img src="' + ZOMBIE_ART + '" alt="" draggable="false">';
+        el.innerHTML =
+          '<img src="' + ZOMBIE_ART + '" alt="" draggable="false">';
       } else el.textContent = "🧟";
       el.style.top = ((lane + 0.5) * 100) / LANES + "%";
       var z = {
@@ -312,7 +334,10 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
       // Some of them shout as they come out (not all, or it's a wall of noise).
       // Quieter than they were: playtesters found them much louder than the other zombies.
       if (Math.random() < (T.shoutChance == null ? 0.2 : T.shoutChance))
-        sfx("zombieShout", { gap: 1200, volume: T.shoutVolume == null ? 0.35 : T.shoutVolume });
+        sfx("zombieShout", {
+          gap: 1200,
+          volume: T.shoutVolume == null ? 0.35 : T.shoutVolume,
+        });
       if (spawned < total)
         spawnTimer = setTimeout(spawn, spawnMs * (0.6 + o.rng() * 0.8));
     }
@@ -806,7 +831,11 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
               (n === 1 ? " is" : " are") +
               " hidden next to it.") +
           (nz
-            ? " You can hear " + nz + " zombie" + (nz === 1 ? "" : "s") + " close by."
+            ? " You can hear " +
+              nz +
+              " zombie" +
+              (nz === 1 ? "" : "s") +
+              " close by."
             : "");
       }
       stats();
@@ -886,7 +915,11 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
           : "You found nothing.") +
         (won ? "" : " Not enough before the dead caught up.") +
         (bitten.length
-          ? " Bitten " + bitten.length + " time" + (bitten.length === 1 ? "" : "s") + "."
+          ? " Bitten " +
+            bitten.length +
+            " time" +
+            (bitten.length === 1 ? "" : "s") +
+            "."
           : "");
       showBanner(o.arena, won, summary);
       o.done({
@@ -961,10 +994,12 @@ The result adds mark (the new mark's number) and fifth (true for a slash).
     var fifth = n % 5 === 4;
     var T = tune("tally");
     var zoneW = byDifficulty(o.difficulty, T.zone) * (fifth ? T.fifthZone : 1);
-    var period = byDifficulty(o.difficulty, T.period) * (fifth ? T.fifthPeriod : 1); // ms for one sweep there and back
+    var period =
+      byDifficulty(o.difficulty, T.period) * (fifth ? T.fifthPeriod : 1); // ms for one sweep there and back
     // Slow on the first dawns, faster as the run goes on (rampStart to rampEnd).
     var progress = o.length > 1 ? Math.min(1, n / (o.length - 1)) : 0;
-    period *= (T.rampStart || 1) + ((T.rampEnd || 1) - (T.rampStart || 1)) * progress;
+    period *=
+      (T.rampStart || 1) + ((T.rampEnd || 1) - (T.rampStart || 1)) * progress;
     var seconds = T.seconds;
     var tries = T.tries;
     var running = false,
@@ -1079,11 +1114,19 @@ The result adds mark (the new mark's number) and fifth (true for a slash).
       if (!won) sfx("rustyMetal", { delay: 250 });
       var summary = won
         ? fifth
-          ? "Five down. The slash cuts clean through the group: tally " + (n + 1) + "."
+          ? "Five down. The slash cuts clean through the group: tally " +
+            (n + 1) +
+            "."
           : "A clean mark. Tally " + (n + 1) + " is on the wall."
         : "The blade slipped. Tally " + (n + 1) + " came out crooked.";
       showBanner(o.arena, won, summary);
-      o.done({ won: won, summary: summary, reward: {}, mark: n + 1, fifth: fifth });
+      o.done({
+        won: won,
+        summary: summary,
+        reward: {},
+        mark: n + 1,
+        fifth: fifth,
+      });
     }
 
     // The controller game.js uses: start() when the player presses Start,
@@ -1208,7 +1251,13 @@ it always needs some timing (no route that avoids every cone at every turn).
       });
       spots.forEach(function (i) {
         if (walkers.length >= want) return;
-        if (blocked[i] || walkerAt[i] || dist(i, START) < 3 || dist(i, EXIT) < 2) return;
+        if (
+          blocked[i] ||
+          walkerAt[i] ||
+          dist(i, START) < 3 ||
+          dist(i, EXIT) < 2
+        )
+          return;
         var d = randInt(rng, 0, 3);
         var sweep = rng() < 0.4; // looks back and forth instead of turning round
         var spin = rng() < 0.5 ? 1 : 3; // clockwise or anticlockwise
@@ -1222,9 +1271,15 @@ it always needs some timing (no route that avoids every cone at every turn).
       walkers.forEach(function (w) {
         for (var p = 0; p < 4; p++) cone(w.at, w.dirs[p], blocked, seen[p]);
       });
-      last = { blocked: blocked, walkerAt: walkerAt, walkers: walkers, seen: seen };
+      last = {
+        blocked: blocked,
+        walkerAt: walkerAt,
+        walkers: walkers,
+        seen: seen,
+      };
       // The start is always safe, there's a way across, and it needs timing.
-      if (seen[0][START] || seen[1][START] || seen[2][START] || seen[3][START]) continue;
+      if (seen[0][START] || seen[1][START] || seen[2][START] || seen[3][START])
+        continue;
       if (!crossable(seen, walkerAt, blocked, false)) continue;
       if (tries < 250 && crossable(seen, walkerAt, blocked, true)) continue;
       return last;
@@ -1261,28 +1316,57 @@ it always needs some timing (no route that avoids every cone at every turn).
     // Drawn as one SVG, 10 units to a square, so it fits any arena size.
     o.arena.className = "mg-canvas mg-sneak";
     var svg =
-      '<svg class="mg-board" viewBox="0 0 ' + COLS * 10 + " " + ROWS * 10 +
-      '" role="img" aria-label="A street ' + COLS + " squares wide and " + ROWS +
+      '<svg class="mg-board" viewBox="0 0 ' +
+      COLS * 10 +
+      " " +
+      ROWS * 10 +
+      '" role="img" aria-label="A street ' +
+      COLS +
+      " squares wide and " +
+      ROWS +
       ' deep. You start bottom left; the way out is top right.">';
     for (var i = 0; i < COLS * ROWS; i++) {
       svg +=
-        '<rect class="mg-cell' + (L.blocked[i] ? " block" : "") + (i === EXIT ? " exit" : "") +
-        '" data-i="' + i + '" x="' + ((i % COLS) * 10 + 0.4) + '" y="' + (Math.floor(i / COLS) * 10 + 0.4) +
+        '<rect class="mg-cell' +
+        (L.blocked[i] ? " block" : "") +
+        (i === EXIT ? " exit" : "") +
+        '" data-i="' +
+        i +
+        '" x="' +
+        ((i % COLS) * 10 + 0.4) +
+        '" y="' +
+        (Math.floor(i / COLS) * 10 + 0.4) +
         '" width="9.2" height="9.2" rx="1.2"/>';
     }
     svg +=
-      '<text class="mg-exit-label" x="' + ((COLS - 1) * 10 + 5) + '" y="6.2" text-anchor="middle">EXIT</text>';
+      '<text class="mg-exit-label" x="' +
+      ((COLS - 1) * 10 + 5) +
+      '" y="6.2" text-anchor="middle">EXIT</text>';
     L.walkers.forEach(function (w, n) {
       var x = (w.at % COLS) * 10 + 5,
         y = Math.floor(w.at / COLS) * 10 + 5;
       w.deg = w.dirs[0] * 90;
       svg +=
-        '<g class="mg-walker" transform="translate(' + x + " " + y + ')">' +
-        '<path class="mg-facing" data-w="' + n + '" d="M0 -6.4 L-2.6 -3.6 L2.6 -3.6 Z" style="transform: rotate(' + w.deg + 'deg)"/>' +
+        '<g class="mg-walker" transform="translate(' +
+        x +
+        " " +
+        y +
+        ')">' +
+        '<path class="mg-facing" data-w="' +
+        n +
+        '" d="M0 -6.4 L-2.6 -3.6 L2.6 -3.6 Z" style="transform: rotate(' +
+        w.deg +
+        'deg)"/>' +
         '<circle class="mg-walker-disc" r="4.1"/>' +
-        zombieSvg(-3.6, -4, 7.2, 8) + "</g>";
+        zombieSvg(-3.6, -4, 7.2, 8) +
+        "</g>";
     });
-    svg += '<g class="mg-you" style="transform: translate(' + 5 + "px," + ((ROWS - 1) * 10 + 5) + 'px)"><circle r="3"/></g>';
+    svg +=
+      '<g class="mg-you" style="transform: translate(' +
+      5 +
+      "px," +
+      ((ROWS - 1) * 10 + 5) +
+      'px)"><circle r="3"/></g>';
     svg += "</svg>";
     o.arena.innerHTML =
       svg +
@@ -1290,7 +1374,9 @@ it always needs some timing (no route that avoids every cone at every turn).
 
     var board = o.arena.querySelector(".mg-board");
     var cells = Array.prototype.slice.call(board.querySelectorAll(".mg-cell"));
-    var facing = Array.prototype.slice.call(board.querySelectorAll(".mg-facing"));
+    var facing = Array.prototype.slice.call(
+      board.querySelectorAll(".mg-facing"),
+    );
     var youEl = board.querySelector(".mg-you");
     var msg = o.arena.querySelector(".mg-msg");
 
@@ -1321,7 +1407,11 @@ it always needs some timing (no route that avoids every cone at every turn).
         c.classList.toggle("warn", Boolean(next[n]) && !now[n]);
       });
       youEl.style.transform =
-        "translate(" + (colOf(you) * 10 + 5) + "px," + (rowOf(you) * 10 + 5) + "px)";
+        "translate(" +
+        (colOf(you) * 10 + 5) +
+        "px," +
+        (rowOf(you) * 10 + 5) +
+        "px)";
       youEl.classList.toggle("exposed", Boolean(now[you]));
     }
     draw();
@@ -1350,7 +1440,12 @@ it always needs some timing (no route that avoids every cone at every turn).
       if (n === -1) return;
       you = n;
       nextStep = now + T.stepMs;
-      sfx("carefulWalking", { channel: "searching", replace: true, fade: 120, volume: 0.5 });
+      sfx("carefulWalking", {
+        channel: "searching",
+        replace: true,
+        fade: 120,
+        volume: 0.5,
+      });
       draw();
       stats();
       if (you === EXIT) return finish(true);
@@ -1381,7 +1476,8 @@ it always needs some timing (no route that avoids every cone at every turn).
       if (spotted >= spottedMax) return finish(false, "seen");
       msg.textContent =
         "One of them saw you! Get out of sight before they turn again (" +
-        (spottedMax - spotted) + " more and you're caught).";
+        (spottedMax - spotted) +
+        " more and you're caught).";
     }
     // Every walker turns to its next direction.
     function turn() {
@@ -1405,7 +1501,20 @@ it always needs some timing (no route that avoids every cone at every turn).
       e.preventDefault();
       toward(Number(c.dataset.i));
     });
-    var KEYS = { ArrowUp: 0, w: 0, W: 0, ArrowRight: 1, d: 1, D: 1, ArrowDown: 2, s: 2, S: 2, ArrowLeft: 3, a: 3, A: 3 };
+    var KEYS = {
+      ArrowUp: 0,
+      w: 0,
+      W: 0,
+      ArrowRight: 1,
+      d: 1,
+      D: 1,
+      ArrowDown: 2,
+      s: 2,
+      S: 2,
+      ArrowLeft: 3,
+      a: 3,
+      A: 3,
+    };
     function onKey(e) {
       if (!(e.key in KEYS)) return;
       e.preventDefault();
@@ -1423,7 +1532,11 @@ it always needs some timing (no route that avoids every cone at every turn).
       stop();
       var summary = won
         ? "You slipped across the street" +
-          (spotted ? ", though they saw you " + (spotted === 1 ? "once" : spotted + " times") : " without a sound") + "."
+          (spotted
+            ? ", though they saw you " +
+              (spotted === 1 ? "once" : spotted + " times")
+            : " without a sound") +
+          "."
         : why === "seen"
           ? "They saw you. The whole street turned your way and you had to run for it."
           : "Time ran out. The street filled up around you and you had to back off.";
@@ -1569,7 +1682,8 @@ it back.
       return Boolean(on[END]) && Boolean(wires(END) & 2);
     }
     // Never start already solved.
-    for (var guard = 0; guard < 4 && solved(powered()); guard++) turns[START] += 1;
+    for (var guard = 0; guard < 4 && solved(powered()); guard++)
+      turns[START] += 1;
 
     var shorts = 0,
       running = false,
@@ -1582,21 +1696,45 @@ it back.
       H = ROWS * 10;
     var EDGE = ["M0 0V-5", "M0 0H5", "M0 0V5", "M0 0H-5"];
     var svg =
-      '<svg class="mg-board" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Wire tiles between a battery on the left and a motor on the right">' +
-      '<g class="mg-batt" transform="translate(5 ' + (startRow * 10 + 5) + ')"><rect x="-4" y="-3" width="7" height="6" rx="1"/><path d="M3 0H5"/><text y="1" text-anchor="middle">BATT</text></g>' +
-      '<g class="mg-motor" transform="translate(' + (W - 5) + " " + (endRow * 10 + 5) + ')"><rect x="-3" y="-3" width="7" height="6" rx="1"/><path d="M-5 0H-3"/><text x="0.5" y="1" text-anchor="middle">MOTOR</text></g>';
+      '<svg class="mg-board" viewBox="0 0 ' +
+      W +
+      " " +
+      H +
+      '" role="img" aria-label="Wire tiles between a battery on the left and a motor on the right">' +
+      '<g class="mg-batt" transform="translate(5 ' +
+      (startRow * 10 + 5) +
+      ')"><rect x="-4" y="-3" width="7" height="6" rx="1"/><path d="M3 0H5"/><text y="1" text-anchor="middle">BATT</text></g>' +
+      '<g class="mg-motor" transform="translate(' +
+      (W - 5) +
+      " " +
+      (endRow * 10 + 5) +
+      ')"><rect x="-3" y="-3" width="7" height="6" rx="1"/><path d="M-5 0H-3"/><text x="0.5" y="1" text-anchor="middle">MOTOR</text></g>';
     for (var i = 0; i < N; i++) {
       var d = "";
       for (var b = 0; b < 4; b++) if (base[i] & BITS[b]) d += EDGE[b];
       svg +=
-        '<g class="mg-wire' + (frayed[i] ? " frayed" : "") + '" data-i="' + i +
-        '" transform="translate(' + ((i % COLS) * 10 + 15) + " " + (Math.floor(i / COLS) * 10 + 5) + ')">' +
+        '<g class="mg-wire' +
+        (frayed[i] ? " frayed" : "") +
+        '" data-i="' +
+        i +
+        '" transform="translate(' +
+        ((i % COLS) * 10 + 15) +
+        " " +
+        (Math.floor(i / COLS) * 10 + 5) +
+        ')">' +
         '<rect class="mg-wire-bg" x="-4.6" y="-4.6" width="9.2" height="9.2" rx="1"/>' +
-        '<g class="mg-wire-turn" style="transform: rotate(' + turns[i] * 90 + 'deg)"><path d="' + d + '"/><circle r="0.9"/></g>' +
-        (frayed[i] ? '<path class="mg-fray" d="M2.6 -4.2 L1.4 -2.6 H2.8 L1.6 -1"/>' : "") +
+        '<g class="mg-wire-turn" style="transform: rotate(' +
+        turns[i] * 90 +
+        'deg)"><path d="' +
+        d +
+        '"/><circle r="0.9"/></g>' +
+        (frayed[i]
+          ? '<path class="mg-fray" d="M2.6 -4.2 L1.4 -2.6 H2.8 L1.6 -1"/>'
+          : "") +
         "</g>";
     }
-    svg += '<rect class="mg-cursor" x="0" y="0" width="9.8" height="9.8" rx="1.4"/></svg>';
+    svg +=
+      '<rect class="mg-cursor" x="0" y="0" width="9.8" height="9.8" rx="1.4"/></svg>';
     o.arena.innerHTML =
       svg +
       '<p class="mg-msg" aria-live="polite">Click a tile to turn it (right-click turns it back). Keyboard: arrow keys and Space.</p>';
@@ -1622,7 +1760,11 @@ it back.
         return live[i];
       }).length;
       o.ui.statA("Shorts", shorts + "/" + shortsMax);
-      o.ui.statB("Power", (reached / path.length) * 100, Math.round((reached / path.length) * 100) + "%");
+      o.ui.statB(
+        "Power",
+        (reached / path.length) * 100,
+        Math.round((reached / path.length) * 100) + "%",
+      );
     }
     draw();
     stats();
@@ -1657,7 +1799,9 @@ it back.
         stats();
         if (shorts >= shortsMax) return finish(false, "dead");
         msg.textContent =
-          "Sparks! A frayed wire shorted out (−" + shortSeconds + " seconds). Turn it away from the power.";
+          "Sparks! A frayed wire shorted out (−" +
+          shortSeconds +
+          " seconds). Turn it away from the power.";
       }
       stats();
       // The same turn can short a frayed tile and still finish the circuit.
@@ -1705,7 +1849,10 @@ it back.
       if (!running) return;
       stop();
       var summary = won
-        ? "Sparks, a cough, and it caught. It's running" + (shorts ? " (after " + shorts + " short" + (shorts === 1 ? "" : "s") + ")." : ".")
+        ? "Sparks, a cough, and it caught. It's running" +
+          (shorts
+            ? " (after " + shorts + " short" + (shorts === 1 ? "" : "s") + ")."
+            : ".")
         : why === "dead"
           ? "One short too many. The battery's dead."
           : "Time ran out before you could get it going.";
@@ -1738,16 +1885,71 @@ find the current pattern on the code card and click it, or type the letter.
 A wrong letter costs a few seconds.
 */
   var MORSE = {
-    A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.", G: "--.", H: "....",
-    I: "..", J: ".---", K: "-.-", L: ".-..", M: "--", N: "-.", O: "---", P: ".--.",
-    Q: "--.-", R: ".-.", S: "...", T: "-", U: "..-", V: "...-", W: ".--", X: "-..-",
-    Y: "-.--", Z: "--..",
+    A: ".-",
+    B: "-...",
+    C: "-.-.",
+    D: "-..",
+    E: ".",
+    F: "..-.",
+    G: "--.",
+    H: "....",
+    I: "..",
+    J: ".---",
+    K: "-.-",
+    L: ".-..",
+    M: "--",
+    N: "-.",
+    O: "---",
+    P: ".--.",
+    Q: "--.-",
+    R: ".-.",
+    S: "...",
+    T: "-",
+    U: "..-",
+    V: "...-",
+    W: ".--",
+    X: "-..-",
+    Y: "-.--",
+    Z: "--..",
   };
   // Messages by length. Rewrite freely: any word of 4, 5 or 6 capital letters.
   var RADIO_WORDS = {
-    4: ["HELP", "FOOD", "SAFE", "RAIL", "ROOF", "WEST", "EAST", "MEDS", "AMMO", "DOCK", "GATE", "PARK"],
-    5: ["NORTH", "SOUTH", "WATER", "CACHE", "TRUCK", "RIVER", "TOWER", "DEPOT", "FERRY", "STORE"],
-    6: ["BRIDGE", "CONVOY", "SUPPLY", "CHURCH", "CLINIC", "CELLAR", "SCHOOL", "HANGAR"],
+    4: [
+      "HELP",
+      "FOOD",
+      "SAFE",
+      "RAIL",
+      "ROOF",
+      "WEST",
+      "EAST",
+      "MEDS",
+      "AMMO",
+      "DOCK",
+      "GATE",
+      "PARK",
+    ],
+    5: [
+      "NORTH",
+      "SOUTH",
+      "WATER",
+      "CACHE",
+      "TRUCK",
+      "RIVER",
+      "TOWER",
+      "DEPOT",
+      "FERRY",
+      "STORE",
+    ],
+    6: [
+      "BRIDGE",
+      "CONVOY",
+      "SUPPLY",
+      "CHURCH",
+      "CLINIC",
+      "CELLAR",
+      "SCHOOL",
+      "HANGAR",
+    ],
   };
   // ".-" as it's shown (· −) and as a screen reader reads it (dot dash).
   function morseText(code) {
@@ -1774,11 +1976,15 @@ A wrong letter costs a few seconds.
       Object.keys(MORSE).filter(function (l) {
         return letters.indexOf(l) === -1;
       }),
-    ).slice(0, Math.max(0, byDifficulty(o.difficulty, T.card) - letters.length));
+    ).slice(
+      0,
+      Math.max(0, byDifficulty(o.difficulty, T.card) - letters.length),
+    );
     var card = letters.concat(decoys).sort();
     // Where the station is (88.0 to 108.0 MHz, kept in tenths) and where the dial starts.
     var target = 890 + o.rng() * 180;
-    var dial = target > 980 ? 880 + randInt(o.rng, 0, 40) : 1080 - randInt(o.rng, 0, 40);
+    var dial =
+      target > 980 ? 880 + randInt(o.rng, 0, 40) : 1080 - randInt(o.rng, 0, 40);
     var driftWay = o.rng() < 0.5 ? 1 : -1;
     var part = "tune",
       held = 0,
@@ -1796,12 +2002,15 @@ A wrong letter costs a few seconds.
     for (var f = 88; f <= 108; f++) {
       var x = 10 + (f - 88) * 9;
       ticks += '<path d="M' + x + " " + (f % 2 ? 26 : 22) + 'V30"/>';
-      if (f % 4 === 0) ticks += '<text x="' + x + '" y="18" text-anchor="middle">' + f + "</text>";
+      if (f % 4 === 0)
+        ticks +=
+          '<text x="' + x + '" y="18" text-anchor="middle">' + f + "</text>";
     }
     o.arena.innerHTML =
       '<div class="mg-radio-tune">' +
       '<svg class="mg-dial" viewBox="0 0 200 34" aria-hidden="true"><rect x="1" y="1" width="198" height="32" rx="4"/>' +
-      ticks + '<path class="mg-needle" d="M0 3V31"/></svg>' +
+      ticks +
+      '<path class="mg-needle" d="M0 3V31"/></svg>' +
       '<svg class="mg-wave" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path/></svg>' +
       '<label class="mg-tuner"><span>Tune <strong class="mg-freq"></strong> MHz</span>' +
       '<input type="range" min="880" max="1080" step="1" disabled aria-label="Radio dial"></label>' +
@@ -1827,8 +2036,18 @@ A wrong letter costs a few seconds.
       card
         .map(function (l) {
           return (
-            '<button type="button" data-sound="none" data-letter="' + l + '" disabled aria-label="' + l + ": " + morseSaid(MORSE[l]) + '">' +
-            "<b>" + l + "</b><span>" + morseText(MORSE[l]) + "</span></button>"
+            '<button type="button" data-sound="none" data-letter="' +
+            l +
+            '" disabled aria-label="' +
+            l +
+            ": " +
+            morseSaid(MORSE[l]) +
+            '">' +
+            "<b>" +
+            l +
+            "</b><span>" +
+            morseText(MORSE[l]) +
+            "</span></button>"
           );
         })
         .join("") +
@@ -1841,19 +2060,33 @@ A wrong letter costs a few seconds.
       needle = o.arena.querySelector(".mg-needle"),
       wave = o.arena.querySelector(".mg-wave path"),
       freq = o.arena.querySelector(".mg-freq"),
-      groups = Array.prototype.slice.call(o.arena.querySelectorAll(".mg-morse span")),
-      boxes = Array.prototype.slice.call(o.arena.querySelectorAll(".mg-decoded span")),
-      keys = Array.prototype.slice.call(o.arena.querySelectorAll(".mg-codecard button")),
+      groups = Array.prototype.slice.call(
+        o.arena.querySelectorAll(".mg-morse span"),
+      ),
+      boxes = Array.prototype.slice.call(
+        o.arena.querySelectorAll(".mg-decoded span"),
+      ),
+      keys = Array.prototype.slice.call(
+        o.arena.querySelectorAll(".mg-codecard button"),
+      ),
       msg = o.arena.querySelector(".mg-msg");
     input.value = Math.round(dial);
 
     function stats() {
       if (part === "tune") {
         o.ui.statA("Signal", Math.round(signal * 100) + "%");
-        o.ui.statB("Lock", (held / holdMs) * 100, Math.round((held / holdMs) * 100) + "%");
+        o.ui.statB(
+          "Lock",
+          (held / holdMs) * 100,
+          Math.round((held / holdMs) * 100) + "%",
+        );
       } else {
         o.ui.statA("Letters", at + "/" + word.length);
-        o.ui.statB("Message", (at / word.length) * 100, wrong ? wrong + " wrong" : "clear");
+        o.ui.statB(
+          "Message",
+          (at / word.length) * 100,
+          wrong ? wrong + " wrong" : "clear",
+        );
       }
     }
     function drawDial() {
@@ -1867,7 +2100,9 @@ A wrong letter costs a few seconds.
       var d = "";
       for (var x = 0; x <= 200; x += 4) {
         var y =
-          15 + Math.sin(x / 7 + now / 140) * 6 * signal + (Math.random() - 0.5) * 22 * (1 - signal);
+          15 +
+          Math.sin(x / 7 + now / 140) * 6 * signal +
+          (Math.random() - 0.5) * 22 * (1 - signal);
         d += (x ? "L" : "M") + x + " " + y.toFixed(1);
       }
       wave.setAttribute("d", d);
@@ -1891,7 +2126,8 @@ A wrong letter costs a few seconds.
       var off = Math.abs(Number(input.value) - target);
       signal = clamp(1 - off / 40, 0, 1);
       held = off <= tol ? held + dt : 0;
-      if (staticLoop) staticLoop.volume = staticBase * (0.15 + 0.85 * (1 - signal));
+      if (staticLoop)
+        staticLoop.volume = staticBase * (0.15 + 0.85 * (1 - signal));
       tuneBox.classList.toggle("close", off <= tol);
       drawWave(now);
       stats();
@@ -1912,7 +2148,8 @@ A wrong letter costs a few seconds.
       keys.forEach(function (k) {
         k.disabled = false;
       });
-      msg.textContent = "Got it! Match each pattern to the code card: click the letter or type it.";
+      msg.textContent =
+        "Got it! Match each pattern to the code card: click the letter or type it.";
       mark();
       stats();
     }
@@ -1947,13 +2184,16 @@ A wrong letter costs a few seconds.
         }, 350);
         clock.penalty(wrongSeconds);
         stats();
-        msg.textContent = "Not that one: static (−" + wrongSeconds + " seconds).";
+        msg.textContent =
+          "Not that one: static (−" + wrongSeconds + " seconds).";
       }
     }
-    o.arena.querySelector(".mg-codecard").addEventListener("click", function (e) {
-      var b = e.target.closest("[data-letter]");
-      if (b) guess(b.dataset.letter);
-    });
+    o.arena
+      .querySelector(".mg-codecard")
+      .addEventListener("click", function (e) {
+        var b = e.target.closest("[data-letter]");
+        if (b) guess(b.dataset.letter);
+      });
     function onKey(e) {
       if (part !== "decode" || e.ctrlKey || e.metaKey || e.altKey) return;
       var l = String(e.key || "").toUpperCase();
@@ -1978,14 +2218,30 @@ A wrong letter costs a few seconds.
       if (!running) return;
       stop();
       var summary = won
-        ? "The message came through: “" + word + "”" + (wrong ? " (after " + wrong + " wrong letter" + (wrong === 1 ? "" : "s") + ")." : ".")
+        ? "The message came through: “" +
+          word +
+          "”" +
+          (wrong
+            ? " (after " +
+              wrong +
+              " wrong letter" +
+              (wrong === 1 ? "" : "s") +
+              ")."
+            : ".")
         : part === "tune"
           ? "You never found the station. The batteries gave out."
-          : "The batteries gave out halfway through: “" + word.slice(0, at) + "…”";
+          : "The batteries gave out halfway through: “" +
+            word.slice(0, at) +
+            "…”";
       if (won) sfx("helloWoman", { delay: 200, volume: 0.7 });
       else sfx("lightSwitch");
       showBanner(o.arena, won, summary);
-      o.done({ won: won, summary: summary, reward: {}, message: won ? word : "" });
+      o.done({
+        won: won,
+        summary: summary,
+        reward: {},
+        message: won ? word : "",
+      });
     }
 
     return {
@@ -2019,9 +2275,27 @@ shelter before they catch you.
 opts.chase is true when this follows a lost Search (game.js [S45]).
 */
   var RUN_MOVES = [
-    { id: "jump", label: "Jump", key: "Space", keys: [" ", "ArrowUp", "w", "W"], things: ["a fence", "a car bonnet", "a fallen bin"] },
-    { id: "duck", label: "Duck", key: "↓", keys: ["ArrowDown", "s", "S"], things: ["a hanging sign", "a low pipe", "a torn awning"] },
-    { id: "shove", label: "Shove", key: "→", keys: ["ArrowRight", "d", "D"], things: ["a walker", "a lurker", "one of the dead"] },
+    {
+      id: "jump",
+      label: "Jump",
+      key: "Space",
+      keys: [" ", "ArrowUp", "w", "W"],
+      things: ["a fence", "a car bonnet", "a fallen bin"],
+    },
+    {
+      id: "duck",
+      label: "Duck",
+      key: "↓",
+      keys: ["ArrowDown", "s", "S"],
+      things: ["a hanging sign", "a low pipe", "a torn awning"],
+    },
+    {
+      id: "shove",
+      label: "Shove",
+      key: "→",
+      keys: ["ArrowRight", "d", "D"],
+      things: ["a walker", "a lurker", "one of the dead"],
+    },
   ];
   var RUN_X = 26; // % across the street where the runner is
 
@@ -2037,7 +2311,13 @@ opts.chase is true when this follows a lost Search (game.js [S45]).
       obstacles = [];
     for (var k = 0; k < count; k++) {
       var mv = pick(o.rng, RUN_MOVES);
-      obstacles.push({ move: mv, thing: pick(o.rng, mv.things), arrive: t + crossMs, done: false, el: null });
+      obstacles.push({
+        move: mv,
+        thing: pick(o.rng, mv.things),
+        arrive: t + crossMs,
+        done: false,
+        el: null,
+      });
       t += spawnMs * (0.8 + o.rng() * 0.4);
     }
     var homeAt = obstacles[obstacles.length - 1].arrive + 1100;
@@ -2057,15 +2337,24 @@ opts.chase is true when this follows a lost Search (game.js [S45]).
       '<div class="mg-run-street">' +
       '<div class="mg-run-ground" aria-hidden="true"></div>' +
       '<div class="mg-run-home" aria-hidden="true"><span>HOME</span></div>' +
-      '<div class="mg-run-horde" aria-hidden="true">' + zombieHtml() + zombieHtml() + zombieHtml() + "</div>" +
+      '<div class="mg-run-horde" aria-hidden="true">' +
+      zombieHtml() +
+      zombieHtml() +
+      zombieHtml() +
+      "</div>" +
       '<div class="mg-runner" aria-hidden="true"><svg viewBox="0 0 20 30"><circle cx="11" cy="5" r="3.4"/>' +
       '<path d="M10 9 L8 18 M8 18 L3 24 M8 18 L13 23 L12 29 M9.5 12 L15 15 M9.5 12 L4 13"/></svg></div>' +
       "</div>" +
       '<div class="mg-run-moves">' +
       RUN_MOVES.map(function (m) {
         return (
-          '<button type="button" class="btn" data-sound="none" data-move="' + m.id + '" disabled>' +
-          m.label + ' <kbd class="mg-key">' + m.key + "</kbd></button>"
+          '<button type="button" class="btn" data-sound="none" data-move="' +
+          m.id +
+          '" disabled>' +
+          m.label +
+          ' <kbd class="mg-key">' +
+          m.key +
+          "</kbd></button>"
         );
       }).join("") +
       "</div>" +
@@ -2077,7 +2366,9 @@ opts.chase is true when this follows a lost Search (game.js [S45]).
       runner = o.arena.querySelector(".mg-runner"),
       horde = o.arena.querySelector(".mg-run-horde"),
       home = o.arena.querySelector(".mg-run-home"),
-      buttons = Array.prototype.slice.call(o.arena.querySelectorAll("[data-move]")),
+      buttons = Array.prototype.slice.call(
+        o.arena.querySelectorAll("[data-move]"),
+      ),
       msg = o.arena.querySelector(".mg-msg");
 
     function placeHorde() {
@@ -2115,8 +2406,11 @@ opts.chase is true when this follows a lost Search (game.js [S45]).
       stats();
       if (gap <= 0) return finish(false);
       msg.textContent =
-        (why === "late" ? "You ran into " : "Wrong move! You crashed into ") + ob.thing +
-        ". The horde is closer (" + gap + " left).";
+        (why === "late" ? "You ran into " : "Wrong move! You crashed into ") +
+        ob.thing +
+        ". The horde is closer (" +
+        gap +
+        " left).";
     }
 
     // A move: it counts on the nearest thing within reach.
@@ -2128,7 +2422,8 @@ opts.chase is true when this follows a lost Search (game.js [S45]).
         target = null;
       obstacles.forEach(function (ob) {
         if (ob.done || Math.abs(at - ob.arrive) > windowMs) return;
-        if (!target || Math.abs(at - ob.arrive) < Math.abs(at - target.arrive)) target = ob;
+        if (!target || Math.abs(at - ob.arrive) < Math.abs(at - target.arrive))
+          target = ob;
       });
       if (!target) {
         windedUntil = now + T.windedMs;
@@ -2146,7 +2441,13 @@ opts.chase is true when this follows a lost Search (game.js [S45]).
         pose(id);
         target.el.classList.add("cleared");
         if (id === "shove") sfx("swing", { volume: 0.7 });
-        else sfx("carefulWalking", { channel: "searching", replace: true, fade: 80, volume: 0.4 });
+        else
+          sfx("carefulWalking", {
+            channel: "searching",
+            replace: true,
+            fade: 80,
+            volume: 0.4,
+          });
         msg.textContent = "Cleared " + target.thing + ".";
         stats();
       } else stumble(target, "wrong");
@@ -2162,13 +2463,22 @@ opts.chase is true when this follows a lost Search (game.js [S45]).
           ob.el = document.createElement("div");
           ob.el.className = "mg-obstacle " + ob.move.id;
           ob.el.innerHTML =
-            '<span class="mg-prompt">' + ob.move.label + ' <kbd class="mg-key">' + ob.move.key + "</kbd></span>" +
-            '<i class="mg-ob-art">' + (ob.move.id === "shove" ? zombieHtml() : "") + "</i>";
+            '<span class="mg-prompt">' +
+            ob.move.label +
+            ' <kbd class="mg-key">' +
+            ob.move.key +
+            "</kbd></span>" +
+            '<i class="mg-ob-art">' +
+            (ob.move.id === "shove" ? zombieHtml() : "") +
+            "</i>";
           street.appendChild(ob.el);
         }
         if (!ob.el) return;
         ob.el.style.left = x + "%";
-        ob.el.classList.toggle("now", !ob.done && Math.abs(at - ob.arrive) <= windowMs);
+        ob.el.classList.toggle(
+          "now",
+          !ob.done && Math.abs(at - ob.arrive) <= windowMs,
+        );
         if (!ob.done && at > ob.arrive + windowMs) {
           ob.done = true;
           resolved += 1;
@@ -2184,19 +2494,23 @@ opts.chase is true when this follows a lost Search (game.js [S45]).
       raf = requestAnimationFrame(frame);
     }
 
-    o.arena.querySelector(".mg-run-moves").addEventListener("pointerdown", function (e) {
-      var b = e.target.closest("[data-move]");
-      if (!b || b.disabled) return;
-      e.preventDefault();
-      lastPointer = performance.now();
-      act(b.dataset.move);
-    });
+    o.arena
+      .querySelector(".mg-run-moves")
+      .addEventListener("pointerdown", function (e) {
+        var b = e.target.closest("[data-move]");
+        if (!b || b.disabled) return;
+        e.preventDefault();
+        lastPointer = performance.now();
+        act(b.dataset.move);
+      });
     // Enter on a focused button (a pointer press already acted on pointerdown).
-    o.arena.querySelector(".mg-run-moves").addEventListener("click", function (e) {
-      var b = e.target.closest("[data-move]");
-      if (!b || performance.now() - lastPointer < 600) return;
-      act(b.dataset.move);
-    });
+    o.arena
+      .querySelector(".mg-run-moves")
+      .addEventListener("click", function (e) {
+        var b = e.target.closest("[data-move]");
+        if (!b || performance.now() - lastPointer < 600) return;
+        act(b.dataset.move);
+      });
     function onKey(e) {
       for (var i = 0; i < RUN_MOVES.length; i++) {
         if (RUN_MOVES[i].keys.indexOf(e.key) !== -1) {
@@ -2223,8 +2537,13 @@ opts.chase is true when this follows a lost Search (game.js [S45]).
       if (!running) return;
       stop();
       var summary = won
-        ? "You made it inside and slammed the gate" + (gap < gapMax ? ", with the dead right behind you." : ". They never got close.")
-        : "They caught up with you " + Math.max(0, (count - resolved) * 15) + " metres from the gate.";
+        ? "You made it inside and slammed the gate" +
+          (gap < gapMax
+            ? ", with the dead right behind you."
+            : ". They never got close.")
+        : "They caught up with you " +
+          Math.max(0, (count - resolved) * 15) +
+          " metres from the gate.";
       if (won) sfx("doorClose");
       else {
         sfx("zombieAttack");
@@ -2242,7 +2561,8 @@ opts.chase is true when this follows a lost Search (game.js [S45]).
           b.disabled = false;
         });
         street.classList.add("running");
-        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        if (document.activeElement && document.activeElement.blur)
+          document.activeElement.blur();
         document.addEventListener("keydown", onKey);
         steps = sfx("footsteps", { loop: true, volume: 0.5 });
         chasers = sfx("hordeClose", { loop: true, volume: 0.35 });
@@ -2270,7 +2590,16 @@ result's `horde`, applied in game.js [S45]).
   var WATCH_SHAPE =
     '<svg viewBox="0 0 24 34" aria-hidden="true"><path d="M12 1.5a3.6 3.6 0 1 1 0 7.2a3.6 3.6 0 1 1 0-7.2z' +
     'M8.5 9.5h6l1.5 9 4.5 2.5-1 1.6-4.4-2 0.4 13h-2.6l-1.2-9.5-1.6 9.5h-2.6l0.8-13-3.8 3-1.2-1.4z"/></svg>';
-  var WATCH_PLACES = ["far left", "far side", "far side", "far right", "near left", "near the fence", "near the fence", "near right"];
+  var WATCH_PLACES = [
+    "far left",
+    "far side",
+    "far side",
+    "far right",
+    "near left",
+    "near the fence",
+    "near the fence",
+    "near right",
+  ];
 
   function Watch(o) {
     var T = tune("watch");
@@ -2288,7 +2617,14 @@ result's `horde`, applied in game.js [S45]).
       do z = randInt(o.rng, 0, 7);
       while (z === prev);
       prev = z;
-      shapes.push({ zone: z, at: t, x: 20 + o.rng() * 60, y: 25 + o.rng() * 45, state: "waiting", el: null });
+      shapes.push({
+        zone: z,
+        at: t,
+        x: 20 + o.rng() * 60,
+        y: 25 + o.rng() * 45,
+        state: "waiting",
+        el: null,
+      });
       t += spawnMs * (0.75 + o.rng() * 0.5);
     }
     var endAt = shapes[count - 1].at + showMs + 500;
@@ -2310,21 +2646,37 @@ result's `horde`, applied in game.js [S45]).
       range(8)
         .map(function (z) {
           return (
-            '<button type="button" class="mg-zone" data-sound="none" data-z="' + z + '" disabled aria-label="' +
-            WATCH_PLACES[z] + " (" + (z < 4 ? "top" : "bottom") + " row " + ((z % 4) + 1) + "), key " + WATCH_KEYS[z] +
-            '"><kbd class="mg-key">' + WATCH_KEYS[z] + "</kbd></button>"
+            '<button type="button" class="mg-zone" data-sound="none" data-z="' +
+            z +
+            '" disabled aria-label="' +
+            WATCH_PLACES[z] +
+            " (" +
+            (z < 4 ? "top" : "bottom") +
+            " row " +
+            ((z % 4) + 1) +
+            "), key " +
+            WATCH_KEYS[z] +
+            '"><kbd class="mg-key">' +
+            WATCH_KEYS[z] +
+            "</kbd></button>"
           );
         })
         .join("") +
       "</div></div>" +
       '<p class="mg-msg" aria-live="polite">Watch the dark. Click where you see something move.</p>';
 
-    var zones = Array.prototype.slice.call(o.arena.querySelectorAll(".mg-zone"));
+    var zones = Array.prototype.slice.call(
+      o.arena.querySelectorAll(".mg-zone"),
+    );
     var msg = o.arena.querySelector(".mg-msg");
 
     function stats() {
       o.ui.statA("Spotted", spotted + "/" + count);
-      o.ui.statB("Calm", ((falseMax - falses) / falseMax) * 100, String(falseMax - falses));
+      o.ui.statB(
+        "Calm",
+        ((falseMax - falses) / falseMax) * 100,
+        String(falseMax - falses),
+      );
     }
     stats();
 
@@ -2377,14 +2729,18 @@ result's `horde`, applied in game.js [S45]).
       stats();
       if (falses >= falseMax) return finish("woke");
       msg.textContent =
-        "Nothing there. A false alarm (" + (falseMax - falses) + " more and the whole shelter is up).";
+        "Nothing there. A false alarm (" +
+        (falseMax - falses) +
+        " more and the whole shelter is up).";
     }
-    o.arena.querySelector(".mg-zones").addEventListener("pointerdown", function (e) {
-      var b = e.target.closest("[data-z]");
-      if (!b || b.disabled) return;
-      e.preventDefault();
-      check(Number(b.dataset.z));
-    });
+    o.arena
+      .querySelector(".mg-zones")
+      .addEventListener("pointerdown", function (e) {
+        var b = e.target.closest("[data-z]");
+        if (!b || b.disabled) return;
+        e.preventDefault();
+        check(Number(b.dataset.z));
+      });
     function onKey(e) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       var z = WATCH_KEYS.indexOf(String(e.key || "").toUpperCase());
@@ -2409,7 +2765,10 @@ result's `horde`, applied in game.js [S45]).
       // Anything still showing when the watch ends got away too. (Shapes
       // that never showed only count if the watch ran its full length.)
       shapes.forEach(function (s) {
-        if (s.state === "showing" || (s.state === "waiting" && why !== "woke")) {
+        if (
+          s.state === "showing" ||
+          (s.state === "waiting" && why !== "woke")
+        ) {
           s.state = "missed";
           missed += 1;
         }
@@ -2421,7 +2780,11 @@ result's `horde`, applied in game.js [S45]).
           ? "Too many false alarms: the whole shelter is awake and on edge."
           : "You spotted " + spotted + " of " + count + ".") +
         (missed
-          ? " " + missed + " slipped past: tonight's horde is " + horde + " bigger."
+          ? " " +
+            missed +
+            " slipped past: tonight's horde is " +
+            horde +
+            " bigger."
           : why === "woke"
             ? ""
             : " Nothing got past you.");
@@ -2551,7 +2914,12 @@ red; let go too long and the fish slips off. You keep every fish you land.
       svg.classList.remove("biting", "reeling");
       reel.classList.remove("on");
       sfx("swing", { volume: 0.6 });
-      msg.textContent = "Cast " + (casts - castsLeft) + " of " + casts + ". Wait for the bobber to dip…";
+      msg.textContent =
+        "Cast " +
+        (casts - castsLeft) +
+        " of " +
+        casts +
+        ". Wait for the bobber to dip…";
       stats();
     }
     // A cast is over, with or without a fish.
@@ -2575,7 +2943,11 @@ red; let go too long and the fish slips off. You keep every fish you land.
     function press() {
       if (!running) return;
       holding = true;
-      if (state === "wait") return endCast(false, "Too early. You pulled the hook out of the water.");
+      if (state === "wait")
+        return endCast(
+          false,
+          "Too early. You pulled the hook out of the water.",
+        );
       if (state === "bite") {
         state = "reel";
         tension = 45;
@@ -2584,7 +2956,8 @@ red; let go too long and the fish slips off. You keep every fish you land.
         svg.classList.add("reeling");
         reel.classList.add("on");
         sfx("rustyHinges", { volume: 0.4 });
-        msg.textContent = "Hooked! Hold to reel, let go to ease off. Keep the marker in the green.";
+        msg.textContent =
+          "Hooked! Hold to reel, let go to ease off. Keep the marker in the green.";
       }
     }
     function release() {
@@ -2606,13 +2979,23 @@ red; let go too long and the fish slips off. You keep every fish you land.
       } else if (state === "reel") {
         // The fish fights: a slow tug back and forth, with sudden jerks.
         wobble += dt;
-        var fight = Math.sin(wobble * 2.6) * pull + (Math.random() < 0.02 ? (Math.random() - 0.3) * pull * 6 : 0);
-        tension = clamp(tension + ((holding ? RISE : -FALL) + fight) * dt, 0, 100);
+        var fight =
+          Math.sin(wobble * 2.6) * pull +
+          (Math.random() < 0.02 ? (Math.random() - 0.3) * pull * 6 : 0);
+        tension = clamp(
+          tension + ((holding ? RISE : -FALL) + fight) * dt,
+          0,
+          100,
+        );
         var mid = 52 + Math.sin(now / 1300) * Math.max(0, (60 - zoneW) * 0.35),
           lo = mid - zoneW / 2,
           hi = mid + zoneW / 2;
         var inside = tension >= lo && tension <= hi;
-        progress = clamp(progress + (inside ? 1 : -0.6) * ((dt * 1000) / reelMs) * 100, 0, 100);
+        progress = clamp(
+          progress + (inside ? 1 : -0.6) * ((dt * 1000) / reelMs) * 100,
+          0,
+          100,
+        );
         slack = tension <= 0 ? slack + dt : 0;
         zoneEl.style.left = lo + "%";
         zoneEl.style.width = zoneW + "%";
@@ -2621,12 +3004,19 @@ red; let go too long and the fish slips off. You keep every fish you land.
         reel.classList.toggle("in", inside);
         reel.classList.toggle("danger", tension >= redAt);
         // The bobber comes in toward the bank as the fish does.
-        bobberTo(200 - progress * 1.2, 56 + Math.sin(now / 90) * (holding ? 1.2 : 0.5));
-        fishEl.setAttribute("transform", "translate(" + (186 - progress * 1.2) + " 70)");
+        bobberTo(
+          200 - progress * 1.2,
+          56 + Math.sin(now / 90) * (holding ? 1.2 : 0.5),
+        );
+        fishEl.setAttribute(
+          "transform",
+          "translate(" + (186 - progress * 1.2) + " 70)",
+        );
         if (tension >= 100) {
           sfx("rustyMetal", { volume: 0.7 });
           endCast(false, "Snap! The line broke.");
-        } else if (slack > 1.2) endCast(false, "The line went slack and it slipped off the hook.");
+        } else if (slack > 1.2)
+          endCast(false, "The line went slack and it slipped off the hook.");
         else if (progress >= 100) endCast(true, "Landed one!");
       }
       raf = requestAnimationFrame(frame);
@@ -2661,11 +3051,13 @@ red; let go too long and the fish slips off. You keep every fish you land.
       stop();
       var won = caught >= need;
       var reward = {};
-      for (var i = 0; i < caught; i++) addReward(reward, "food", rollPair(o.rng, T.perFish));
+      for (var i = 0; i < caught; i++)
+        addReward(reward, "food", rollPair(o.rng, T.perFish));
       var summary =
         (caught
           ? "You landed " + caught + " fish (" + describe(reward) + ")."
-          : "Not a single bite worth keeping.") + (won ? "" : " Not enough to call it a good morning.");
+          : "Not a single bite worth keeping.") +
+        (won ? "" : " Not enough to call it a good morning.");
       if (won) sfx("canJiggle");
       showBanner(o.arena, won, summary);
       o.done({ won: won, summary: summary, reward: reward });
@@ -2710,13 +3102,17 @@ red; let go too long and the fish slips off. You keep every fish you land.
     if (name === "Fish") {
       var F = tune("fish");
       var fish = rollPair(rng, won ? F.autoWin : F.autoLose);
-      for (var j = 0; j < fish; j++) addReward(reward, "food", rollPair(rng, F.perFish));
+      for (var j = 0; j < fish; j++)
+        addReward(reward, "food", rollPair(rng, F.perFish));
     }
     // Watch: an auto-resolved loss lets a few past the fence (tonight's horde).
     var horde = 0;
     if (name === "Watch" && !won) {
       var W = tune("watch");
-      horde = Math.min(W.hordeCap, (byDifficulty(difficulty || "normal", W.misses) + 1) * W.missHorde);
+      horde = Math.min(
+        W.hordeCap,
+        (byDifficulty(difficulty || "normal", W.misses) + 1) * W.missHorde,
+      );
     }
     return { won: won, reward: reward, summary: "", horde: horde };
   }
@@ -2726,23 +3122,23 @@ red; let go too long and the fish slips off. You keep every fish you land.
   // and how to win; game.js adds the stakes (what winning and losing mean).
   var DESCRIPTIONS = {
     Defense:
-      "Zombies come at the wall along four lanes. Click each one before it reaches the wall. A missed click jams your gun for a moment and chips the wall, so aim before you click. Hold the wall until time runs out, or until every zombie is down.",
+      "This is a zombie base defence minigame where zombies will run at your walls along four lanes. Click each one before it reaches the wall otherwise your base will take damage and you will lose. A missed click on a zombie will slow you down for a second, so aim before you click. Hold the wall until time runs out, or until every zombie is killed.",
     Lockpick:
-      "The pins have to go up in one secret order. Click a pin: if it's the next one, it clicks into place; if not, every pin drops and you start again. Remember which ones failed. Set them all before time runs out.",
+      "This is a minigame that keeps supplies behind a lock you have to pick. All the pins have to go up in one secret order, that doesn't change on each attempt. When you click a pin in the right order, it will click into place and turn green; if you don't click the correct pin, every pin drops and you have to start the order of pins again. Remember which ones failed. Set them all before time runs out.",
     Search:
-      "Supplies are hidden in the room. Each click searches one spot. An empty spot shows how many supplies are next to it, like Minesweeper, and 🧟 means a zombie is close. A zombie bite costs a search and some health. You keep everything you find.",
+      "This is a minigame to find supplies hidden that are hidden, you need to find three to win. This game is like Minesweeper, where each click searches one spot. If a spot is empty, it will show how many supplies are within one square next to it (<strong>in all directions</strong>). Be careful however, as there are zombies (🧟) hidden in some spots too, with their own numbers indicating their proximity. If you accidentally click on a zombie, it will scratch one of your survivors and cost them some health. Each resource found your group will keep.",
     Tally:
-      "A blade sweeps back and forth across the wall. Stop it over the marked spot (click, Space or Enter) to carve today's mark. You get three tries. The blade starts slow and gets faster as the run goes on.",
+      "A blade sweeps back and forth across the wall. Stop it over the marked green spot (click, Space or Enter) to carve today's tally. You get three tries. The blade starts slow and gets faster as the run goes on.",
     Sneak:
-      "Cross the street to the exit, one square at a time (arrow keys or WASD, or click or tap a square to step toward it). The dead turn together on a beat: shaded squares are what they see now, dashed squares where they'll look next. Every time one sees you, the street gets louder.",
+      "In this minigame, with will have to cross a 2D street to the exit, one square at a time (arrow keys or WASD, or click or tap a square to step toward it). The dead turn together on a beat: shaded squares are what they see now, dashed squares where they'll look at in the next beat. Every time one sees you, you will be penalized. Make it to the exit to win",
     Hotwire:
-      "Click or tap a wire tile to turn it (right-click or Shift turns it back; arrow keys and Space work too). Join the battery on the left to the motor on the right: live wire glows. Frayed tiles short out if power reaches them, and every short costs time.",
+      "In this minigame, you will need to create a pathway from the battery to the motor. Click or tap a wire tile to turn it (right-click or Shift turns it back; arrow keys and Space work too). Join the battery on the left to the motor on the right: when wires are live they will glows. Frayed tiles short out if power reaches them, and every short costs time.",
     Radio:
-      "First drag the dial (or use the arrow keys) until the static clears, and hold it there to lock on. Then decode the Morse one letter at a time: find the pattern on the code card and click it, or type the letter. A wrong letter costs a few seconds.",
-    Run: "Things are in your way. Press the move shown over each one as it reaches you: Jump (Space or ↑), Duck (↓ or S) or Shove (→ or D), or use the buttons. Too early and you lose your stride; a wrong or late move is a stumble, and the horde closes in.",
+      "In this minigame, you have to tune a radio in order to hear the hidden message. First drag the dial (or use the arrow keys) until the static clears, and hold it there to lock on. Then decode the Morse one letter at a time: find the pattern on the code card and click it, or type the letter. A wrong letter costs a few seconds.",
+    Run: "In this minigame, you have to navigate through a series of obstacles. Press the move button over each obstacle before it reaches you: Jump (Space or ↑), Duck (↓ or S) or Shove (→ or D), or click the buttons with your mouse. Too early and you lose your stride; a wrong or late move is a stumble, and the horde closes in.",
     Watch:
-      "Shapes move in the dark for a moment, then they're gone. Click or tap where you saw one, or press the key for that part of the yard (Q W E R on the far side, A S D F near the fence). Too many false alarms wake the whole shelter.",
-    Fish: "Wait for the bobber to dip, then click or press Space to hook the fish. Hold the button down to reel and let go to ease off: keep the marker in the green zone to land it. Too long in the red snaps the line.",
+      "IN this minigame, you are spotting shapes in the dark. Shapes move in the dark for a moment, then they're gone. Click or tap where you saw one, or press the key for that part of the yard (Q W E R on the far side, A S D F near the fence). Too many false alarms wake the whole shelter.",
+    Fish: "In this minigame you will fish. Wait for the bobber to dip, then click or press Space to hook the fish. Hold the button down to reel and let go to ease off: keep the marker in the green zone to land it. Too long in the red snaps the line.",
   };
 
   // 3, 2, 1, Go! over the arena, so it's clear when the game has started.

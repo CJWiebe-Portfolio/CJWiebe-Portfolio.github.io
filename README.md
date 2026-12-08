@@ -1,11 +1,10 @@
 # Another Tally
 
-This is a hobby made, turn-based zombie survival game, that runs within the browser. You are in charge of leading a small group of survivors through the zombie apocalypse. You have the option to choose game lengths of 15, 30 or 45 days as you will hand out tasks to survivors, scavenge the city, upgrade your shelter, and guard your the walls against endless hordes of zombies that seem to grow in number every night.
+Another Tally is a turn-based zombie survival game, that runs within the browser. You are in charge of leading a small group of survivors through the zombie apocalypse. You have the option to choose between 3 different game lengths of 15, 30 or 45 days as you will hand out tasks to survivors, scavenge the city, upgrade your shelter, and guard your the walls against endless hordes of zombies that seem to grow in number every night.
 
-This project is entirely created by C. J. Wiebe and served as the final project submission for **INFS 634: Web System Design & Management** . At McGill University in the School of Information Studies for Fall 2026.  
-This project takes inspiration from the amazing games _This War of Mine_, developed by 11 Bit Studios, and _State of Decay_, developed by Undead Labs, which are one of my favourite.
+This project is entirely created by C. J. Wiebe and served as the final project submission for **INFS 634: Web System Design & Management** . At McGill University in the School of Information Studies for Fall 2026.
 
-This site was built with plain HTML, CSS and JavaScript. There is no frameworks, no build step, no database behind the creation, so it is all local.
+This site was built with plain HTML, CSS, and JavaScript. There is no backend, frameworks, nor databases behind the creation and operation, so it is all running locally.
 
 **YOU CAN PLAY THE GAME HERE:** <https://cjwiebe-portfolio.github.io/>
 
@@ -28,11 +27,11 @@ This site was built with plain HTML, CSS and JavaScript. There is no frameworks,
 
 ## How to play
 
-Each turn within the game counts as one day, and each day is played in four phases, Day, Dusk, Night, Dawn.:
+Each turn within the game counts as one day, and each day is played in four phases, Day, Dusk, Night, Dawn:
 
 1. **Day:** This is were the primary gameplay takes place. Here, you can give each survivor a task (Rest, Scavenge, Build, Guard, Cook, Heal or Talk), send scavengers to places on the map, start upgrades and trade.
-2. **Dusk:** Here, any scavengers that are sent out return to the base (except on 2-day trips, which come back the next dusk). The base also makes food and water, building continue in the progress, and the group of survivors eat and drink. This information will be displayed in the **Dusk report** which will pop-up and show what happened .
-3. **Night:** In this phase, a random event will take place that will asks you to choose between 3 chooses: use a survivor's skill, pay a cost, or play a mini-game. After this is complete, the horde will attack, and your defense will be tested. The resources that will determine your success will be walls, guards and ammo.
+2. **Dusk:** Here, any scavengers that are sent out return to the base (except on 2-day trips, which come back the next dusk). The base also makes food and water, the building of stuctures continue their progress, and the group of survivors eat and drink. This information will be displayed in the **Dusk report** which will pop-up and show what happened .
+3. **Night:** In this phase, a random event will take place that will asks you to choose between multiple chooses: use a survivor's skill, pay a cost, or play a mini-game. After this is complete, the horde will attack, and your defense will be tested. The resources that will determine your success will be walls strength, guards assigned to defence, and ammo spent.
 4. **Dawn:** Finally, a **Dawn report** will pop-up to provide the summaries of the night before and as the next day starts. Some mornings bring a smaller event before the day begins.
 
 **WINNING CONDITIONS:** The game can be won by keeping at least one survivor alive to the end of the run.
@@ -54,15 +53,15 @@ The full rules are on the in-game **How to play** page.
 - Six base facilities with 34 small upgrades between them, all built from scratch on every difficulty. Some need others first, six pairs are either/or for the run, and the roof, yard and basement only hold so many, so no two shelters end up the same. Big breaches damage the walls until they're repaired
 - A morale system with four bands. Inspired survivors (75+) find more, guard better and tire less; Shaken ones (under 40) find less and guard worse; at breaking point (under 15) they refuse to scavenge or guard and, after a day's warning, may walk out with some food or ammo. Morale wears down for reasons the player can fix (hunger, injury, exhaustion, too few beds), moods spread through the group each dusk, the Talk task lifts one person, deaths hit hardest for the one who was closest to them (with a burial the next morning), and kind or harsh event choices build a reputation that Kind survivors, newcomers and traders all notice. Hunger is slow to recover, and stockpiled food spoils without a Root Cellar
 - Medicine and conditions. Survivors can be Bleeding (after attacks, breaches and lost mini-games; won't scavenge), Infected (any zombie bite might; hidden for a day unless a Medic is around, then it eats their health, and after four days without medicine they turn in the night and attack someone) or Sick (fever events, bad water, crowding; it spreads). Heal gives free wound care or uses medicine, with a patient picker and triage order, and the morning after an infection shows, an Infected card offers medicine now, quarantine in a Sick Bay, waiting, mercy or sending them away. Each Infirmary upgrade handles a different problem
-- Fire orders and noise. Each guard holds fire, conserves (1 round) or opens fire (3 rounds), picked on their card; every round ordered is fired and used up, and only rounds fired add defense. Gunfire draws more of the dead the next night (fading after), guards holding fire are first in the way when the horde gets in, and the Defense mini-game gets 4 shots per round on order before it's hand-to-hand. A Weapon Rack (either/or with the Reloading Bench, which now costs 2 materials a round) arms the guards who aren't firing, Silencers halve the noise, and ammo is worth more at traders and scarcer on Hard
+- Fire orders and noise. Each guard holds fire, conserves (1 round) or opens fire (3 rounds), picked on their card; every round ordered is fired and used up, and only rounds fired add defense. Gunfire draws more of the dead the next night (fading after), guards holding fire are first in the way when the horde gets in. A Weapon Rack (either/or with the Reloading Bench, which now costs 2 materials a round) arms the guards who aren't firing, Silencers halve the noise, and ammo is worth more at traders and scarcer on Hard
 - 39 night events (5 of them only after a trip to a particular district) and 18 morning events with skill, cost and mini-game choices, offered only when they fit the situation (after a story choice, once something is built, while someone is hurt, later in the run...). They're drawn like marbles from a bag: an event doesn't come back until every other event that fits has had its turn. Some only happen once, and some lead into later events and the story checkpoints. Events the story needs (the flare gun) are guaranteed by halfway through the run (`dueBy` in story.js)
 - Four wandering traders who come and go, each with their own stock and wants (every trader visits once before any comes back). A new arrival rings the shop bell and lights up the Trade tab, and the trade bar turns from deep red to deep green as the offer gets better for the trader
-- Ten mini-games (Defense, Lockpick, Search, the dawn Tally, Sneak, Hotwire, Radio, Run, Watch and Fish). Events offer them in a broader mix than before (10 Defense, 6 Search, 5 Lockpick, and Sneak, Hotwire, Watch, Radio, Run and Fish), and the same mini-game is less likely to come up two nights running. Each says what winning and losing mean before Start, counts down 3-2-1 when it begins, and has a Skip button; Options can skip every mini-game or just the dawn tally
+- Ten mini-games (Defense, Lockpick, Search, the dawn Tally, Sneak, Hotwire, Radio, Run, Watch and Fish). Events offer them in a broader mix (10 Defense, 6 Search, 5 Lockpick, and Sneak, Hotwire, Watch, Radio, Run and Fish), and the same mini-game is less likely to come up two nights running. Each says what winning and losing mean before Start, counts down 3-2-1 when it begins, and has a Skip button; Options can skip every mini-game or just the dawn tally
 - A story told through an opening pop-up, four checkpoint events that land on set days for each run length, and six endings that depend on how the run went. The end screen says which ending it was ("Ending 4 of 6") and which ones this browser has found. From the first broadcast on, the Base tab's "Signal for the convoy" card lets the group set up the signal on any day, so the convoy ending is never lost to one morning
 - Every event, checkpoint, ending and the opening are written in `js/story.js`, so all the story text can be edited in one place
 - Dusk and Dawn report pop-ups in sections (a headline, the night's event, a breakdown of the night raid, supplies in and out, what happened to each survivor, and what to watch next), plus a filterable log of everything that happened
 - A seed option in Options for repeatable runs
-- Sound: a looping playlist of five ambient music tracks that crossfade into each other and carry on from page to page, looping ambience for each phase, and stacked sound effects for actions, events, mini-games and the night raid. The Options page has a main volume and separate sliders for music, ambience, zombies, sound effects, voices, and menus and typing (`SOUND_GROUPS` in `common.js` says which sound is which)
+- Sound: a looping playlist of five ambient music tracks that crossfade into each other and carry on from page to page, looping ambience for each phase, and stacked sound effects for actions, events, mini-games and the night raid. The Options page has a main volume and separate sliders for music, ambience, zombies, sound effects, voices, and menus and typing (`SOUND_GROUPS` in `common.js`)
 - Accessibility options: text size, text speed, high contrast and reduce motion. The whole game can be played with the keyboard (the Defense mini-game is mouse or touch only, so keyboard players use Skip), M mutes and unmutes, and screen readers get typed-out text in full straight away.
 
 ## Running it locally
@@ -79,16 +78,16 @@ VS Code's Live Server extension works too. Note that refreshing the game page en
 
 ## Pages
 
-| #   | File               | Purpose                                                                                                                                 |
-| --- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | `index.html`       | Title screen and main menu                                                                                                              |
-| 2   | `options.html`     | Difficulty, game length, mini-games, seed, text size, text speed, high contrast, reduce motion, sound and volume for each kind of sound |
-| 3   | `how-to-play.html` | Goal, turn order, resources, tasks, scavenging, new survivors, events, night raids, difficulty, skills and traits, mini-games, controls |
-| 4   | `new-game.html`    | Shelter name, difficulty, length, 3 starting survivors (random or edited: portrait, name, skill, trait, gender)                         |
-| 5   | `game.html`        | The game: top bar, footer bar (resources and End day, wide screens), 5 tabs (Base, Survivors, Map, Trade, Log), side panel, and pop-ups for reports, events, mini-games and pause         |
-| 6   | `end.html`         | Run summary; Play again or Back to title                                                                                                |
-| 7   | `credits.html`     | Credits, assets, contact, accessibility notes                                                                                           |
-| 8   | `practice.html`    | Practice mini-games: play any of the ten on any difficulty, outside a run (from the title screen)                                       |
+| #   | File               | Purpose                                                                                                                                                                           |
+| --- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `index.html`       | Title screen and main menu                                                                                                                                                        |
+| 2   | `options.html`     | Difficulty, game length, mini-games, seed, text size, text speed, high contrast, reduce motion, sound and volume for each kind of sound                                           |
+| 3   | `how-to-play.html` | Goal, turn order, resources, tasks, scavenging, new survivors, events, night raids, difficulty, skills and traits, mini-games, controls                                           |
+| 4   | `new-game.html`    | Shelter name, difficulty, length, 3 starting survivors (random or edited: portrait, name, skill, trait, gender)                                                                   |
+| 5   | `game.html`        | The game: top bar, footer bar (resources and End day, wide screens), 5 tabs (Base, Survivors, Map, Trade, Log), side panel, and pop-ups for reports, events, mini-games and pause |
+| 6   | `end.html`         | Run summary; Play again or Back to title                                                                                                                                          |
+| 7   | `credits.html`     | Credits, assets, contact, accessibility notes                                                                                                                                     |
+| 8   | `practice.html`    | Practice mini-games: play any of the ten on any difficulty, outside a run (from the title screen)                                                                                 |
 
 ## Project structure
 
@@ -96,6 +95,8 @@ VS Code's Live Server extension works too. Note that refreshing the game page en
 ├── index.html, options.html, how-to-play.html, new-game.html,
 │   game.html, end.html, credits.html, practice.html
 ├── css/
+│   ├── mobile.css       # all styles for when the browser reaches a particular screen size and detects that it should be mobile
+│   ├── tutorial.css     # all styles for the tutorials that appear when you start the game
 │   └── style.css        # all styles, including the dawn/day/dusk/night colour themes
 ├── js/
 │   ├── common.js        # loaded on every page: settings, page hand-off, seeded RNG, skills, traits and
@@ -155,18 +156,18 @@ Every run played in debug mode is logged night by night (horde, defense, supplie
 
 `difficulty` and `start.resources` in balance.js ([B1], [B2]):
 
-| Setting       | Easy | Normal | Hard | What it does                                      |
-| ------------- | ---- | ------ | ---- | ------------------------------------------------- |
-| `yield`       | 85%  | 80%    | 75%  | Share of a scavenged haul that makes it home      |
-| `threatBase`  | 8    | 7      | 8    | Horde strength on night 1 (+1 for every survivor beyond three) |
-| `threatPeak`  | 22   | 23     | 27   | Straight-line growth by the last night (×1.15 on 30-day runs, ×1.3 on 45-day runs) |
-| `lastNight`   | 60   | 65     | 70   | The last night's horde after the late-game ramp (before group size and the roll) |
+| Setting       | Easy | Normal | Hard | What it does                                                                                   |
+| ------------- | ---- | ------ | ---- | ---------------------------------------------------------------------------------------------- |
+| `yield`       | 85%  | 80%    | 75%  | Share of a scavenged haul that makes it home                                                   |
+| `threatBase`  | 8    | 7      | 8    | Horde strength on night 1 (+1 for every survivor beyond three)                                 |
+| `threatPeak`  | 22   | 23     | 27   | Straight-line growth by the last night (×1.15 on 30-day runs, ×1.3 on 45-day runs)             |
+| `lastNight`   | 60   | 65     | 70   | The last night's horde after the late-game ramp (before group size and the roll)               |
 | `starveDmg`   | 15   | 20     | 25   | Health lost per day while starving, or with no water at all (short rations take a share of it) |
-| `scavRisk`    | 15%  | 20%    | 25%  | Chance of attack per danger level when scavenging |
-| `autoWin`     | 70%  | 55%    | 40%  | Chance an auto-resolved mini-game is won          |
-| `moraleLoss`  | 15   | 20     | 25   | Morale everyone loses when a survivor dies        |
-| `tradeMarkup` | 1.15 | 1.3    | 1.45 | How much more value traders ask than they give    |
-| `traderGap`   | 3–4  | 4–6    | 5–7  | Days with no trader between visits                |
+| `scavRisk`    | 15%  | 20%    | 25%  | Chance of attack per danger level when scavenging                                              |
+| `autoWin`     | 70%  | 55%    | 40%  | Chance an auto-resolved mini-game is won                                                       |
+| `moraleLoss`  | 15   | 20     | 25   | Morale everyone loses when a survivor dies                                                     |
+| `tradeMarkup` | 1.15 | 1.3    | 1.45 | How much more value traders ask than they give                                                 |
+| `traderGap`   | 3–4  | 4–6    | 5–7  | Days with no trader between visits                                                             |
 
 The late-game ramp (Nov 2026): until `horde.rampFrom` (half the run) the horde grows in a straight line, as before. After that it climbs faster on a curve (`horde.rampPower`, 2 = gentle at first, steep at the end) until it reaches `lastNight` on the final night, whatever the run length. On a 30-day Normal run that's about 20 on night 15, 33 on night 22, 47 on night 26 and 65 on night 30; the old curve topped out at about 33. `hordeCurve()` in game.js, the Horde sheet in the workbook and the debug panel's Run tab all use the same formula.
 
