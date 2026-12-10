@@ -188,6 +188,106 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
       ? '<img src="' + ZOMBIE_ART + '" alt="" draggable="false">'
       : '<span class="mg-emoji">🧟</span>';
   }
+
+  // ---------- Picture slots ----------
+  // Optional pictures for the mini-games. Save each one as
+  // assets/images/minigames/parts/<name>.png. A game uses a picture once its
+  // file is there; until then it keeps its own drawing, so they can be added
+  // one at a time. (Missing files show as 404s in the console: that's fine.)
+  var PART_DIR = "assets/images/minigames/parts/";
+  var PARTS = [
+    // Defense
+    "defense-ground", "defense-wall", "defense-wall-cracked", "defense-wall-broken",
+    // Lockpick
+    "lockpick-lock", "lockpick-pin",
+    // Search
+    "search-tile", "search-floor",
+    // Tally
+    "tally-wall", "tally-groove", "tally-knife", "tally-mark", "tally-slash",
+    // Sneak
+    "sneak-street", "sneak-car", "sneak-rubble", "sneak-you",
+    // Hotwire
+    "hotwire-battery", "hotwire-motor", "hotwire-end", "hotwire-straight",
+    "hotwire-bend", "hotwire-tee", "hotwire-cross",
+    // Radio
+    "radio-panel", "radio-dial",
+    // Run
+    "run-runner", "run-backdrop", "run-ground", "run-home", "run-fence",
+    "run-car-bonnet", "run-bin", "run-sign", "run-pipe", "run-awning",
+    // Watch
+    "watch-figure", "watch-yard",
+    // Fish
+    "fish-river", "fish-fish", "fish-bobber",
+  ];
+  var partImgs = {};
+  PARTS.forEach(function (n) {
+    var im = new Image();
+    im.src = PART_DIR + n + ".png";
+    partImgs[n] = im;
+  });
+  // Is this picture's file there and loaded?
+  function partReady(n) {
+    var im = partImgs[n];
+    return Boolean(im && im.complete && im.naturalWidth > 0);
+  }
+  function partSrc(n) {
+    return PART_DIR + n + ".png";
+  }
+  // Fish: make the river picture fill its box. When the box is wider than
+  // the scene, the whole scene scales up and crops top and bottom (the rod,
+  // bobber and fish stay lined up with the picture). When it's narrower
+  // (phones), the strips above and below take the picture's own top and
+  // bottom colours.
+  function fitRiverArt(svg) {
+    var r = svg.getBoundingClientRect();
+    if (r.width && r.height && r.width / r.height > 300 / 110)
+      svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+    try {
+      var im = partImgs["fish-river"],
+        c = document.createElement("canvas"),
+        g = c.getContext("2d");
+      c.width = 1;
+      c.height = im.naturalHeight;
+      g.drawImage(im, im.naturalWidth / 2, 0, 1, im.naturalHeight, 0, 0, 1, im.naturalHeight);
+      var top = g.getImageData(0, 2, 1, 1).data,
+        bottom = g.getImageData(0, im.naturalHeight - 3, 1, 1).data;
+      svg.style.setProperty("--sky", "rgb(" + top[0] + "," + top[1] + "," + top[2] + ")");
+      svg.style.setProperty("--water", "rgb(" + bottom[0] + "," + bottom[1] + "," + bottom[2] + ")");
+      svg.style.background = "linear-gradient(var(--sky) 0 50%, var(--water) 50%)";
+    } catch (e) {
+      // Opened straight from disk, the browser won't let the page read the
+      // picture's colours; the strips keep the drawn sky and water.
+    }
+  }
+
+  // The picture as an HTML <img>.
+  function partHtml(n) {
+    return (
+      '<img class="mg-part" src="' + partSrc(n) + '" alt="" draggable="false">'
+    );
+  }
+  // The picture as an SVG <image> (fit: "meet" shows all of it, "slice" fills the box).
+  function partSvg(n, x, y, w, h, extra, fit) {
+    return (
+      '<image href="' + partSrc(n) + '" x="' + x + '" y="' + y +
+      '" width="' + w + '" height="' + h +
+      '" preserveAspectRatio="xMidYMid ' + (fit || "meet") + '"' +
+      (extra ? " " + extra : "") + "/>"
+    );
+  }
+  // Pictures used as CSS backgrounds: for each one that's there, the arena
+  // gets --art-<name> (its URL) and the class has-<name>, and style.css
+  // section 10m does the rest. Call it after the arena's className is set.
+  function partsOn(el, names) {
+    names.forEach(function (n) {
+      if (!partReady(n)) return;
+      el.style.setProperty(
+        "--art-" + n,
+        'url("' + new URL(partSrc(n), document.baseURI).href + '")',
+      );
+      el.classList.add("has-" + n);
+    });
+  }
   // A whole number kept between lo and hi.
   function clamp(n, lo, hi) {
     return Math.max(lo, Math.min(hi, n));
@@ -260,6 +360,12 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
       last = 0;
 
     o.arena.className = "mg-canvas mg-defense";
+    partsOn(o.arena, [
+      "defense-ground",
+      "defense-wall",
+      "defense-wall-cracked",
+      "defense-wall-broken",
+    ]);
     o.arena.innerHTML =
       '<div class="mg-wall-strip" aria-hidden="true"></div>' +
       Array.apply(null, Array(LANES))
@@ -290,6 +396,9 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     function stats() {
       o.ui.statA("Zombies left", String(total - cleared).padStart(2, "0"));
       o.ui.statB("Wall", (wall / wallMax) * 100, String(Math.max(0, wall)));
+      // The wall picture cracks at two thirds and breaks at one third.
+      o.arena.classList.toggle("wall-cracked", wall / wallMax <= 2 / 3);
+      o.arena.classList.toggle("wall-broken", wall / wallMax <= 1 / 3);
     }
     stats();
 
@@ -496,6 +605,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
       running = false;
 
     o.arena.className = "mg-canvas mg-lockpick";
+    partsOn(o.arena, ["lockpick-lock", "lockpick-pin"]);
     o.arena.innerHTML =
       '<div class="mg-lock">' +
       '<div class="mg-pins" role="group" aria-label="Lock pins">' +
@@ -689,6 +799,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     };
 
     o.arena.className = "mg-canvas mg-search";
+    partsOn(o.arena, ["search-tile", "search-floor"]);
     o.arena.innerHTML =
       '<div class="mg-grid" role="group" aria-label="Places to search" style="grid-template-columns:repeat(' +
       COLS +
@@ -795,7 +906,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
         sfx("zombieScream");
         sfx("zombieAttack", { delay: 200, volume: 0.8 });
         sfx("swing", { delay: 450 });
-        t.innerHTML = '<span aria-hidden="true">🧟</span>';
+        t.innerHTML = '<span aria-hidden="true">' + zombieHtml() + "</span>";
         t.setAttribute("aria-label", where + ", a zombie");
         msg.textContent =
           "A zombie! You fought it off, but someone was bitten (-" +
@@ -900,7 +1011,8 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
       zombieSpots.forEach(function (i) {
         if (bitten.indexOf(i) === -1) {
           tiles[i].classList.add("zombie", "missed");
-          tiles[i].innerHTML = '<span aria-hidden="true">🧟</span>';
+          tiles[i].innerHTML =
+            '<span aria-hidden="true">' + zombieHtml() + "</span>";
         }
       });
       var won = found.length >= need;
@@ -1010,6 +1122,13 @@ The result adds mark (the new mark's number) and fifth (true for a slash).
     var zoneL = 0.1 + o.rng() * (0.8 - zoneW);
 
     o.arena.className = "mg-canvas mg-tally";
+    partsOn(o.arena, [
+      "tally-wall",
+      "tally-groove",
+      "tally-knife",
+      "tally-mark",
+      "tally-slash",
+    ]);
     o.arena.innerHTML =
       '<div class="mg-tally-wall" aria-hidden="true">' +
       AT.tallyMarks(marks.concat([true])) +
@@ -1315,6 +1434,7 @@ it always needs some timing (no route that avoids every cone at every turn).
 
     // Drawn as one SVG, 10 units to a square, so it fits any arena size.
     o.arena.className = "mg-canvas mg-sneak";
+    partsOn(o.arena, ["sneak-street"]);
     var svg =
       '<svg class="mg-board" viewBox="0 0 ' +
       COLS * 10 +
@@ -1325,6 +1445,8 @@ it always needs some timing (no route that avoids every cone at every turn).
       " squares wide and " +
       ROWS +
       ' deep. You start bottom left; the way out is top right.">';
+    if (partReady("sneak-street"))
+      svg += partSvg("sneak-street", 0, 0, COLS * 10, ROWS * 10, "", "slice");
     for (var i = 0; i < COLS * ROWS; i++) {
       svg +=
         '<rect class="mg-cell' +
@@ -1337,6 +1459,22 @@ it always needs some timing (no route that avoids every cone at every turn).
         '" y="' +
         (Math.floor(i / COLS) * 10 + 0.4) +
         '" width="9.2" height="9.2" rx="1.2"/>';
+    }
+    // Cars and rubble on the blocked squares, taking turns (car if only one is there).
+    var carArt = partReady("sneak-car"),
+      rubbleArt = partReady("sneak-rubble");
+    for (var bi = 0; bi < COLS * ROWS; bi++) {
+      if (!L.blocked[bi] || !(carArt || rubbleArt)) continue;
+      var useCar =
+        carArt && (!rubbleArt || ((bi % COLS) + Math.floor(bi / COLS)) % 2 === 0);
+      svg += partSvg(
+        useCar ? "sneak-car" : "sneak-rubble",
+        (bi % COLS) * 10 + 0.4,
+        Math.floor(bi / COLS) * 10 + 0.4,
+        9.2,
+        9.2,
+        'class="mg-block-art"',
+      );
     }
     svg +=
       '<text class="mg-exit-label" x="' +
@@ -1361,12 +1499,19 @@ it always needs some timing (no route that avoids every cone at every turn).
         zombieSvg(-3.6, -4, 7.2, 8) +
         "</g>";
     });
+    var youArt = partReady("sneak-you");
     svg +=
-      '<g class="mg-you" style="transform: translate(' +
+      '<g class="mg-you' +
+      (youArt ? " has-art" : "") +
+      '" style="transform: translate(' +
       5 +
       "px," +
       ((ROWS - 1) * 10 + 5) +
-      'px)"><circle r="3"/></g>';
+      'px)">' +
+      (youArt
+        ? '<circle r="4.4"/>' + partSvg("sneak-you", -4, -4, 8, 8)
+        : '<circle r="3"/>') +
+      "</g>";
     svg += "</svg>";
     o.arena.innerHTML =
       svg +
@@ -1587,6 +1732,33 @@ it back.
   function oppositeBit(b) {
     return b === 1 ? 4 : b === 4 ? 1 : b === 2 ? 8 : 2;
   }
+  // Wire pictures, each drawn one way round and turned to fit the tile:
+  // end (right), straight (left-right), bend (right-down), tee (right, down,
+  // left), cross (all four).
+  var WIRE_ART = [
+    [2, "hotwire-end"],
+    [10, "hotwire-straight"],
+    [6, "hotwire-bend"],
+    [14, "hotwire-tee"],
+    [15, "hotwire-cross"],
+  ];
+  // The picture for a tile's wires, or "" to keep the drawn wires.
+  function wireArt(m) {
+    for (var s = 0; s < WIRE_ART.length; s++) {
+      if (!partReady(WIRE_ART[s][1])) continue;
+      for (var k = 0; k < 4; k++)
+        if (turnBits(WIRE_ART[s][0], k) === m)
+          return partSvg(
+            WIRE_ART[s][1],
+            -5,
+            -5,
+            10,
+            10,
+            'transform="rotate(' + k * 90 + ')"',
+          );
+    }
+    return "";
+  }
 
   function Hotwire(o) {
     var T = tune("hotwire");
@@ -1703,15 +1875,24 @@ it back.
       '" role="img" aria-label="Wire tiles between a battery on the left and a motor on the right">' +
       '<g class="mg-batt" transform="translate(5 ' +
       (startRow * 10 + 5) +
-      ')"><rect x="-4" y="-3" width="7" height="6" rx="1"/><path d="M3 0H5"/><text y="1" text-anchor="middle">BATT</text></g>' +
+      ')">' +
+      (partReady("hotwire-battery")
+        ? partSvg("hotwire-battery", -4.8, -4.8, 9.6, 9.6)
+        : '<rect x="-4" y="-3" width="7" height="6" rx="1"/><path d="M3 0H5"/><text y="1" text-anchor="middle">BATT</text>') +
+      "</g>" +
       '<g class="mg-motor" transform="translate(' +
       (W - 5) +
       " " +
       (endRow * 10 + 5) +
-      ')"><rect x="-3" y="-3" width="7" height="6" rx="1"/><path d="M-5 0H-3"/><text x="0.5" y="1" text-anchor="middle">MOTOR</text></g>';
+      ')">' +
+      (partReady("hotwire-motor")
+        ? partSvg("hotwire-motor", -4.8, -4.8, 9.6, 9.6)
+        : '<rect x="-3" y="-3" width="7" height="6" rx="1"/><path d="M-5 0H-3"/><text x="0.5" y="1" text-anchor="middle">MOTOR</text>') +
+      "</g>";
     for (var i = 0; i < N; i++) {
       var d = "";
       for (var b = 0; b < 4; b++) if (base[i] & BITS[b]) d += EDGE[b];
+      var art = wireArt(base[i]);
       svg +=
         '<g class="mg-wire' +
         (frayed[i] ? " frayed" : "") +
@@ -1725,9 +1906,9 @@ it back.
         '<rect class="mg-wire-bg" x="-4.6" y="-4.6" width="9.2" height="9.2" rx="1"/>' +
         '<g class="mg-wire-turn" style="transform: rotate(' +
         turns[i] * 90 +
-        'deg)"><path d="' +
-        d +
-        '"/><circle r="0.9"/></g>' +
+        'deg)">' +
+        (art || '<path d="' + d + '"/><circle r="0.9"/>') +
+        "</g>" +
         (frayed[i]
           ? '<path class="mg-fray" d="M2.6 -4.2 L1.4 -2.6 H2.8 L1.6 -1"/>'
           : "") +
@@ -1998,6 +2179,7 @@ A wrong letter costs a few seconds.
       staticBase = 0;
 
     o.arena.className = "mg-canvas mg-radio";
+    partsOn(o.arena, ["radio-panel"]);
     var ticks = "";
     for (var f = 88; f <= 108; f++) {
       var x = 10 + (f - 88) * 9;
@@ -2009,6 +2191,9 @@ A wrong letter costs a few seconds.
     o.arena.innerHTML =
       '<div class="mg-radio-tune">' +
       '<svg class="mg-dial" viewBox="0 0 200 34" aria-hidden="true"><rect x="1" y="1" width="198" height="32" rx="4"/>' +
+      (partReady("radio-dial")
+        ? partSvg("radio-dial", 1, 1, 198, 32, "", "slice")
+        : "") +
       ticks +
       '<path class="mg-needle" d="M0 3V31"/></svg>' +
       '<svg class="mg-wave" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path/></svg>' +
@@ -2280,14 +2465,14 @@ opts.chase is true when this follows a lost Search (game.js [S45]).
       label: "Jump",
       key: "Space",
       keys: [" ", "ArrowUp", "w", "W"],
-      things: ["a fence", "a car bonnet", "a fallen bin"],
+      things: ["a fence", "a parked car", "a dumpster", "a park bench"],
     },
     {
       id: "duck",
       label: "Duck",
       key: "↓",
       keys: ["ArrowDown", "s", "S"],
-      things: ["a hanging sign", "a low pipe", "a torn awning"],
+      things: ["a road sign", "a bus shelter roof"],
     },
     {
       id: "shove",
@@ -2298,6 +2483,16 @@ opts.chase is true when this follows a lost Search (game.js [S45]).
     },
   ];
   var RUN_X = 26; // % across the street where the runner is
+  // The picture for each thing in the way (the dead use zombie.png).
+  // File names are from the first plan; the pictures are what's named here.
+  var RUN_ART = {
+    "a fence": "run-fence",
+    "a parked car": "run-car-bonnet",
+    "a dumpster": "run-bin",
+    "a park bench": "run-pipe",
+    "a road sign": "run-sign",
+    "a bus shelter roof": "run-awning",
+  };
 
   function Run(o) {
     var T = tune("run");
@@ -2333,6 +2528,7 @@ opts.chase is true when this follows a lost Search (game.js [S45]).
       chasers = null;
 
     o.arena.className = "mg-canvas mg-run";
+    partsOn(o.arena, ["run-backdrop", "run-ground", "run-home"]);
     o.arena.innerHTML =
       '<div class="mg-run-street">' +
       '<div class="mg-run-ground" aria-hidden="true"></div>' +
@@ -2342,8 +2538,12 @@ opts.chase is true when this follows a lost Search (game.js [S45]).
       zombieHtml() +
       zombieHtml() +
       "</div>" +
-      '<div class="mg-runner" aria-hidden="true"><svg viewBox="0 0 20 30"><circle cx="11" cy="5" r="3.4"/>' +
-      '<path d="M10 9 L8 18 M8 18 L3 24 M8 18 L13 23 L12 29 M9.5 12 L15 15 M9.5 12 L4 13"/></svg></div>' +
+      '<div class="mg-runner" aria-hidden="true">' +
+      (partReady("run-runner")
+        ? partHtml("run-runner")
+        : '<svg viewBox="0 0 20 30"><circle cx="11" cy="5" r="3.4"/>' +
+          '<path d="M10 9 L8 18 M8 18 L3 24 M8 18 L13 23 L12 29 M9.5 12 L15 15 M9.5 12 L4 13"/></svg>') +
+      "</div>" +
       "</div>" +
       '<div class="mg-run-moves">' +
       RUN_MOVES.map(function (m) {
@@ -2469,8 +2669,14 @@ opts.chase is true when this follows a lost Search (game.js [S45]).
             ob.move.key +
             "</kbd></span>" +
             '<i class="mg-ob-art">' +
-            (ob.move.id === "shove" ? zombieHtml() : "") +
+            (ob.move.id === "shove"
+              ? zombieHtml()
+              : partReady(RUN_ART[ob.thing])
+                ? partHtml(RUN_ART[ob.thing])
+                : "") +
             "</i>";
+          if (ob.move.id !== "shove" && partReady(RUN_ART[ob.thing]))
+            ob.el.classList.add("has-art");
           street.appendChild(ob.el);
         }
         if (!ob.el) return;
@@ -2635,6 +2841,7 @@ result's `horde`, applied in game.js [S45]).
       timers = [];
 
     o.arena.className = "mg-canvas mg-watch";
+    partsOn(o.arena, ["watch-yard"]);
     o.arena.innerHTML =
       '<div class="mg-yard">' +
       '<svg class="mg-yard-bg" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">' +
@@ -2691,7 +2898,9 @@ result's `horde`, applied in game.js [S45]).
       s.el.className = "mg-shape";
       s.el.style.left = s.x + "%";
       s.el.style.top = s.y + "%";
-      s.el.innerHTML = WATCH_SHAPE;
+      s.el.innerHTML = partReady("watch-figure")
+        ? partHtml("watch-figure")
+        : WATCH_SHAPE;
       zones[s.zone].appendChild(s.el);
       void s.el.offsetWidth;
       s.el.classList.add("show");
@@ -2857,16 +3066,25 @@ red; let go too long and the fish slips off. You keep every fish you land.
       nextCast = null;
 
     o.arena.className = "mg-canvas mg-fish";
+    partsOn(o.arena, ["fish-river"]);
     o.arena.innerHTML =
       '<div class="mg-pond">' +
       '<svg class="mg-river" viewBox="0 0 300 110" aria-hidden="true">' +
-      '<rect class="sky" width="300" height="52"/><rect class="water" y="52" width="300" height="58"/>' +
-      '<path class="ripples" d="M120 64 h24 M200 80 h30 M60 92 h20 M250 66 h18"/>' +
-      '<path class="bank" d="M0 48 L44 48 L32 110 L0 110 Z"/>' +
+      (partReady("fish-river")
+        ? partSvg("fish-river", 0, 0, 300, 110, 'class="river-art"', "slice")
+        : '<rect class="sky" width="300" height="52"/><rect class="water" y="52" width="300" height="58"/>' +
+          '<path class="ripples" d="M120 64 h24 M200 80 h30 M60 92 h20 M250 66 h18"/>' +
+          '<path class="bank" d="M0 48 L44 48 L32 110 L0 110 Z"/>') +
       '<path class="rod" d="M26 54 L58 16"/>' +
       '<path class="line" d="M58 16 Q130 12 200 54"/>' +
-      '<g class="bobber" transform="translate(200 54)"><g class="bob"><circle r="3.4"/><path d="M-3.4 0 H3.4"/></g></g>' +
-      '<path class="fishy" d="M0 0 q8 -5 16 0 q-8 5 -16 0z M16 0 l5 -4 v8z" transform="translate(186 70)"/>' +
+      '<g class="bobber" transform="translate(200 54)"><g class="bob">' +
+      (partReady("fish-bobber")
+        ? partSvg("fish-bobber", -4, -5, 8, 10)
+        : '<circle r="3.4"/><path d="M-3.4 0 H3.4"/>') +
+      "</g></g>" +
+      (partReady("fish-fish")
+        ? partSvg("fish-fish", 0, -5, 21, 10, 'class="fishy" transform="translate(186 70)"')
+        : '<path class="fishy" d="M0 0 q8 -5 16 0 q-8 5 -16 0z M16 0 l5 -4 v8z" transform="translate(186 70)"/>') +
       "</svg>" +
       '<div class="mg-reel" aria-hidden="true">' +
       '<div class="mg-tension"><span class="zone"></span><span class="red"></span><span class="mark"></span></div>' +
@@ -2885,6 +3103,7 @@ red; let go too long and the fish slips off. You keep every fish you land.
       markEl = reel.querySelector(".mark"),
       landing = reel.querySelector(".mg-landing span"),
       msg = o.arena.querySelector(".mg-msg");
+    if (partReady("fish-river")) fitRiverArt(svg);
     var redAt = 88;
     reel.querySelector(".red").style.left = redAt + "%";
 

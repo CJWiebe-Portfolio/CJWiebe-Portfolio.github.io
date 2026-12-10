@@ -80,6 +80,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
         10j. Run
         10k. Watch
         10l. Fish
+        10m. Mini-game pictures
 */
 
 /* #region 01. DESIGN TOKENS */
@@ -6492,6 +6493,11 @@ details.log-day li.good {
   opacity: 0.45;
   border-style: dashed;
 }
+/* Zombies you didn't find stay clear to see, edged in red. */
+.mg-tile.zombie.missed {
+  opacity: 1;
+  border-color: var(--danger);
+}
 /* #endregion 10d. Search */
 
 /* #region 10e. Tally */
@@ -6648,13 +6654,6 @@ details.log-day li.good {
   fill: #efe6d2;
   stroke: var(--danger);
   stroke-width: 0.5;
-}
-/* zombie.png has a white background: multiply drops it on light squares.
-   (Their parents mustn't get a z-index, or the blend stops there.) */
-.mg-walker image,
-.mg-ob-art img,
-.mg-run-horde img {
-  mix-blend-mode: multiply;
 }
 .mg-facing {
   fill: var(--danger);
@@ -7347,4 +7346,184 @@ html[data-motion="reduce"] .mg-run-ground {
   background: var(--accent);
 }
 /* #endregion 10l. Fish */
+
+/* #region 10m. Mini-game pictures */
+/* ---------- 10m. Mini-game pictures ----------
+   Optional PNGs in assets/images/minigames/parts/ (listed in minigames.js
+   [S1], "Picture slots"). js adds has-<name> and --art-<name> to the arena
+   only when a picture's file is there, so every rule here falls back to
+   the drawn version above when it isn't. */
+
+/* Defense: the ground behind the lanes, and a wall that cracks then breaks. */
+.mg-defense.has-defense-ground {
+  background: var(--art-defense-ground) center / cover no-repeat;
+}
+.mg-defense.has-defense-wall .mg-wall-strip {
+  background: var(--art-defense-wall) center / cover no-repeat;
+  border-right: 0;
+}
+.mg-defense.wall-cracked.has-defense-wall-cracked .mg-wall-strip {
+  background-image: var(--art-defense-wall-cracked);
+}
+.mg-defense.wall-broken.has-defense-wall-broken .mg-wall-strip {
+  background-image: var(--art-defense-wall-broken);
+}
+
+/* Lockpick: the lock body, and each pin. */
+.mg-lockpick.has-lockpick-lock .mg-lock {
+  border-color: transparent;
+  background: var(--art-lockpick-lock) center / cover no-repeat;
+}
+.mg-lockpick.has-lockpick-pin .mg-pin-body,
+.mg-lockpick.has-lockpick-pin .mg-pin.set .mg-pin-body {
+  width: 18px;
+  border-radius: 0;
+  background: var(--art-lockpick-pin) center / contain no-repeat;
+}
+
+/* Search: unsearched spots, searched floor, and the zombie picture. */
+.mg-search.has-search-tile .mg-tile:not(.open):not(.loot):not(.zombie) {
+  background: var(--art-search-tile) center / cover no-repeat;
+  color: transparent;
+}
+.mg-search.has-search-tile .mg-tile:not(.open):not(:disabled):hover {
+  filter: brightness(1.15);
+}
+.mg-search.has-search-floor .mg-tile.open {
+  background: var(--art-search-floor) center / cover no-repeat;
+  text-shadow:
+    0 0 3px var(--surface),
+    0 0 6px var(--surface);
+}
+.mg-tile.zombie img {
+  display: block;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+/* Tally: the wall, the groove the knife runs along, the knife, and the marks. */
+.mg-tally.has-tally-wall .mg-tally-wall {
+  border-color: transparent;
+  background: var(--art-tally-wall) center / cover no-repeat;
+}
+.mg-tally.has-tally-groove .mg-groove {
+  background: var(--art-tally-groove) center / cover no-repeat;
+}
+.mg-tally.has-tally-knife .mg-blade {
+  top: -22px;
+  bottom: -22px;
+  width: 22px;
+  margin-left: -11px;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--art-tally-knife) center / contain no-repeat;
+}
+.mg-tally.has-tally-mark .mg-tally-wall .tally-mark:not(.ghost) {
+  width: 0.18em;
+  border-radius: 0;
+  background: var(--art-tally-mark) center / 100% 100% no-repeat;
+}
+.mg-tally.has-tally-slash .mg-tally-wall .tally-slash:not(.ghost) {
+  height: 0.2em;
+  border-radius: 0;
+  background: var(--art-tally-slash) center / 100% 100% no-repeat;
+}
+
+/* Sneak: the street shows through the open squares; cars, rubble and you on top. */
+.mg-sneak.has-sneak-street .mg-cell:not(.block) {
+  fill-opacity: 0;
+}
+.mg-sneak.has-sneak-street .mg-cell.seen,
+.mg-sneak.has-sneak-street .mg-cell.exit {
+  fill-opacity: 0.55;
+}
+.mg-board image {
+  pointer-events: none;
+}
+.mg-you.has-art circle {
+  fill: rgba(0, 0, 0, 0.3);
+  stroke-width: 0.5;
+}
+.mg-you.has-art.exposed circle {
+  fill: var(--danger);
+}
+
+/* Hotwire: powered wire and a running motor glow. */
+.mg-wire.live .mg-wire-turn image,
+.mg-motor.live image {
+  filter: brightness(1.35) drop-shadow(0 0 0.8px var(--accent-2));
+}
+
+/* Radio: the set behind the controls. */
+.mg-radio.has-radio-panel {
+  background: var(--art-radio-panel) center / cover no-repeat;
+}
+
+/* Run: the street behind, the road that scrolls, home, the runner and what's in the way. */
+.mg-run.has-run-backdrop .mg-run-street {
+  background: var(--art-run-backdrop) center bottom / cover no-repeat;
+}
+.mg-run.has-run-ground .mg-run-ground {
+  border-top: 0;
+  background: var(--art-run-ground) repeat-x;
+  background-size: auto 100%;
+  background-position-x: var(--run-scroll, 0);
+}
+.mg-run.has-run-home .mg-run-home {
+  width: 64px;
+  height: 72px;
+  clip-path: none;
+  background: var(--art-run-home) center bottom / contain no-repeat;
+}
+.mg-run.has-run-home .mg-run-home span {
+  visibility: hidden;
+}
+.mg-runner img,
+.mg-shape img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* Pictures of things in the way keep their own shape and stand on the road:
+   ones to jump come up to the runner's waist, ones to duck stand tall with
+   their top (the sign, the shelter roof) at head height. */
+.mg-obstacle.has-art .mg-ob-art {
+  width: auto;
+  height: 40px;
+  border: 0;
+  background: none;
+}
+.mg-obstacle.duck.has-art {
+  bottom: 26%;
+}
+.mg-obstacle.duck.has-art .mg-ob-art {
+  height: 82px;
+}
+.mg-obstacle.has-art .mg-ob-art img {
+  width: auto;
+  height: 100%;
+}
+/* zombie.png and the runner face left. The horde behind you and the runner
+   both head right, so they're mirrored; the one coming at you stays as is. */
+.mg-run-horde img,
+.mg-runner img {
+  transform: scaleX(-1);
+}
+
+/* Watch: the yard, and figures that stay dark until you spot them. */
+.mg-watch.has-watch-yard .mg-yard {
+  background: var(--art-watch-yard) center / cover no-repeat;
+}
+.mg-watch.has-watch-yard .mg-yard-bg {
+  display: none;
+}
+.mg-shape img {
+  filter: brightness(0.45) saturate(0.5);
+}
+.mg-shape.marked img {
+  filter: brightness(0.9);
+}
+/* #endregion 10m. Mini-game pictures */
 /* #endregion 10. MINI-GAMES (js/minigames.js) */
