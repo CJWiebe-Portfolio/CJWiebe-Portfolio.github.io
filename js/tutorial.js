@@ -122,50 +122,47 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
   var GUIDED = {
     steps: [
       {
-        title: "How to Play Another Tally",
+        title: "How to play Another Tally",
         text:
-          "Welcome to day 1 of Another Tally. This a short guided tutorial on how to play the game. " +
-          "It is strongly recommended that new players read through it all. Hovering over things displays additional info. " +
-          "You can skip any step, or turn the tutorial off with the <strong>?</strong> button in the top bar. " +
-          "Another tally is played in 4 phases (day, dusk, night, dawn) over each day, for the amount of days you selected.",
+          "Welcome to day 1. This short guided tour shows you how to play, and it's worth reading all the way through. " +
+          "Hover over anything for more detail. " +
+          "You can skip any step, or turn tips off with the <strong>?</strong> button in the top bar.",
       },
       {
         target: "#resources",
         title: "Your supplies",
         text:
-          "In this bar you will see your Food, Water, Materials, Medicine and Ammo. " +
-          "These are your base's basic resources, you will need to try to balance all of them to increase your chance of surviving. " +
-          "Each tile will turn amber when supplies get low, and will turn red at zero. " +
-          "Everyday at dusk all your survivors will automatically <strong>eat food</strong> and <strong>drink water</strong>. " +
-          "You will need <strong>materials</strong> to expand your base, and fight back the growing horde of Zombies. " +
-          "<strong>Medicine</strong> is used to heal your survivors, and to cure any infections or conditions. " +
-          "<strong>Ammo</strong> is used to increase your bases defence.",
+          "Food, Water, Materials, Medicine and Ammo: the shelter's supplies. Keep all five going. " +
+          "A tile turns amber when it runs low, and red at zero. " +
+          "Every day at dusk, everyone <strong>eats food</strong> and <strong>drinks water</strong>. " +
+          "<strong>Materials</strong> pay for building and repairs to hold off the growing horde. " +
+          "<strong>Medicine</strong> treats the hurt, the sick and the infected. " +
+          "<strong>Ammo</strong> adds to the shelter's defense at night.",
       },
       {
         target: ".day-info",
         title: "Days and phases",
         text:
-          "Survive every day to win the game. Each turn runs <strong>Day → Dusk → Night → Dawn</strong>. " +
-          "Day is then you plan out what you are going to do; Dusk reports the results of the decisions you have made; " +
-          "Night is when the Zombie horde will attack your base; and Dawn reports the results of the night raid.",
+          "Survive every day to win. Each day runs <strong>Day → Dusk → Night → Dawn</strong>. " +
+          "During the Day you plan. Dusk shows how it went. " +
+          "At Night an event comes and the horde hits the walls. Dawn shows what the night cost you.",
       },
       {
         target: "#tab-survivors",
         wait: { tab: "tab-survivors" },
-        title: "Survivors Tab.",
+        title: "The Survivors tab",
         text: "Open the <strong>Survivors</strong> tab.",
       },
       {
         target: ["#panel-survivors .survivor", "#tab-survivors"],
-        title: "Information on Survivor Cards",
+        title: "Survivor cards",
         text:
-          "In each of the survivor cards, you will see the Health, Fed, Rested, and Morale of each survivor. " +
-          "You will want to try and maintain each bar to be as high as possible to make sure your survivors do not die, " +
-          "and maintain the highest level of productivity. Each bar will turn amber, then red, as it runs low. " +
-          "When Health reaches 0 they will die. When food reaches 0 they will start to take damage. " +
-          "When Rest gets to low, they will be to tired to do anything useful. " +
-          "When Moral gets to low, they will contemplate leaving your camp every night that it remains still low. " +
-          "<strong>Note:</strong> there is no water bar, when you run out of water, they will take immediate damage from <strong>dehydration</strong>.",
+          "Each card shows four bars: Health, Fed, Rested and Morale. Keep them high. " +
+          "Each bar turns amber, then red, as it runs low. " +
+          "At 0 Health, a survivor dies. When Fed runs out, they lose health. " +
+          "When Rested runs low, they're too tired to do anything useful. " +
+          "When Morale runs too low, they may walk out any night it stays there. " +
+          "<strong>Note:</strong> there's no water bar. Run out of water and everyone loses health right away from <strong>dehydration</strong>.",
       },
       {
         target: ["#panel-survivors .task-picker", "#tab-survivors"],
@@ -173,9 +170,10 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
         title: "Give out a task",
         text:
           "Everyone gets one task a day. Click a task on any card to change it: " +
-          "Rest (restores fatigue), Scavenge (to get supplies), Build (to build facilities), Guard (increase base defence against the horde with Ammo), " +
-          "Cook (restores the whole groups moral), Heal (fixes conditions with medicine), or Talk (restores individual moral). " +
-          "<i> For this tutorial, make one scavenge, and leave the 'Pick a destination' shortcut -blank-.<i>",
+          "<strong>Rest</strong> recovers fatigue, <strong>Scavenge</strong> brings in supplies, <strong>Build</strong> works on upgrades, " +
+          "<strong>Guard</strong> adds to tonight's defense and fires ammo, <strong>Cook</strong> lifts everyone's morale, " +
+          "<strong>Heal</strong> treats the hurt and sick, and <strong>Talk</strong> lifts one person's morale. " +
+          "<i>For this tutorial, put one survivor on Scavenge and leave the 'Pick a destination' shortcut blank.</i>",
       },
       {
         target: ["#panel-survivors .task-desc", "#tab-survivors"],
@@ -188,7 +186,7 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
       {
         target: "#tab-map",
         wait: { tab: "tab-map" },
-        title: "Scavenging Tab",
+        title: "The Map tab",
         text:
           "Supplies run out fast. Open the <strong>Map</strong> tab to send " +
           "someone out.",
@@ -198,10 +196,9 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
         wait: { click: "[data-loc]" },
         title: "Pick a place",
         text:
-          "Click a place on the map to see what is likely to be found, " +
-          "see how dangerous the location is, and the chance to meet friendly " +
-          "survivors to join your group. The riskier a places is the more resources " +
-          "you will likely find, but people get hurt there.",
+          "Click a place on the map to see what you're likely to find, " +
+          "how dangerous it is, and the chance of meeting survivors who " +
+          "want to join. Riskier places find more, but people get hurt there.",
       },
       {
         target: [".loc-detail .send-list", ".loc-detail", "#tab-map"],
@@ -210,14 +207,13 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
         text:
           "Click a survivor to send them here, or click again to call them " +
           "back. They come home at dusk with what they found. " +
-          "<strong>Note:</strong> some locations take 2 days to gather supplies from." +
-          "<i> If no survivor is clickable, it is probably because you don't have anyone" +
-          " scavenging.",
+          "<strong>Note:</strong> some places take 2 days. " +
+          "<i>If nobody can be picked, check that someone is on Scavenge.</i>",
       },
       {
         target: "#tab-base",
         wait: { tab: "tab-base" },
-        title: "Your Base",
+        title: "The Base tab",
         text: "Open the <strong>Base</strong> tab. Nothing is built yet.",
       },
       {
@@ -228,12 +224,12 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
           "#tab-base",
         ],
         wait: { click: "#buildc-go, #build-pick, #build-later" },
-        title: "Start a Build",
+        title: "Start a build",
         text:
           "Press <strong>Build</strong> on an upgrade. Rain Barrels and a " +
           "Camp Kitchen bring in water and food every day. Materials are " +
-          "paid up front, and the work only moves on days someone rested " +
-          "is assigned the <strong>Build</strong> action.",
+          "paid up front, and the work only moves forward on days a rested " +
+          "survivor is on <strong>Build</strong>.",
         inDialog: {
           "build-dialog":
             "Nobody is on Build yet. <strong>Pick a survivor</strong> takes " +
@@ -250,19 +246,19 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
         target: ["html.m-sheet .m-today-btn", ".side"],
         title: "Check the plan",
         text:
-          "The Today tab on the right, sums up the takes assigned to each survivor, " +
-          "shows how much food and water your group will consume " +
-          "at dusk, and tonight's defense against the horde.",
+          "The <strong>Today</strong> panel on the right sums up everyone's tasks, " +
+          "how much food and water the group will use at dusk, " +
+          "and tonight's defense against the horde.",
       },
       {
         target: "#end-day",
         wait: { click: "#end-day" },
         title: "End the day",
         text:
-          " If you have missed anything important, the 'End Day' will not turn green," +
-          " and warnings will show up here in red. <strong>Note:</strong> you can bypass this " +
-          "by clicking the gray 'End Day'. When you're happy with the plan, press " +
-          "<strong>End day</strong>. Tips keep going through your first dusk, night and dawn.",
+          "If something important is missing, <strong>End day</strong> stays grey " +
+          "and a warning shows here in red. You can still press it to end the day anyway. " +
+          "When you're happy with the plan, press <strong>End day</strong>. " +
+          "Tips carry on through your first dusk, night and dawn.",
       },
     ],
   };
@@ -399,10 +395,10 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
           target: ["#panel-trade .card", "#panel-trade"],
           title: "Trading",
           text:
-            "Keep a watch out for traders, as they will come by periodically. You can trade some of your excess items " +
-            "for what you're short on. When there is a trader present, the Trade tab will show a badge of how long they will stay while one is here. " +
-            "Your camps inventory is on the left, and the traders inventory is on the right. At least one item must be selected from each side to make a trade, " +
-            "otherwise the Deal bar will be black. The trader will accept the trade if the total value of the items is each side is equal in value or in benefit to them.",
+            "Traders pass through now and then. Swap what you have spare for what you're short on. " +
+            "While one is here, the Trade tab shows a badge with how long they'll stay. " +
+            "The shelter's supplies are on the left and the trader's are on the right. Pick at least one thing from each side; " +
+            "until you do, the Deal bar stays black. The trader takes the deal if what you offer is worth at least as much to them as what you ask for.",
         },
       ],
     },
@@ -414,8 +410,8 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
           target: ["#panel-log .card", "#panel-log"],
           title: "The log",
           text:
-            "This is your daily log, almost all text within the game is recorded here. If you missed something in " +
-            "a report? It's information will be here for your reference.",
+            "Almost everything that happens in the game is written down here. " +
+            "Missed something in a report? You'll find it in the log.",
         },
       ],
     },
@@ -440,15 +436,14 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     "report-dusk": {
       title: "The Dusk report",
       text:
-        "This shows the results of the actions taken during the day phase; " +
-        "the supplies that went in and out, the finishing of building actions, and how " +
-        "everyone is feeling. Press continue to move on to the night phase.",
+        "How the day went: the supplies that came in and went out, building " +
+        "progress, and how everyone is feeling. Press <strong>Continue</strong> to move on to the night.",
     },
     event: {
       title: "Night events",
       text:
-        "Every night a random event will occur. Read through the situation, then make a decision on what your group should do. " +
-        "<strong>Note:</strong> Some choices require survivors with specific skills, others require you to play a mini-game, and others give you benefits or penalties.",
+        "Every night brings an event. Read what's happening, then choose what your group does. " +
+        "<strong>Note:</strong> some choices need a survivor with the right skill, some start a mini-game, and some cost supplies or come with a price.",
     },
     mg: {
       title: "Mini-games",
@@ -459,14 +454,14 @@ Ctrl+K Ctrl+8 folds every region; Ctrl+K Ctrl+9 unfolds them.
     "mg-tally": {
       title: "Carve the tally",
       text:
-        "Every morning you will have to carve a mark on the wall to start the day. If you make a clean mark, your group will receive a boost " +
-        "to all of their morals. A bad mark will lower their morals. If you skip the mini-game, the result will be random.",
+        "Every morning starts with a mark carved on the wall. A clean mark lifts everyone's morale; " +
+        "a crooked one lowers it. Skip the mini-game and the result is rolled instead.",
     },
     "report-dawn": {
       title: "The Dawn report",
       text:
-        "This shows the results of the night phase: the results of the event, the results of the horde against your walls, and " +
-        "if anyone got hurt from the event or horde. Press the 'Carve the tally' button to proceed to the next day.",
+        "What the night cost you: how the event went, how the walls held against the horde, " +
+        "and whether anyone got hurt. Press <strong>Carve the tally</strong> to start the next day.",
     },
     "report-morning": {
       title: "Morning events",

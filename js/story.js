@@ -74,14 +74,14 @@ is one paragraph. Leave `paragraphs` empty to skip the pop-up.
     art: "title_screen", // a picture from assets/images/
     paragraphs: [
       "You can’t quite recall how many days it has been since it all started. It feels like forever at this point. Weeks, months, years… it doesn’t make any difference now.",
-      "It had all originally started so fast, within a matter of days, it all changed. What started as strange news stories that come out about far away foreign countries, quickly became a present reality.",
-      "A strange infection that was spreading, somehow, and no one knew where it came from or how to stop it. Your family… you lost contact with them in what felt like the flick of a light switch, as suddenly all long-distance communication was gone.",
-      "The whole city lost power a long time ago and now survivors rely on generators, and that is when the phones lost their connection. Followed by the sirens that not longer screamed as they would race past your window.",
-      "It was only then that you realized what was happening, the end of civilization, as you quickly filled every container in your house that could hold water, until it no longer came out of the pipes.",
+      "It had all started so fast. Within a matter of days, everything changed. What began as strange news stories from far-away countries quickly became a present reality.",
+      "A strange infection was spreading, somehow, and no one knew where it came from or how to stop it. Your family… you lost contact with them in what felt like the flick of a light switch, as suddenly all long-distance communication was gone.",
+      "The whole city lost power a long time ago, and that is when the phones lost their connection. Now survivors rely on generators. Then the sirens went quiet too, the ones that used to scream past your window.",
+      "It was only then that you realized what was happening: the end of civilization. You filled every container in your house that could hold water, until it no longer came out of the pipes.",
       "At night, the screams and the sound of gunshots became familiar, until you eventually passed out from exhaustion.",
       "Now, when you look out your window, you see nothing but destruction and death. The dead still stand, shuffling through the streets and attacking anyone and anything that makes a noise.",
-      "Eventually, you found some decent folks who share your understanding of what it takes to survive. Your group reached {shelter} just before dark. It will have to do.",
-      "As you step inside, it doesn’t take long to realize you have walked into someone else’s camp. Everything is overturned and in a mess, but it doesn’t look like it has been raided, and the few supplies left behind are now essential to your survival.",
+      "Eventually, you found some decent folks who understand what it takes to survive. Your group reached {shelter} just before dark. It will have to do.",
+      "As you step inside, it doesn’t take long to realize you have walked into someone else’s camp. Everything is overturned and a mess, but it doesn’t look like it has been raided, and the few supplies left behind are now essential to your survival.",
       "Someone has scratched tally marks into the wall, one for every day they lasted here. The marks stop at forty-one.",
       "The latest rumour spreading through your group is that the national army is sweeping the city for survivors and will reach this district in about {length} days. Someone takes out a knife and carves a fresh line beside the old ones. Day one. Another tally begins.",
     ],
@@ -187,34 +187,33 @@ medicine and ammo.
   // ---------- Night events ----------
   var nightEvents = [
     {
-      title: "Knocking on the Gate",
+      title: "Knocking at the gate",
       tags: ["survivor"],
       art: "event_gate",
-      text: "Late at night, there is suddenly pounding on the gate. A strange is begging to be let in, they need help! Behind them, you hear sounds of the dead shuffling around in the the dark.",
+      text: "Someone is pounding on the gate, begging to be let in. Behind them, out in the dark, the dead are shuffling closer.",
       from: "at the gate",
       sounds: ["knockSoft", ["knockHard", 1500], ["zombieGroan", 2600]],
       choices: [
         {
-          label: "Let them in, and check them out.",
+          label: "Let them in and check for bites",
           tone: "kind",
           kind: "skill",
           skill: "Medic",
           cost: { medicine: 1 },
           recruit: true,
           outcome:
-            "As soon as you let them in, your medic quickly checks the stranger over for bites.",
+            "Your medic checked the stranger for bites before anyone shut the gate. They were clean.",
           sounds: ["doorOpen", ["pillCap", 600], ["closeJar", 1400]],
         },
         {
-          label: "Clear the street behind them.",
+          label: "Clear the street behind them",
           tone: "kind",
           kind: "minigame",
           game: "Defense",
           win: { recruit: true },
         },
         {
-          label:
-            "You can not risk to let in strangers. But you can give them some supplies to help them along.",
+          label: "Pass some food through the gate",
           kind: "cost",
           cost: { food: 3 },
           outcome: "You passed food through the gate. They left.",
@@ -223,19 +222,19 @@ medicine and ammo.
       ],
     },
     {
-      title: "Locked Chest",
+      title: "A locked crate",
       art: "event_crate",
-      text: "One of your survivors have found a padlocked crate next to camp shelter.",
+      text: "Someone found a padlocked crate wedged behind the shelter. Whoever left it meant to come back.",
       sounds: ["rustyMetal"],
       choices: [
         {
-          label: "Pry the lock open.",
+          label: "Pry the lock open",
           kind: "skill",
           skill: "Builder",
           fatigue: 20,
           reward: "crate",
           outcome:
-            "Thankfully, your builder was able to force the lock off of the crate.",
+            "Your builder put a crowbar through the hasp and the lid came up.",
           sounds: [
             "woodSplitting",
             ["rustyHinges", 500],
@@ -244,21 +243,21 @@ medicine and ammo.
         },
         { label: "Pick the lock", kind: "minigame", game: "Lockpick" },
         {
-          label: "Leave the chest alone.",
+          label: "Leave it shut",
           kind: "cost",
           cost: {},
           morale: -5,
           outcome:
-            "It is unlikely that anything good would still be left here. No point wasting energy.",
+            "You left it shut. Everyone kept wondering what was inside.",
           sounds: ["footsteps"],
         },
       ],
     },
     {
-      title: "A Horde is Bashing Against the Gate",
+      title: "The dead at the wall",
       tags: ["horde"],
       art: "event_raid",
-      text: "A crowd of the dead presses against the northern wall. The weight is to much for it to hold, and it will not hold for long.",
+      text: "A crowd of the dead is pressing against the north wall. The boards are groaning under the weight. They won't hold for long.",
       sounds: ["hordeClose", ["zombieAttack", 800], ["knockHard", 1200]],
       choices: [
         {
@@ -267,7 +266,7 @@ medicine and ammo.
           skill: "Fighter",
           fatigue: 30,
           injure: 10,
-          outcome: "Lead the fight against the horde to break them up.",
+          outcome: "Your fighter led the push along the wall and broke the crowd apart.",
           sounds: [
             "swing",
             ["swing", 450],
@@ -277,10 +276,10 @@ medicine and ammo.
         },
         { label: "Defend the wall", kind: "minigame", game: "Defense" },
         {
-          label: "Fire into the Crowd of Zombies",
+          label: "Fire into the crowd",
           kind: "cost",
           cost: { ammo: 3 },
-          outcome: "Start to shoot into the crowd to scatter the horde.",
+          outcome: "A few rounds into the crowd and they scattered.",
           sounds: [
             "gunshot",
             ["gunshot", 350],
@@ -291,48 +290,48 @@ medicine and ammo.
       ],
     },
     {
-      title: "A Untouched Location",
+      title: "An untouched house",
       tags: ["loot"],
       art: "event_house",
-      text: "On the way back, your scavenger spotted a location that looks like it has not been touched. However, the dead are not far behind them.",
+      text: "On the way back, your scavenger spotted a house that nobody seems to have touched. The dead aren't far behind.",
       needsScavenging: true,
       sounds: ["rustyDoor", ["glassSteps", 900]],
       choices: [
         {
-          label: "Search the location room-by-room.",
+          label: "Search it room by room",
           kind: "minigame",
           game: "Search",
         },
         {
-          label: "Let the expert hide any hidden caches.",
+          label: "Let the expert find the stash",
           kind: "skill",
           skill: "Scavenger",
           fatigue: 20,
           reward: "pantry",
-          outcome: "Your scavenger found a hidden location with some supplies.",
+          outcome: "Your scavenger checked under the floors and behind the panels, and found a stash.",
           sounds: ["carefulWalking", ["drawer", 700], ["searchDesk", 1400]],
         },
         {
-          label: "Best to head home.",
+          label: "Head home",
           kind: "cost",
           cost: {},
           outcome:
-            "This also seems like a perfect spot for an ambush. Perhaps it would be best to leave before you are noticed.",
+            "It looked too much like an ambush. Your scavenger came home empty-handed.",
           sounds: ["footsteps", ["doorClose", 1200]],
         },
       ],
     },
     {
-      title: "The Static Turns into Words",
+      title: "A voice in the static",
       tags: ["survivor"],
       art: ["event_radio", "school"],
-      text: "The old radio's static suddenly turns into words of someone asking for help. They are hiding in the school gym from a horde that is surrounding them. They no longer have any food and are asking if anyone can hear them.",
+      text: "The old radio crackles, and the static turns into a voice. Someone is trapped in the school gym with the dead all around it. They're out of food, and they keep asking if anyone can hear them.",
       from: "from the school gym",
       needsFreeBed: true,
       sounds: ["radioStatic", "lightSwitch", ["zombieGroan", 1400]],
       choices: [
         {
-          label: "Send your fighter in case its a trap.",
+          label: "Send your fighter",
           tone: "kind",
           kind: "skill",
           skill: "Fighter",
@@ -340,7 +339,7 @@ medicine and ammo.
           injure: 10,
           recruit: true,
           outcome:
-            "Thankfully, your fighter was able to cut through a path of zombies and were able to reach the school and brought the friendly survivor(s) back.",
+            "Your fighter cut a path through the dead to the school and brought them back.",
           sounds: [
             "doorOpen",
             ["swing", 700],
@@ -349,7 +348,7 @@ medicine and ammo.
           ],
         },
         {
-          label: "Clear their path with your guns so they can run for it.",
+          label: "Cover their run with your guns",
           tone: "kind",
           kind: "minigame",
           game: "Defense",
@@ -362,42 +361,39 @@ medicine and ammo.
           cost: {},
           morale: -5,
           outcome:
-            "You turned the radio off as it was probably a trap. People slept restlessly with guilt.",
+            "You switched it off. It was probably a trap. Nobody slept well.",
           sounds: ["lightSwitch"],
         },
       ],
     },
     {
-      title: "A Fallen Soldier",
+      title: "A fallen soldier",
       tags: ["loot"],
       art: ["event_fallen_soldier", "military_checkpoint"],
-      text: "Near the checkpoint, your scavenger found a soldier slumped against the fence. A keycard hangs from his belt.",
+      text: "Near the checkpoint, your scavenger found a soldier slumped against the fence, a keycard hanging from his belt. The dead are thick around the gate.",
       needsScavenging: true,
       needsLocked: "military",
       sounds: ["glassSteps", ["rustyMetal", 900]],
       choices: [
         {
-          label:
-            "An attention to detail might be best, making sure you search carefully.",
+          label: "Let the expert search him properly",
           kind: "skill",
           skill: "Scavenger",
           fatigue: 10,
           reward: "soldier",
           unlock: "military",
           outcome:
-            "Your scavenger found a keycard in a hidden backpack pocket, along with everything useful on him.",
+            "Your scavenger found the keycard in a hidden pocket, and took everything else worth carrying.",
           sounds: ["carefulWalking", ["pillCap", 700], ["reload", 1200]],
         },
         {
-          label:
-            "The military checkpoint is surrounded by the dead, it might be best to proceed with caution",
+          label: "Creep in past the dead",
           kind: "minigame",
           game: "Sneak",
           win: { reward: "soldier", unlock: "military" },
         },
         {
-          label:
-            "It would be best to go as fast as possible, best to just run in quick.",
+          label: "Run in and grab it",
           kind: "cost",
           cost: {},
           hurtOne: 10,
@@ -406,7 +402,7 @@ medicine and ammo.
           sounds: ["footsteps", ["zombieShout", 500], ["doorClose", 1400]],
         },
         {
-          label: "Best to move on, before someone gets hurt.",
+          label: "Leave him",
           kind: "cost",
           cost: {},
           outcome: "You left the soldier where he fell.",
@@ -415,13 +411,13 @@ medicine and ammo.
       ],
     },
     {
-      title: "Rats in the Stores",
+      title: "Rats in the stores",
       art: "kitchen",
       text: "Something has been chewing through the food sacks. Droppings everywhere.",
       sounds: ["rats", "rubbish", ["cardboardBox", 700]],
       choices: [
         {
-          label: "Hunt them down.",
+          label: "Hunt them down",
           kind: "skill",
           skill: "Hunter",
           fatigue: 10,
@@ -431,31 +427,30 @@ medicine and ammo.
           sounds: ["swing", ["swing", 400], ["stove", 1200]],
         },
         {
-          label: "Set traps.",
+          label: "Set traps",
           kind: "cost",
           cost: { materials: 2 },
           outcome: "You built traps from scrap. The food is safe.",
           sounds: ["buildingHammering"],
         },
         {
-          label:
-            "There is not much you can do about it, its a zombie apocalypse.",
+          label: "Let them have it",
           kind: "cost",
           cost: {},
           lose: { food: 3 },
-          outcome: "The rats got into the food.",
+          outcome: "The rats got into the food. They ate better than you did.",
           sounds: ["rubbish", ["rats", 300]],
         },
       ],
     },
     {
-      title: "A Storm Rolls In",
+      title: "A storm rolls in",
       art: ["event_storm", "watercollector"],
-      text: "Suddenly, a giant storm rolls in and rain hammers the roof with water dripping through a dozen cracks in the roof. The walls are slick, and the dead are quiet for once.",
+      text: "A storm rolls in after dark. Rain hammers the roof and drips through a dozen cracks. The walls are slick, and for once the dead are quiet.",
       sounds: ["rain", "pourWater", ["rustyMetal", 800]],
       choices: [
         {
-          label: "Patch the holes in the roof. While collecting some water.",
+          label: "Patch the roof and catch the runoff",
           kind: "skill",
           skill: "Builder",
           fatigue: 20,
@@ -463,11 +458,11 @@ medicine and ammo.
           reward: "rain",
           morale: 5,
           outcome:
-            "Your builder patched the roof while funneling the water to catch it.",
+            "Your builder patched the roof and ran the runoff into the barrels.",
           sounds: ["buildingHammering", ["pourWater", 900]],
         },
         {
-          label: "Put out every pot and pan to collect the free water.",
+          label: "Put out every pot and pan",
           kind: "cost",
           cost: {},
           reward: "rain",
@@ -476,23 +471,23 @@ medicine and ammo.
           sounds: ["pourWater", ["canDrop", 500]],
         },
         {
-          label: "Sit it out and find a way to stay dry.",
+          label: "Sit it out",
           kind: "cost",
           cost: {},
           outcome:
-            "You waited out the storm, and thankfully did not get that wet.",
+            "You found the driest corner and waited out the storm.",
           sounds: ["rain"],
         },
       ],
     },
     {
-      title: "Fever in the Shelter",
+      title: "Fever in the shelter",
       art: ["event_fever", "infirmary"],
       text: "One of the group is burning up with fever and can barely stand.",
       sounds: ["cough", "footsteps", ["openJar", 900]],
       choices: [
         {
-          label: "Have the medic treat them.",
+          label: "Have the medic treat them",
           kind: "skill",
           skill: "Medic",
           cost: { medicine: 1 },
@@ -500,14 +495,14 @@ medicine and ammo.
           sounds: ["pillCap", ["pourWater", 600]],
         },
         {
-          label: "Use some medicine to break the fever.",
+          label: "Use two doses",
           kind: "cost",
           cost: { medicine: 2 },
           outcome: "Two doses of medicine broke the fever.",
           sounds: ["pillCap", ["closeJar", 700]],
         },
         {
-          label: "Let them sweat it out.",
+          label: "Let them sweat it out",
           kind: "cost",
           cost: {},
           hurtOne: 10,
@@ -518,7 +513,7 @@ medicine and ammo.
       ],
     },
     {
-      title: "Raiders at the Gate",
+      title: "Raiders at the gate",
       tags: ["raiders"],
       art: ["event_raiders", "event_gate"],
       text: "Three armed strangers stand at the gate. They want food and water, or they'll come in and take it.",
@@ -680,7 +675,7 @@ medicine and ammo.
       title: "A generator in the basement",
       art: ["event_generator", "workshop"],
       once: true,
-      text: "Under a tarp in the basement, someone finds a petrol generator with half a tank left. Real light. Maybe even heat. Also the loudest thing for blocks.",
+      text: "Under a tarp in the basement, someone finds a gas generator with half a tank left. Real light. Maybe even heat. Also the loudest thing for blocks.",
       sounds: ["searchToolbox", ["rustyMetal", 800]],
       choices: [
         {
@@ -2032,7 +2027,7 @@ medicine and ammo.
       title: "A van with no keys",
       tags: ["loot"],
       art: ["event_van", "event_cart"],
-      text: "A delivery van has rolled to a stop against the lamp post outside, back doors chained shut, keys gone. If it would start, you could back it up to the gate and cut the chain in safety.",
+      text: "A delivery van has rolled to a stop against the lamppost outside, back doors chained shut, keys gone. If it would start, you could back it up to the gate and cut the chain in safety.",
       sounds: ["rustyMetal", ["carefulWalking", 900]],
       choices: [
         {
@@ -2511,7 +2506,7 @@ not having the materials that morning) doesn't lose the run its ending.
           cost: {},
           morale: 10,
           outcome:
-            "You carved a circle around the day the convoy comes. For the first time, there is something to count towards.",
+            "You carved a circle around the day the convoy comes. For the first time, there is something to count toward.",
           sounds: ["woodCutting"],
         },
         {

@@ -314,7 +314,7 @@ like are filled in from the base values in balance.js.
       img: "kitchen",
       name: "Kitchen and garden",
       desc: "Grows, cooks and keeps food",
-      none: "No kitchen. The base makes no food.",
+      none: "No kitchen. The shelter makes no food.",
       upgrades: [
         {
           id: "campKitchen",
@@ -360,7 +360,7 @@ like are filled in from the base values in balance.js.
       img: "watercollector",
       name: "Water supply",
       desc: "Collects, draws and stores water",
-      none: "No water supply. The base gathers no water.",
+      none: "No water supply. The shelter gathers no water.",
       upgrades: [
         {
           id: "barrels",
